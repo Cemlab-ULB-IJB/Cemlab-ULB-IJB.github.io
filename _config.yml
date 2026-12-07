@@ -11,7 +11,6 @@ permalink: pretty
 
 # Theme
 remote_theme: chrisrhymes/bulma-clean-theme@v0.14.0
-theme: bulma-clean-theme
 
 # Colour palette - configured via SCSS $primary variable
 # See assets/css/app.scss for $primary and $secondary variable settings
