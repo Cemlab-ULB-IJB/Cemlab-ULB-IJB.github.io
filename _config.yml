@@ -15,9 +15,6 @@ remote_theme: chrisrhymes/bulma-clean-theme@v0.14.0
 # Colour palette - configured via SCSS $primary variable
 # See assets/css/app.scss for $primary and $secondary variable settings
 
-# Navbar
-fixed_navbar: top
-
 # Plugins
 plugins:
   - jekyll-sitemap
@@ -35,14 +32,14 @@ defaults:
       path: ""
       type: "pages"
     values:
-      show_sidebar: true
+      show_sidebar: false
   -
     scope:
       path: ""
       type: "posts"
     values:
       layout: post
-      show_sidebar: true
+      show_sidebar: false
 
 markdown: kramdown
 highlighter: rouge
