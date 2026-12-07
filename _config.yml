@@ -1,0 +1,51 @@
+# Site Settings
+lang: en
+title: CEMLab
+tagline: Cancer Ecosystems and Metastasis Lab
+description: >
+  Cancer Ecosystems and Metastasis Lab - Institut Jules Bordet &
+  Universite libre de Bruxelles
+baseurl: ""
+url: "https://cemlab-ulb-ijb.github.io"
+permalink: pretty
+
+# Theme
+remote_theme: chrisrhymes/bulma-clean-theme@v0.14.0
+
+# Colour palette - configured via SCSS $primary variable
+# See assets/css/app.scss for $primary and $secondary variable settings
+
+# Theme color meta tag
+theme_color: '#3A779E'
+
+# Navbar
+fixed_navbar: top
+
+# Plugins
+plugins:
+  - jekyll-sitemap
+  - jekyll-feed
+  - jekyll-seo-tag
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+
+defaults:
+  -
+    scope:
+      path: ""
+      type: "pages"
+    values:
+      show_sidebar: true
+  -
+    scope:
+      path: ""
+      type: "posts"
+    values:
+      layout: post
+      show_sidebar: true
+
+markdown: kramdown
+highlighter: rouge

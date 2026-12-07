@@ -1,0 +1,23 @@
+#
+# Jekyll specific
+#
+Gemfile.lock
+node_modules
+vendor/bundle
+vendor/cache
+vendor/gems
+vendor/ruby
+
+#
+# Bulma Clean Theme
+#
+clean-theme.gemspec
+
+#
+# Logs and temp files
+#
+*.log
+*.tmp
+_site/
+.jekyll-cache
+.deploy-public
