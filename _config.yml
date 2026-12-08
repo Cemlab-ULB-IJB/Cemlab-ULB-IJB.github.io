@@ -20,6 +20,7 @@ plugins:
   - jekyll-sitemap
   - jekyll-feed
   - jekyll-seo-tag
+  - jekyll-remote-theme
 
 exclude:
   - Gemfile
@@ -33,6 +34,7 @@ defaults:
       type: "pages"
     values:
       show_sidebar: false
+      menubar: false
   -
     scope:
       path: ""
@@ -40,6 +42,6 @@ defaults:
     values:
       layout: post
       show_sidebar: false
-
+      menubar: false
 markdown: kramdown
 highlighter: rouge

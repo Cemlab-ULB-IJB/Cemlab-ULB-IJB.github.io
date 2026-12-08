@@ -1,46 +1,61 @@
 ---
 title: CEMLab
 layout: page
+hide_hero: true
 ---
+
 # CEMLab
 
-<p class="subtitle is-3">
-  Cancer Ecosystems and Metastasis Lab
+<p class="subtitle is-3">Cancer Ecosystems and Metastasis Lab</p>
+
+<p>
+CEMLab studies how cancer cells interact with their surrounding ecosystem — the tumour microenvironment, the immune system, and tissue architecture — to understand why tumours spread and how metastatic progression can be intercepted. We combine experimental cancer biology with computational modelling to quantify cellular heterogeneity and plasticity and to model the dynamics of metastatic spread.
 </p>
 
-<div class="container">
-  <div class="columns is-mobile">
-    <div class="column is-12-desktop is-6-desktop is-5-touch is-7-tablet">
-      <strong>Institutional Affiliations:</strong>
-      <ul>
-        <li>Institut Jules Bordet</li>
-        <li>Université libre de Bruxelles</li>
-      </ul>
-      <address>
-        <strong>Location:</strong> Brussels, Belgium<br>
-        <strong>Principal Investigator:</strong> Panagiotis Karras
-      </address>
+<h2>Research Themes</h2>
+
+<div class="columns is-multiline is-mobile">
+  <div class="column is-12-mobile is-6-tablet is-4-desktop">
+    <div class="box">
+      <strong>Cancer ecosystems</strong>
+      <p>Interactions between tumour cells and their microenvironment.</p>
+    </div>
+  </div>
+  <div class="column is-12-mobile is-6-tablet is-4-desktop">
+    <div class="box">
+      <strong>Cellular heterogeneity and plasticity</strong>
+      <p>Dynamic transitions between cellular states.</p>
+    </div>
+  </div>
+  <div class="column is-12-mobile is-6-tablet is-4-desktop">
+    <div class="box">
+      <strong>Metastatic progression</strong>
+      <p>Mechanisms of cancer spread to distant organs.</p>
+    </div>
+  </div>
+  <div class="column is-12-mobile is-6-tablet is-4-desktop">
+    <div class="box">
+      <strong>Computational cancer biology</strong>
+      <p>Mathematical and computational approaches to tumour dynamics.</p>
     </div>
   </div>
 </div>
 
-<hr class="is-primary">
+<h2>Institutional Affiliations</h2>
 
-## Research Themes
-
-<div class="container">
-  <div class="columns is-mobile">
-    <div class="column">
-      <strong>Cancer ecosystems</strong>: Interactions between tumour cells and their microenvironment
-    </div>
-    <div class="column">
-      <strong>Cellular heterogeneity and plasticity</strong>: Dynamic transitions between cellular states
-    </div>
-    <div class="column">
-      <strong>Metastatic progression</strong>: Mechanisms of cancer spread to distant organs
-    </div>
-    <div class="column">
-      <strong>Computational cancer biology</strong>: Mathematical and computational approaches to tumour dynamics
-    </div>
+<div class="columns is-mobile">
+  <div class="column is-12-mobile is-6-desktop">
+    <strong>Institut Jules Bordet</strong><br>
+    Brussels, Belgium<br>
+    <a href="https://www.bordet.be/" target="_blank" rel="noopener">bordet.be</a>
+  </div>
+  <div class="column is-12-mobile is-6-desktop">
+    <strong>Université libre de Bruxelles</strong><br>
+    Brussels, Belgium<br>
+    <a href="https://ulb.be/" target="_blank" rel="noopener">ulb.be</a>
   </div>
 </div>
+
+<p class="subtitle is-6">
+  <strong>Principal Investigator:</strong> Panagiotis Karras
+</p>
