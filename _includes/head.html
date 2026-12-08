@@ -14,7 +14,12 @@
 <script>
 (function() {
   var systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-  var preference = localStorage.getItem("cemlab-theme") || "system";
+  var preference = "system";
+  try {
+    preference = localStorage.getItem("cemlab-theme") || "system";
+  } catch (e) {
+    preference = "system";
+  }
   var theme = preference === "system"
     ? (systemTheme.matches ? "dark" : "light")
     : preference;

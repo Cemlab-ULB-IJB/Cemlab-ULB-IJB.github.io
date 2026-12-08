@@ -24,18 +24,33 @@
           {%- endfor -%}
         </ul>
 
-        <!-- Theme toggle -->
-        <div class="masthead__theme-toggle">
+        <div class="appearance-switch" role="group" aria-label="Appearance">
           <button
             type="button"
-            class="theme-toggle theme-toggle--system"
-            aria-label="Appearance: system"
+            data-preference="light"
+            aria-label="Light mode"
+            title="Light mode"
             aria-pressed="false"
-            data-theme="system"
           >
-            <span class="theme-toggle__icon theme-toggle__icon--system">System</span>
-            <span class="theme-toggle__icon theme-toggle__icon--light">Light</span>
-            <span class="theme-toggle__icon theme-toggle__icon--dark">Dark</span>
+            <i class="fas fa-sun" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            data-preference="dark"
+            aria-label="Dark mode"
+            title="Dark mode"
+            aria-pressed="false"
+          >
+            <i class="fas fa-moon" aria-hidden="true"></i>
+          </button>
+          <button
+            type="button"
+            data-preference="system"
+            aria-label="System appearance"
+            title="System appearance"
+            aria-pressed="false"
+          >
+            <i class="fas fa-desktop" aria-hidden="true"></i>
           </button>
         </div>
 

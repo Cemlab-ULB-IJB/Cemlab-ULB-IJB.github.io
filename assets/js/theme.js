@@ -1,9 +1,11 @@
 (function() {
   var STORAGE_KEY = "cemlab-theme";
+  var PREFERENCES = ["system", "light", "dark"];
   var systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
   var lightEl = document.getElementById("theme-stylesheet-light");
   var darkEl = document.getElementById("theme-stylesheet-dark");
-  var toggleBtn = document.querySelector(".theme-toggle");
+  var logoImg = document.querySelector(".site-logo img");
+  var heroEl = document.querySelector(".page__hero--overlay");
 
   var localStorageAvailable = (function() {
     try {
@@ -34,79 +36,109 @@
     }
   }
 
-  function setTheme(theme) {
-    if (!lightEl || !darkEl) return;
-
-    if (theme === "dark") {
-      lightEl.disabled = true;
-      darkEl.disabled = false;
-      document.documentElement.dataset.theme = "dark";
-    } else {
-      lightEl.disabled = false;
-      darkEl.disabled = true;
-      document.documentElement.dataset.theme = "light";
-    }
-    writePreference(theme);
-    updateToggleAria();
-  }
-
   function resolveTheme(preference) {
-    if (preference === "system") {
-      return systemTheme.matches ? "dark" : "light";
+    return preference === "system"
+      ? (systemTheme.matches ? "dark" : "light")
+      : preference;
+  }
+
+  function applyTheme(preference) {
+    var theme = resolveTheme(preference);
+
+    if (lightEl) lightEl.disabled = theme === "dark";
+    if (darkEl) darkEl.disabled = theme === "light";
+
+    document.documentElement.dataset.theme = theme;
+    writePreference(preference);
+    updateControls(preference);
+    switchBrandingAssets(theme);
+  }
+
+  function switchBrandingAssets(theme) {
+    var imageDir = "/assets/images/" + theme + "/";
+
+    if (logoImg) {
+      var src = logoImg.getAttribute("src");
+      if (src) {
+        logoImg.setAttribute("src", src.replace(/\/images\/(light|dark)\//, imageDir));
+      }
     }
-    return preference;
+
+    if (heroEl) {
+      var currentBg = heroEl.style.backgroundImage;
+      if (currentBg && currentBg.includes("/images/light/")) {
+        heroEl.style.backgroundImage = currentBg.replace(
+          /\/images\/light\//g,
+          imageDir
+        );
+      } else if (heroEl.dataset.heroSrc) {
+        heroEl.style.backgroundImage =
+          "linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('" +
+          imageDir +
+          heroEl.dataset.heroSrc +
+          "')";
+      }
+    }
   }
 
-  function currentPreference() {
-    return readPreference();
+  function cyclePreference(current) {
+    return PREFERENCES[
+      (PREFERENCES.indexOf(current) + 1) % PREFERENCES.length
+    ];
   }
 
-  function updateToggleAria() {
-    if (!toggleBtn) return;
-    var preference = currentPreference();
-    var resolved = resolveTheme(preference);
-    var pressed = resolved === "dark";
-    toggleBtn.setAttribute("aria-pressed", pressed);
-    toggleBtn.setAttribute(
-      "aria-label",
-      "Appearance: " + preference + ". Change appearance."
-    );
-    toggleBtn.setAttribute("data-theme", resolved);
+  function updateControls(preference) {
+    var buttons = document.querySelectorAll(".appearance-switch [data-preference]");
+    buttons.forEach(function(button) {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.preference === preference)
+      );
+    });
   }
 
-  function onToggleClick() {
-    var current = currentPreference();
-    var resolved = resolveTheme(current);
-    var next = resolved === "light" ? "dark" : "light";
-    setTheme(next);
+  function setPreference(preference) {
+    applyTheme(preference);
   }
 
   // Initialize on load
-  var preference = currentPreference();
+  var preference = readPreference();
   var theme = resolveTheme(preference);
-  setTheme(theme);
+  document.documentElement.dataset.theme = theme;
+  if (lightEl) lightEl.disabled = theme === "dark";
+  if (darkEl) darkEl.disabled = theme === "light";
+  writePreference(preference);
+  updateControls(preference);
+  switchBrandingAssets(theme);
 
   // Respond to system preference changes when in system mode
   systemTheme.addEventListener("change", function() {
-    var currentPref = currentPreference();
+    var currentPref = readPreference();
     if (currentPref === "system") {
-      setTheme(resolveTheme(currentPref));
+      var theme = resolveTheme("system");
+      document.documentElement.dataset.theme = theme;
+      if (lightEl) lightEl.disabled = theme === "dark";
+      if (darkEl) darkEl.disabled = theme === "light";
+      switchBrandingAssets(theme);
+      updateControls("system");
     }
   });
 
-  // Toggle button click handler
-  if (toggleBtn) {
-    toggleBtn.addEventListener("click", onToggleClick);
-    updateToggleAria();
-  }
+  // Appearance switch button handlers
+  var buttons = document.querySelectorAll(".appearance-switch [data-preference]");
+  buttons.forEach(function(button) {
+    button.addEventListener("click", function() {
+      setPreference(button.dataset.preference);
+    });
+  });
 
   // Expose API
   window.cemlabTheme = {
-    getPreference: currentPreference,
-    setPreference: function(pref) {
-      writePreference(pref);
-      setTheme(resolveTheme(pref));
+    getPreference: readPreference,
+    setPreference: setPreference,
+    cycle: function() {
+      var current = readPreference();
+      setPreference(cyclePreference(current));
     },
-    toggle: onToggleClick
   };
 })();
