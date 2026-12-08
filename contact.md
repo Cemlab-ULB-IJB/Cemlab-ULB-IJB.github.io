@@ -5,7 +5,7 @@ layout: page
 
 # Contact
 
-<div class="columns is-mobile">
+<div class="columns">
   <div class="column is-12-mobile is-6-desktop">
     <strong>Laboratory Contact</strong>
 

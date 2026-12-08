@@ -15,25 +15,25 @@ CEMLab studies how cancer cells interact with their surrounding ecosystem — th
 <h2>Research Themes</h2>
 
 <div class="columns is-multiline is-mobile">
-  <div class="column is-12-mobile is-6-tablet is-4-desktop">
+  <div class="column is-12-mobile is-6-tablet is-6-desktop">
     <div class="box">
       <strong>Cancer ecosystems</strong>
       <p>Interactions between tumour cells and their microenvironment.</p>
     </div>
   </div>
-  <div class="column is-12-mobile is-6-tablet is-4-desktop">
+  <div class="column is-12-mobile is-6-tablet is-6-desktop">
     <div class="box">
       <strong>Cellular heterogeneity and plasticity</strong>
       <p>Dynamic transitions between cellular states.</p>
     </div>
   </div>
-  <div class="column is-12-mobile is-6-tablet is-4-desktop">
+  <div class="column is-12-mobile is-6-tablet is-6-desktop">
     <div class="box">
       <strong>Metastatic progression</strong>
       <p>Mechanisms of cancer spread to distant organs.</p>
     </div>
   </div>
-  <div class="column is-12-mobile is-6-tablet is-4-desktop">
+  <div class="column is-12-mobile is-6-tablet is-6-desktop">
     <div class="box">
       <strong>Computational cancer biology</strong>
       <p>Mathematical and computational approaches to tumour dynamics.</p>
@@ -43,7 +43,7 @@ CEMLab studies how cancer cells interact with their surrounding ecosystem — th
 
 <h2>Institutional Affiliations</h2>
 
-<div class="columns is-mobile">
+<div class="columns">
   <div class="column is-12-mobile is-6-desktop">
     <strong>Institut Jules Bordet</strong><br>
     Brussels, Belgium<br>
