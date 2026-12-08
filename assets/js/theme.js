@@ -78,12 +78,20 @@
           "')";
       }
     }
-
     var heroImg = document.querySelector(".page__hero-image");
     if (heroImg) {
       var src = heroImg.getAttribute("src");
       if (src) {
         heroImg.setAttribute("src", src.replace(/\/images\/(light|dark)\//, imageDir));
+      }
+    }
+
+    // Switch GitHub button logo
+    var githubImg = document.querySelector(".github-button img");
+    if (githubImg) {
+      var src = githubImg.getAttribute("src");
+      if (src) {
+        githubImg.setAttribute("src", src.replace(/\/images\/(light|dark)\//, imageDir));
       }
     }
   }
