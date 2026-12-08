@@ -16,7 +16,7 @@ Institutional scientific minimalism. The website represents an academic cancer r
 ## Layout
 
 - Homepage composition order: masthead → laboratory name/introduction → scientific banner → editorial columns → institutional affiliations → footer
-- Masthead logo: 60–72 px rendered height on desktop, primary website identity, partially overlaps below masthead (~15–25%) for integrated architecture
+- Masthead: Minimal Mistakes native defaults (logo within navigation bar)
 - H-U-B institutional logo: ~125 px wide, secondary endorsement, centred beneath affiliation links
 - Institutional links: 14–15 px
 - Desktop horizontal gutters: 32 px
@@ -53,7 +53,6 @@ Use a consistent spacing scale: 4, 8, 12, 16, 24, 32, 48, 64 px.
 - Avoid compounded margins between nested components
 - Related elements should be visually closer than unrelated elements
 - Whitespace must establish hierarchy rather than create empty areas
-- Reduce excessive masthead and section padding
 
 ## Alignment
 
