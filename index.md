@@ -18,9 +18,22 @@ feature_row:
 
 <div class="home-banner">
   <img
+    srcset="
+      {{ '/assets/images/banner/banner-1920.webp' | relative_url }} 1920w,
+      {{ '/assets/images/banner/banner-3840.webp' | relative_url }} 3840w,
+      {{ '/assets/images/banner/banner-7680.webp' | relative_url }} 7680w
+    "
+    sizes="
+      (min-width: 3840px) 3840px,
+      (min-width: 1920px) 1920px,
+      100vw
+    "
     src="{{ '/assets/images/banner/banner-3840.webp' | relative_url }}"
     alt="CEMLab banner"
     fetchpriority="high"
+    width="3840"
+    height="424"
+    decoding="async"
   >
 </div>
 

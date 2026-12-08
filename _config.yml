@@ -9,7 +9,7 @@ baseurl: ""
 url: "https://cemlab-ulb-ijb.github.io"
 permalink: pretty
 logo: "/assets/images/light/navigation-logo.svg"
-masthead_title: " "
+masthead_title: "CEMLab"
 og_image: "/assets/images/light/social-preview.png"
 
 # Theme
