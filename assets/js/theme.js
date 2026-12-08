@@ -2,10 +2,6 @@
   var STORAGE_KEY = "cemlab-theme";
   var PREFERENCES = ["system", "light", "dark"];
   var systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-  var lightEl = document.getElementById("theme-stylesheet-light");
-  var darkEl = document.getElementById("theme-stylesheet-dark");
-  var logoImg = document.querySelector(".site-logo img");
-  var heroEl = document.querySelector(".page__hero--overlay");
 
   var localStorageAvailable = (function() {
     try {
@@ -45,6 +41,8 @@
   function applyTheme(preference) {
     var theme = resolveTheme(preference);
 
+    var lightEl = document.getElementById("theme-stylesheet-light");
+    var darkEl = document.getElementById("theme-stylesheet-dark");
     if (lightEl) lightEl.disabled = theme === "dark";
     if (darkEl) darkEl.disabled = theme === "light";
 
@@ -57,6 +55,7 @@
   function switchBrandingAssets(theme) {
     var imageDir = "/assets/images/" + theme + "/";
 
+    var logoImg = document.querySelector(".site-logo img");
     if (logoImg) {
       var src = logoImg.getAttribute("src");
       if (src) {
@@ -64,6 +63,7 @@
       }
     }
 
+    var heroEl = document.querySelector(".page__hero--overlay");
     if (heroEl) {
       var currentBg = heroEl.style.backgroundImage;
       if (currentBg && currentBg.includes("/images/light/")) {
@@ -101,15 +101,35 @@
     applyTheme(preference);
   }
 
-  // Initialize on load
-  var preference = readPreference();
-  var theme = resolveTheme(preference);
-  document.documentElement.dataset.theme = theme;
-  if (lightEl) lightEl.disabled = theme === "dark";
-  if (darkEl) darkEl.disabled = theme === "light";
-  writePreference(preference);
-  updateControls(preference);
-  switchBrandingAssets(theme);
+  function init() {
+    var preference = readPreference();
+    var theme = resolveTheme(preference);
+    document.documentElement.dataset.theme = theme;
+
+    var lightEl = document.getElementById("theme-stylesheet-light");
+    var darkEl = document.getElementById("theme-stylesheet-dark");
+    if (lightEl) lightEl.disabled = theme === "dark";
+    if (darkEl) darkEl.disabled = theme === "light";
+
+    writePreference(preference);
+    updateControls(preference);
+    switchBrandingAssets(theme);
+
+    // Appearance switch button handlers (DOM-dependent)
+    var buttons = document.querySelectorAll(".appearance-switch [data-preference]");
+    buttons.forEach(function(button) {
+      button.addEventListener("click", function() {
+        setPreference(button.dataset.preference);
+      });
+    });
+  }
+
+  // Initialize once DOM is ready
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 
   // Respond to system preference changes when in system mode
   systemTheme.addEventListener("change", function() {
@@ -117,19 +137,13 @@
     if (currentPref === "system") {
       var theme = resolveTheme("system");
       document.documentElement.dataset.theme = theme;
+      var lightEl = document.getElementById("theme-stylesheet-light");
+      var darkEl = document.getElementById("theme-stylesheet-dark");
       if (lightEl) lightEl.disabled = theme === "dark";
       if (darkEl) darkEl.disabled = theme === "light";
       switchBrandingAssets(theme);
       updateControls("system");
     }
-  });
-
-  // Appearance switch button handlers
-  var buttons = document.querySelectorAll(".appearance-switch [data-preference]");
-  buttons.forEach(function(button) {
-    button.addEventListener("click", function() {
-      setPreference(button.dataset.preference);
-    });
   });
 
   // Expose API
