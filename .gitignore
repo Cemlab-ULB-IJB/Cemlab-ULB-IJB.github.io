@@ -21,3 +21,7 @@ clean-theme.gemspec
 _site/
 .jekyll-cache
 .deploy-public
+
+# Validation artifacts
+screenshots/
+WATCHDOG.yml

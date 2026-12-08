@@ -5,6 +5,35 @@
   var darkEl = document.getElementById("theme-stylesheet-dark");
   var toggleBtn = document.querySelector(".theme-toggle");
 
+  var localStorageAvailable = (function() {
+    try {
+      var x = "__ls_test__";
+      localStorage.setItem(x, x);
+      localStorage.removeItem(x);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  })();
+
+  function readPreference() {
+    if (!localStorageAvailable) return "system";
+    try {
+      return localStorage.getItem(STORAGE_KEY) || "system";
+    } catch (e) {
+      return "system";
+    }
+  }
+
+  function writePreference(value) {
+    if (!localStorageAvailable) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, value);
+    } catch (e) {
+      // ignore quota/private-mode errors
+    }
+  }
+
   function setTheme(theme) {
     if (!lightEl || !darkEl) return;
 
@@ -17,7 +46,7 @@
       darkEl.disabled = true;
       document.documentElement.dataset.theme = "light";
     }
-    localStorage.setItem(STORAGE_KEY, theme);
+    writePreference(theme);
     updateToggleAria();
   }
 
@@ -29,15 +58,19 @@
   }
 
   function currentPreference() {
-    return localStorage.getItem(STORAGE_KEY) || "system";
+    return readPreference();
   }
 
   function updateToggleAria() {
     if (!toggleBtn) return;
-    var resolved = resolveTheme(currentPreference());
+    var preference = currentPreference();
+    var resolved = resolveTheme(preference);
     var pressed = resolved === "dark";
     toggleBtn.setAttribute("aria-pressed", pressed);
-    toggleBtn.setAttribute("aria-label", pressed ? "Appearance: dark" : "Appearance: light");
+    toggleBtn.setAttribute(
+      "aria-label",
+      "Appearance: " + preference + ". Change appearance."
+    );
     toggleBtn.setAttribute("data-theme", resolved);
   }
 
@@ -71,7 +104,7 @@
   window.cemlabTheme = {
     getPreference: currentPreference,
     setPreference: function(pref) {
-      localStorage.setItem(STORAGE_KEY, pref);
+      writePreference(pref);
       setTheme(resolveTheme(pref));
     },
     toggle: onToggleClick
