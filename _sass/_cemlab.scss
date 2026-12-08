@@ -226,14 +226,27 @@ h2 {
 
 // Navigation logo — larger within native masthead geometry.
 .site-logo img {
-  height: 56px; // was ~44px native desktop
+  height: 72px; // larger nav logo
   width: auto;
 }
 
 @media (max-width: 47.99em) {
   .site-logo img {
-    height: 40px; // was ~32px native mobile
+    height: 48px;
   }
+}
+
+// Center navigation menu items.
+@media (min-width: 48em) {
+  .greedy-nav .visible-links {
+    justify-content: center;
+    flex-grow: 1;
+    margin-left: 24px; // space between logo and menu
+  }
+}
+
+.theme-toggle {
+  margin-left: 24px;
 }
 
 // Theme toggle focus — consistent with other links.
@@ -242,13 +255,67 @@ h2 {
   outline-offset: -2px;
 }
 
+// Placeholder card for publications/people.
+.placeholder-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 32px 24px;
+  border: 1px solid var(--border, #e8e8e8);
+  border-radius: 4px;
+  background: var(--surface, #fafafa);
+  text-align: center;
+  min-height: 280px;
+}
+
+.placeholder-card img {
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+  opacity: 0.5;
+}
+
+.placeholder-card h3 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.placeholder-card p {
+  font-size: 15px;
+  color: $color-secondary;
+  margin: 0;
+  max-width: 65ch;
+}
+
+.placeholder-card .placeholder-link {
+  font-size: 14px;
+  font-weight: 500;
+  color: $color-primary;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  margin-top: 8px;
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .placeholder-card {
+    border-color: var(--border, #444);
+    background: var(--surface, #1e1e1e);
+  }
+}
+
 // Footer — align with content container, compact padding.
 .page__footer {
   padding-inline: $space-mobile-gutter;
-}
-
-@media (min-width: 48em) {
-  .page__footer {
-    padding-inline: $space-desktop-gutter;
-  }
 }
