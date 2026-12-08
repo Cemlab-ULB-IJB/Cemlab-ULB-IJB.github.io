@@ -1,8 +1,14 @@
-// CEMLab refinements — scoped to homepage; native theme layouts preserved.
+// CEMLab design standard refinements.
+// Institutional scientific minimalism — typography, alignment, whitespace.
+// Scoped to homepage (.layout--splash / .home-*) where applicable.
+// Theme-native link color: CEMLab blue #557a92.
 
 $content-width: 1160px;
+$space-desktop-gutter: 32px;
+$space-mobile-gutter: 20px;
+$color-primary: #557a92; // CEMLab blue
 
-// Common maximum width — aligns banner, masthead, intro, sections, footer.
+// Common maximum width — aligns masthead, banner, content sections, footer.
 .page__content,
 .home-section,
 .home-intro,
@@ -10,9 +16,38 @@ $content-width: 1160px;
   max-width: $content-width;
   margin-left: auto;
   margin-right: auto;
+  padding-inline: $space-mobile-gutter;
 }
 
-// Banner — SVG scales natively; preserve original 2172×240 aspect ratio.
+@media (min-width: 48em) {
+  .page__content,
+  .home-section,
+  .home-intro,
+  .page__footer {
+    padding-inline: $space-desktop-gutter;
+  }
+}
+
+// Masthead — restore horizontal gutters, align with content container.
+.masthead__inner-wrap {
+  max-width: $content-width;
+  padding-inline: $space-mobile-gutter;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+@media (min-width: 48em) {
+  .masthead__inner-wrap {
+    padding-inline: $space-desktop-gutter;
+  }
+}
+
+// Footer — align with content container.
+.page__footer {
+  padding-inline: $space-mobile-gutter;
+}
+
+// Banner — SVG scales natively; preserve original 2172×240 aspect ratio (9.05:1).
 .home-banner {
   max-width: $content-width;
   margin: 0 auto 24px;
@@ -24,7 +59,7 @@ $content-width: 1160px;
   }
 }
 
-// Introductory section — centred, ~65ch reading width, reduced vertical padding.
+// Introductory section — centred, ~65ch reading width.
 .home-intro {
   max-width: 65ch;
   margin: 0 auto;
@@ -32,7 +67,7 @@ $content-width: 1160px;
   text-align: center;
 
   h1 {
-    font-size: clamp(28px, 4vw, 42px);
+    font-size: 38px;
     font-weight: 600;
     line-height: 1.2;
     margin: 0 0 16px;
@@ -41,12 +76,14 @@ $content-width: 1160px;
 }
 
 .home-affiliation {
-  color: $muted-text-color;
+  color: #6f777d;
   margin-bottom: 16px;
+  font-size: 14px;
 }
 
 .home-lead {
-  font-size: clamp(16px, 1vw, 18px);
+  font-size: 18px;
+  font-weight: 400;
   line-height: 1.6;
   margin: 16px 0;
   max-width: 65ch;
@@ -54,20 +91,44 @@ $content-width: 1160px;
   margin-right: auto;
 }
 
+// Page titles (research, people, etc.) — 32px/600.
+.page__title {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 16px;
+}
+
+// Section headings — 24px/600.
+h2 {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 32px 0 16px;
+}
+
+// Body text — 16px/400, line height 1.6.
+.page__content {
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.6;
+
+  p {
+    margin-bottom: 16px;
+  }
+}
+
 // Editorial columns — feature_row (scoped to homepage sections).
 .home-section {
-  padding: 32px 0 24px;
-  border-top: 1px solid $border-color;
-
   .archive__item-title {
-    font-size: clamp(20px, 1.8vw, 22px);
+    font-size: 22px;
     font-weight: 600;
     line-height: 1.3;
     margin: 0 0 12px;
   }
 
   .archive__item-excerpt {
-    font-size: clamp(14px, 0.9vw, 15px);
+    font-size: 14px;
     line-height: 1.6;
     margin: 12px 0 24px;
 
@@ -76,13 +137,14 @@ $content-width: 1160px;
     }
   }
 
-  // Feature row links — plain text, no button chrome.
+  // Feature row links — plain text, 16px/500, CEMLab blue.
   .archive__item-body .btn {
     display: inline-block;
     margin: 0;
     padding: 0;
-    font-size: inherit;
+    font-size: 16px;
     font-weight: 500;
+    color: $color-primary;
     text-decoration: underline;
     text-decoration-color: transparent;
     text-decoration-thickness: 1px;
@@ -90,7 +152,6 @@ $content-width: 1160px;
     border-radius: 0;
     background: none;
     box-shadow: none;
-    color: inherit;
     position: relative;
 
     &::before {
@@ -101,14 +162,41 @@ $content-width: 1160px;
     &:focus-visible {
       text-decoration-color: currentColor;
     }
+
+    &:focus-visible {
+      outline: 2px solid $color-primary;
+      outline-offset: 2px;
+    }
   }
 }
 
-// Masthead logo — larger mark on desktop, theme default on mobile.
-@media (min-width: 48em) {
-  .site-logo img {
-    max-height: 64px;
-    width: auto;
+// Navigation links — 16px/500, CEMLab blue.
+.greedy-nav a {
+  font-size: 16px;
+  font-weight: 500;
+  color: $color-primary;
+
+  &:hover {
+    color: #3f5d75;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+}
+
+// Editorial links — inline content links, CEMLab blue.
+a {
+  color: $color-primary;
+
+  &:hover {
+    color: #3f5d75;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
   }
 }
 
@@ -127,11 +215,11 @@ $content-width: 1160px;
   cursor: pointer;
 
   &:hover {
-    color: $primary-color;
+    color: $color-primary;
   }
 
   &:focus-visible {
-    outline: 2px solid $primary-color;
+    outline: 2px solid $color-primary;
     outline-offset: -2px;
   }
 }

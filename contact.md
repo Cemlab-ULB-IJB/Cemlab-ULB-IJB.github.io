@@ -8,11 +8,13 @@ classes: wide
 
 **Principal Investigator:** Panagiotis Karras
 
-**Institut Jules Bordet**  
+**Institut Jules Bordet**
+
 Brussels, Belgium  
 Located on the ULB campus in Anderlecht since November 2021.
 
-**Université libre de Bruxelles**  
+**Université libre de Bruxelles**
+
 Av. F.D. Roosevelt 50, 1050 Brussels, Belgium
 
 **General inquiries:**  
