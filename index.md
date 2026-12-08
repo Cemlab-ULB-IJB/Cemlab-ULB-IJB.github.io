@@ -3,8 +3,9 @@ title: "Cancer Ecosystems and Metastasis Lab"
 layout: splash
 excerpt: "Institut Jules Bordet · Université libre de Bruxelles"
 header:
-  overlay_image: /assets/images/light/homepage-hero.webp
-  overlay_filter: 0.2
+  overlay_image: /assets/images/banner/banner-1920.webp
+  overlay_filter: 0.4
+  overlay_color: "#0f6b7c"
   actions:
     - label: "Explore our research"
       url: /research/
@@ -40,6 +41,6 @@ Brussels, Belgium
 ### Université libre de Bruxelles
 
 Brussels, Belgium  
-[www.ulb.be](https://ulb.be/){: .btn .btn--primary}
+[www.ulb.be](https://www.ulb.be/){: .btn .btn--primary}
 
 **Principal Investigator:** Panagiotis Karras
