@@ -1,10 +1,9 @@
-// CEMLab visual design corrections — compact scale, branding, editorial columns.
+// CEMLab visual design corrections — compact scale, branding hierarchy, editorial columns.
 // Institutional scientific minimalism — typography, alignment, whitespace.
 // Scoped to homepage (.layout--splash / .home-*) where applicable.
 // Theme-native link color: CEMLab blue #557a92.
 
 $content-width: 1160px;
-$banner-width: 1440px;
 $space-mobile-gutter: 20px;
 $space-desktop-gutter: 32px;
 $color-primary: #557a92; // CEMLab blue
@@ -12,7 +11,6 @@ $color-hover: #3f5d75; // darker CEMLab blue for hover
 $color-secondary: #6f777d; // muted secondary text
 
 // Common maximum width — aligns masthead, content sections, footer.
-// Banner is intentionally wider (1440px) and NOT constrained here.
 .page__content,
 .home-intro,
 .home-section,
@@ -32,12 +30,15 @@ $color-secondary: #6f777d; // muted secondary text
   }
 }
 
-// Masthead — compact padding, logo optically aligned with nav and theme toggle.
+// Masthead — compact padding, logo as primary identity, vertically centred with nav and theme toggle.
 .masthead__inner-wrap {
   max-width: $content-width;
   padding-inline: $space-mobile-gutter;
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 @media (min-width: 48em) {
@@ -48,10 +49,9 @@ $color-secondary: #6f777d; // muted secondary text
   }
 }
 
-// Masthead logo — optical alignment: slightly reduce height to balance
-// with navigation text and appearance switch in the flex row.
+// Masthead logo — primary website identity, 44-48px on desktop.
 .site-logo img {
-  max-height: 32px;
+  max-height: 46px;
   width: auto;
   display: block;
 }
@@ -80,11 +80,11 @@ $color-secondary: #6f777d; // muted secondary text
   }
 }
 
-// Banner — max-width ~1440px independently of the 1160px content container.
+// Banner — max-width 1160px aligned with content grid, placed after intro.
 // SVG scales natively; preserve original 2172×240 aspect ratio (9.05:1).
 .home-banner {
-  max-width: $banner-width;
-  margin: 0 auto 24px;
+  max-width: $content-width;
+  margin: 24px auto 32px;
 
   img {
     display: block;
@@ -202,6 +202,8 @@ h2 {
   margin: 0;
   cursor: pointer;
   display: inline-block;
+  margin-top: auto;
+  align-self: flex-start;
 
   &:hover,
   &:focus-visible {
@@ -214,13 +216,22 @@ h2 {
   }
 }
 
-// Institutional affiliations — compact, centred logo beneath links.
+// Institutional affiliations — compact, centred section including heading, links and logo.
 .home-affiliations {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
   margin-top: 16px;
+  text-align: center;
+}
+
+.home-affiliations h2 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 8px;
+  text-align: center;
 }
 
 .home-affiliations-links {
@@ -257,9 +268,16 @@ h2 {
 }
 
 .home-affiliation-logo img {
-  max-width: 180px;
+  width: 100px;
+  max-width: 100%;
   height: auto;
   display: block;
+}
+
+// Theme toggle focus — consistent with other links.
+.theme-toggle:focus-visible {
+  outline: 2px solid $color-primary;
+  outline-offset: -2px;
 }
 
 // Footer — align with content container, compact padding.

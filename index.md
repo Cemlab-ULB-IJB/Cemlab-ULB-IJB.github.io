@@ -3,17 +3,6 @@ title: "Cancer Ecosystems and Metastasis Lab"
 layout: splash
 ---
 
-<div class="home-banner">
-  <img
-    src="{{ '/assets/images/banner/banner.svg' | relative_url }}"
-    alt="CEMLab banner"
-    loading="eager"
-    decoding="async"
-    width="2172"
-    height="240"
-  >
-</div>
-
 <section class="home-intro">
   <h1>Cancer Ecosystems and Metastasis Lab</h1>
 
@@ -24,6 +13,17 @@ layout: splash
     computational approaches.
   </p>
 </section>
+
+<div class="home-banner">
+  <img
+    src="{{ '/assets/images/banner/banner.svg' | relative_url }}"
+    alt="CEMLab banner"
+    loading="eager"
+    decoding="async"
+    width="2172"
+    height="240"
+  >
+</div>
 
 <div class="home-columns">
   <div class="home-column">

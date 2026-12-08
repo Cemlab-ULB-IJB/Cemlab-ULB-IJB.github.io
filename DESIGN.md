@@ -15,11 +15,13 @@ Institutional scientific minimalism. The website represents an academic cancer r
 
 ## Layout
 
-- Maximum content width: approximately 1160 px
+- Homepage composition order: masthead → laboratory name/introduction → scientific banner → editorial columns → institutional affiliations → footer
+- Banner maximum width: 1160 px (aligned with shared content grid, not independent)
+- Masthead logo: 44–48 px rendered height on desktop, primary website identity, vertically centred with navigation and appearance switch
+- H-U-B institutional logo: ~100 px wide, secondary endorsement, centred beneath affiliation links
 - Desktop horizontal gutters: 32 px
 - Mobile horizontal gutters: 20 px
 - Long-form reading width: approximately 65 ch
-- Banner maximum width: approximately 1440 px (independent of the 1160 px content container)
 - Common horizontal alignment across masthead, banner, content sections and footer
 - Responsive layouts rather than fixed positioning
 
