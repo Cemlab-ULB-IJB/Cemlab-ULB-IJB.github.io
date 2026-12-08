@@ -3,8 +3,8 @@ main:
     url: /
   - title: "Research"
     url: /research/
-  - title: "People"
-    url: /people/
+  - title: "Teams"
+    url: /teams/
   - title: "Publications"
     url: /publications/
   - title: "Software"
