@@ -1,7 +1,6 @@
 (function() {
   var STORAGE_KEY = "cemlab-theme";
   var systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-  var iconEl;
 
   var localStorageAvailable = (function() {
     try {
@@ -53,7 +52,7 @@
   }
 
   function switchBrandingAssets(theme) {
-    var imageDir = "/assets/images/" + theme + "/";
+    var imageDir = "/images/" + theme + "/";
 
     var logoImg = document.querySelector(".site-logo img");
     if (logoImg) {
@@ -77,6 +76,14 @@
           imageDir +
           heroEl.dataset.heroSrc +
           "')";
+      }
+    }
+
+    var heroImg = document.querySelector(".page__hero-image");
+    if (heroImg) {
+      var src = heroImg.getAttribute("src");
+      if (src) {
+        heroImg.setAttribute("src", src.replace(/\/images\/(light|dark)\//, imageDir));
       }
     }
   }
