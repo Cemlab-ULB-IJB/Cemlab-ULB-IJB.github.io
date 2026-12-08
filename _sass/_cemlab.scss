@@ -50,14 +50,15 @@ $color-secondary: #6f777d; // muted secondary text
 }
 
 // Masthead logo — primary website identity, 60-72px on desktop.
+// SVG viewBox 1660x728 has ~19.5% internal vertical whitespace below content.
+// Set max-height: 80px so actual letterforms render at ~65px.
 // Partially overlaps below masthead (~15-25%) for integrated architecture.
-// SVG viewBox 1660x728 has significant internal vertical whitespace.
 // On mobile, use conventional centered positioning (no overlap).
 .site-logo img {
-  max-height: 66px;
+  max-height: 80px;
   width: auto;
   display: block;
-  margin-bottom: -16px;
+  margin-bottom: -18px;
 }
 
 @media (max-width: 47.99em) {
