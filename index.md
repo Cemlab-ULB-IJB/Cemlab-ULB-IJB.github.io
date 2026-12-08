@@ -3,14 +3,17 @@ title: "Cancer Ecosystems and Metastasis Lab"
 layout: splash
 feature_row:
   - title: "Research"
-    excerpt: "Discover our scientific interests and experimental and computational approaches."
+    excerpt: "Experimental models of tumour–microenvironment crosstalk, and computational simulations of metastatic spread."
     url: "/research/"
+    button_label: "Browse research areas →"
   - title: "People"
-    excerpt: "Meet the researchers behind CEMLab."
+    excerpt: "Principal investigator and laboratory members."
     url: "/people/"
+    button_label: "View lab members →"
   - title: "Publications"
-    excerpt: "Explore our scientific work and publications."
+    excerpt: "Scientific work, preprints, and published articles."
     url: "/publications/"
+    button_label: "See publications →"
 ---
 
 <div class="home-banner">
@@ -24,20 +27,12 @@ feature_row:
 <section class="home-intro">
   <h1>Cancer Ecosystems and Metastasis Lab</h1>
 
-  <p class="home-affiliation">
-    Institut Jules Bordet · Université libre de Bruxelles
-  </p>
-
   <p class="home-lead">
     We investigate how cellular heterogeneity, plasticity and
     interactions within cancer ecosystems shape metastatic
     progression, combining experimental cancer biology with
     computational approaches.
   </p>
-
-  <a href="{{ '/research/' | relative_url }}">
-    Explore our research →
-  </a>
 </section>
 
 <div class="home-section">
