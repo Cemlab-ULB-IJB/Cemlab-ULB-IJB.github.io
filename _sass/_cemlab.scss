@@ -263,7 +263,6 @@ h2 {
   justify-content: center;
   width: 40px;
   height: 40px;
-  color: $color-primary;
   border: 1px solid var(--border, #e8e8e8);
   border-radius: 4px;
   background: var(--surface, #fafafa);
@@ -271,7 +270,6 @@ h2 {
 
   &:hover,
   &:focus-visible {
-    color: $color-hover;
     border-color: $color-primary;
     background: var(--surface, #f0f0f0);
   }
@@ -281,8 +279,10 @@ h2 {
     outline-offset: 2px;
   }
 
-  i {
-    font-size: 18px;
+  img {
+    width: 20px;
+    height: 20px;
+    filter: invert(20%) sepia(60%) saturate(2000%) hue-rotate(180deg); // CEMLab blue
   }
 }
 
@@ -296,6 +296,10 @@ h2 {
   .github-button:focus-visible {
     background: var(--surface, #2a2a2a);
   }
+
+  .github-button img {
+    filter: invert(80%) sepia(30%) saturate(1000%) hue-rotate(180deg); // lighter blue for dark mode
+  }
 }
 
 @media (max-width: 47.99em) {
@@ -304,7 +308,13 @@ h2 {
     height: 36px;
     margin-left: 8px;
   }
+
+  .github-button img {
+    width: 18px;
+    height: 18px;
+  }
 }
+
 
 // Placeholder card for publications/people.
 .placeholder-card {

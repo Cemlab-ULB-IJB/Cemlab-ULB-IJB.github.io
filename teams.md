@@ -7,28 +7,15 @@ permalink: /teams/
 
 ## Cancer Ecosystems
 
-Study of interactions between tumour cells and their microenvironment,
-including stromal cells, immune cells, and extracellular matrix components.
+  <div class="home-column">
+    <h2 class="home-column-title">Systemic Immunity</h2>
+    <p class="home-column-text">Investigation of systemic immune responses, immune cell trafficking, and immunotherapy resistance in metastatic cancer.</p>
+    <a href="{{ '/teams/systemic-immunity/' | relative_url }}" class="home-column-link">View team →</a>
+  </div>
 
-[View team →]({{ '/teams/cancer-ecosystems/' | relative_url }})
-
-## Cellular Heterogeneity & Plasticity
-
-Investigation of dynamic transitions between cellular states,
-epithelial–mesenchymal transition, and phenotypic plasticity in cancer cells.
-
-[View team →]({{ '/teams/cellular-heterogeneity/' | relative_url }})
-
-## Metastatic Progression
-
-Research on the mechanisms of cancer cell invasion, intravasation,
-circulation, and colonisation of distant organs.
-
-[View team →]({{ '/teams/metastatic-progression/' | relative_url }})
-
-## Computational Cancer Biology
-
-Development of mathematical models, computational simulations, and
-data-driven approaches to understand tumour growth and treatment response.
-
-[View team →]({{ '/teams/computational-cancer-biology/' | relative_url }})
+  <div class="home-column">
+    <h2 class="home-column-title">Computational Cancer Biology</h2>
+    <p class="home-column-text">Development of mathematical models, computational simulations, and data-driven approaches to understand tumour growth and treatment response.</p>
+    <a href="{{ '/teams/computational-cancer-biology/' | relative_url }}" class="home-column-link">View team →</a>
+  </div>
+</div>
