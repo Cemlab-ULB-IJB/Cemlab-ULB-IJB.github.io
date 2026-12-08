@@ -1,19 +1,6 @@
 ---
 title: "Cancer Ecosystems and Metastasis Lab"
 layout: splash
-feature_row:
-  - title: "Research"
-    excerpt: "Investigating tumour ecosystems, cellular plasticity and metastatic progression through experimental and computational approaches."
-    url: "/research/"
-    btn_label: "Browse research areas →"
-  - title: "People"
-    excerpt: "Principal investigator and laboratory members."
-    url: "/people/"
-    btn_label: "View lab members →"
-  - title: "Publications"
-    excerpt: "Scientific work, preprints, and published articles."
-    url: "/publications/"
-    btn_label: "See publications →"
 ---
 
 <div class="home-banner">
@@ -38,20 +25,41 @@ feature_row:
   </p>
 </section>
 
-<div class="home-section">
-  {% include feature_row %}
+<div class="home-columns">
+  <div class="home-column">
+    <h2 class="home-column-title">Research</h2>
+    <p class="home-column-text">Investigating tumour ecosystems, cellular plasticity and metastatic progression through experimental and computational approaches.</p>
+    <a href="{{ '/research/' | relative_url }}" class="home-column-link">Browse research areas →</a>
+  </div>
+  <div class="home-column">
+    <h2 class="home-column-title">People</h2>
+    <p class="home-column-text">Principal investigator and laboratory members.</p>
+    <a href="{{ '/people/' | relative_url }}" class="home-column-link">View lab members →</a>
+  </div>
+  <div class="home-column">
+    <h2 class="home-column-title">Publications</h2>
+    <p class="home-column-text">Scientific work, preprints, and published articles.</p>
+    <a href="{{ '/publications/' | relative_url }}" class="home-column-link">See publications →</a>
+  </div>
 </div>
 
 <div class="home-section">
   <h2>Institutional Affiliations</h2>
 
   <div class="home-affiliations">
-    <a href="https://www.bordet.be/" target="_blank" rel="noopener">
-      Institut Jules Bordet
-    </a>
-    ·
-    <a href="https://ulb.be/" target="_blank" rel="noopener">
-      Université libre de Bruxelles
-    </a>
+    <div class="home-affiliations-links">
+      <a href="https://www.bordet.be/" target="_blank" rel="noopener">Institut Jules Bordet</a>
+      <span class="sep">·</span>
+      <a href="https://ulb.be/" target="_blank" rel="noopener">Université libre de Bruxelles</a>
+    </div>
+
+    <div class="home-affiliation-logo">
+      <img
+        src="{{ '/assets/images/H-U-B_logo.svg' | relative_url }}"
+        alt="H-U-B logo"
+        width="1628"
+        height="470"
+      >
+    </div>
   </div>
 </div>
