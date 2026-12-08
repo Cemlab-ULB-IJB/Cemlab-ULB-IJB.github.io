@@ -52,22 +52,22 @@
   }
 
   function switchBrandingAssets(theme) {
-    var imageDir = "/images/" + theme + "/";
+    var imageDir = "/assets/images/" + theme + "/";
 
     var logoImg = document.querySelector(".site-logo img");
     if (logoImg) {
       var src = logoImg.getAttribute("src");
       if (src) {
-        logoImg.setAttribute("src", src.replace(/\/images\/(light|dark)\//, imageDir));
+        logoImg.setAttribute("src", src.replace(/\/assets\/images\/(light|dark)\//, imageDir));
       }
     }
 
     var heroEl = document.querySelector(".page__hero--overlay");
     if (heroEl) {
       var currentBg = heroEl.style.backgroundImage;
-      if (currentBg && currentBg.includes("/images/light/")) {
+      if (currentBg && currentBg.includes("/assets/images/light/")) {
         heroEl.style.backgroundImage = currentBg.replace(
-          /\/images\/light\//g,
+          /\/assets\/images\/light\//g,
           imageDir
         );
       } else if (heroEl.dataset.heroSrc) {
@@ -78,11 +78,12 @@
           "')";
       }
     }
+
     var heroImg = document.querySelector(".page__hero-image");
     if (heroImg) {
       var src = heroImg.getAttribute("src");
       if (src) {
-        heroImg.setAttribute("src", src.replace(/\/images\/(light|dark)\//, imageDir));
+        heroImg.setAttribute("src", src.replace(/\/assets\/images\/(light|dark)\//, imageDir));
       }
     }
 
@@ -91,7 +92,7 @@
     if (githubImg) {
       var src = githubImg.getAttribute("src");
       if (src) {
-        githubImg.setAttribute("src", src.replace(/\/images\/(light|dark)\//, imageDir));
+        githubImg.setAttribute("src", src.replace(/\/assets\/images\/(light|dark)\//, imageDir));
       }
     }
   }
