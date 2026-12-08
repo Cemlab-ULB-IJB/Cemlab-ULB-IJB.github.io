@@ -226,13 +226,15 @@ h2 {
 
 // Navigation logo — larger within native masthead geometry.
 .site-logo img {
-  height: 96px; // even larger nav logo
-  width: auto;
-}
-
+  height: 96px !important; // even larger nav logo
+  width: auto !important;
+  max-height: none !important;
+  }
 @media (max-width: 47.99em) {
   .site-logo img {
-    height: 64px;
+    height: 64px !important;
+    width: auto !important;
+    max-height: none !important;
   }
 }
 
@@ -253,6 +255,55 @@ h2 {
 .theme-toggle:focus-visible {
   outline: 2px solid $color-primary;
   outline-offset: -2px;
+}
+// GitHub button in masthead.
+.github-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  color: $color-primary;
+  border: 1px solid var(--border, #e8e8e8);
+  border-radius: 4px;
+  background: var(--surface, #fafafa);
+  margin-left: 12px;
+
+  &:hover,
+  &:focus-visible {
+    color: $color-hover;
+    border-color: $color-primary;
+    background: var(--surface, #f0f0f0);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+
+  i {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .github-button {
+    border-color: var(--border, #444);
+    background: var(--surface, #1e1e1e);
+  }
+
+  .github-button:hover,
+  .github-button:focus-visible {
+    background: var(--surface, #2a2a2a);
+  }
+}
+
+@media (max-width: 47.99em) {
+  .github-button {
+    width: 36px;
+    height: 36px;
+    margin-left: 8px;
+  }
 }
 
 // Placeholder card for publications/people.
