@@ -1,7 +1,7 @@
 (function() {
   var STORAGE_KEY = "cemlab-theme";
-  var PREFERENCES = ["system", "light", "dark"];
   var systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  var iconEl;
 
   var localStorageAvailable = (function() {
     try {
@@ -48,7 +48,7 @@
 
     document.documentElement.dataset.theme = theme;
     writePreference(preference);
-    updateControls(preference);
+    updateToggle(theme);
     switchBrandingAssets(theme);
   }
 
@@ -81,24 +81,27 @@
     }
   }
 
-  function cyclePreference(current) {
-    return PREFERENCES[
-      (PREFERENCES.indexOf(current) + 1) % PREFERENCES.length
-    ];
+  function updateToggle(theme) {
+    var button = document.querySelector(".theme-toggle");
+    if (!button) return;
+    var icon = button.querySelector("i");
+    if (!icon) return;
+
+    if (theme === "dark") {
+      icon.className = "fas fa-sun";
+      button.setAttribute("aria-label", "Switch to light mode");
+    } else {
+      icon.className = "fas fa-moon";
+      button.setAttribute("aria-label", "Switch to dark mode");
+    }
   }
 
-  function updateControls(preference) {
-    var buttons = document.querySelectorAll(".appearance-switch [data-preference]");
-    buttons.forEach(function(button) {
-      button.setAttribute(
-        "aria-pressed",
-        String(button.dataset.preference === preference)
-      );
-    });
-  }
-
-  function setPreference(preference) {
-    applyTheme(preference);
+  function togglePreference() {
+    var currentPref = readPreference();
+    var currentTheme = resolveTheme(currentPref);
+    var nextTheme = currentTheme === "dark" ? "light" : "dark";
+    var nextPref = currentPref === "system" ? nextTheme : nextTheme;
+    applyTheme(nextPref);
   }
 
   function init() {
@@ -112,26 +115,21 @@
     if (darkEl) darkEl.disabled = theme === "light";
 
     writePreference(preference);
-    updateControls(preference);
+    var button = document.querySelector(".theme-toggle");
+    if (button) {
+      iconEl = button.querySelector("i");
+      updateToggle(theme);
+      button.addEventListener("click", togglePreference);
+    }
     switchBrandingAssets(theme);
-
-    // Appearance switch button handlers (DOM-dependent)
-    var buttons = document.querySelectorAll(".appearance-switch [data-preference]");
-    buttons.forEach(function(button) {
-      button.addEventListener("click", function() {
-        setPreference(button.dataset.preference);
-      });
-    });
   }
 
-  // Initialize once DOM is ready
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
   } else {
     init();
   }
 
-  // Respond to system preference changes when in system mode
   systemTheme.addEventListener("change", function() {
     var currentPref = readPreference();
     if (currentPref === "system") {
@@ -142,17 +140,12 @@
       if (lightEl) lightEl.disabled = theme === "dark";
       if (darkEl) darkEl.disabled = theme === "light";
       switchBrandingAssets(theme);
-      updateControls("system");
+      updateToggle(theme);
     }
   });
 
-  // Expose API
   window.cemlabTheme = {
     getPreference: readPreference,
-    setPreference: setPreference,
-    cycle: function() {
-      var current = readPreference();
-      setPreference(cyclePreference(current));
-    },
+    setPreference: applyTheme,
   };
 })();

@@ -24,35 +24,13 @@
           {%- endfor -%}
         </ul>
 
-        <div class="appearance-switch" role="group" aria-label="Appearance">
-          <button
-            type="button"
-            data-preference="light"
-            aria-label="Light mode"
-            title="Light mode"
-            aria-pressed="false"
-          >
-            <i class="fas fa-sun" aria-hidden="true"></i>
-          </button>
-          <button
-            type="button"
-            data-preference="dark"
-            aria-label="Dark mode"
-            title="Dark mode"
-            aria-pressed="false"
-          >
-            <i class="fas fa-moon" aria-hidden="true"></i>
-          </button>
-          <button
-            type="button"
-            data-preference="system"
-            aria-label="System appearance"
-            title="System appearance"
-            aria-pressed="false"
-          >
-            <i class="fas fa-desktop" aria-hidden="true"></i>
-          </button>
-        </div>
+        <button
+          type="button"
+          class="theme-toggle"
+          aria-label="Switch to dark mode"
+        >
+          <i class="fas fa-moon" aria-hidden="true"></i>
+        </button>
 
         {% if site.search == true %}
         <button class="search__toggle" type="button">
