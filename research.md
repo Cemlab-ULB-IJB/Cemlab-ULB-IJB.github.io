@@ -1,10 +1,8 @@
 ---
 title: Research
-layout: page
-menubar: true
+layout: single
+classes: wide
 ---
-
-# Research
 
 ## Cancer Ecosystems
 

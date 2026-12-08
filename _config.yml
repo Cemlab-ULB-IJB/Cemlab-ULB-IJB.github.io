@@ -10,38 +10,46 @@ url: "https://cemlab-ulb-ijb.github.io"
 permalink: pretty
 
 # Theme
-remote_theme: chrisrhymes/bulma-clean-theme@v0.14.0
-
-# Colour palette - configured via SCSS $primary variable
-# See assets/css/app.scss for $primary and $secondary variable settings
+remote_theme: mmistakes/minimal-mistakes@4.28.1
+minimal_mistakes_skin: default
 
 # Plugins
 plugins:
   - jekyll-sitemap
   - jekyll-feed
   - jekyll-seo-tag
+  - jekyll-paginate
+  - jekyll-include-cache
   - jekyll-remote-theme
 
 exclude:
   - Gemfile
   - Gemfile.lock
   - node_modules
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
 
+# Disable personal-blog features
+read_time: false
+comments: false
+share: false
+related: false
+author_profile: false
+
+# Navigation via _data/navigation.yml
 defaults:
-  -
-    scope:
+  - scope:
       path: ""
-      type: "pages"
+      type: pages
     values:
-      show_sidebar: false
-      menubar: false
-  -
-    scope:
-      path: ""
-      type: "posts"
-    values:
-      layout: post
-      show_sidebar: false
-      menubar: false
+      layout: single
+      author_profile: false
+      read_time: false
+      comments: false
+      share: false
+      related: false
+
 markdown: kramdown
 highlighter: rouge

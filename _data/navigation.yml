@@ -1,12 +1,13 @@
-- name: Home
-  link: /
-- name: Research
-  link: /research/
-- name: People
-  link: /people/
-- name: Publications
-  link: /publications/
-- name: Software
-  link: /software/
-- name: Contact
-  link: /contact/
+main:
+  - title: "Home"
+    url: /
+  - title: "Research"
+    url: /research/
+  - title: "People"
+    url: /people/
+  - title: "Publications"
+    url: /publications/
+  - title: "Software"
+    url: /software/
+  - title: "Contact"
+    url: /contact/

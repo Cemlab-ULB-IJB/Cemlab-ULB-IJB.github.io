@@ -1,10 +1,8 @@
 ---
 title: Publications
-layout: page
-menubar: true
+layout: single
+classes: wide
 ---
-
-# Publications
 
 ## Chronological Publication List
 

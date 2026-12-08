@@ -1,33 +1,24 @@
 ---
 title: Contact
-layout: page
+layout: single
+classes: wide
 ---
 
-# Contact
+## Laboratory Contact
 
-<div class="columns">
-  <div class="column is-12-mobile is-6-desktop">
-    <strong>Laboratory Contact</strong>
+**Principal Investigator:** Panagiotis Karras
 
-    <p><strong>Principal Investigator:</strong> Panagiotis Karras</p>
+**Institut Jules Bordet**  
+Brussels, Belgium  
+Located on the ULB campus in Anderlecht since November 2021.
 
-    <p><strong>Institut Jules Bordet</strong><br>
-    Brussels, Belgium<br>
-    Located on the ULB campus in Anderlecht since November 2021.</p>
+**Université libre de Bruxelles**  
+Av. F.D. Roosevelt 50, 1050 Brussels, Belgium
 
-    <p><strong>Université libre de Bruxelles</strong><br>
-    Av. F.D. Roosevelt 50, 1050 Brussels, Belgium</p>
+**General inquiries:**  
+All correspondence should be directed through institutional channels.
 
-    <p><strong>General inquiries:</strong><br>
-    All correspondence should be directed through institutional channels.</p>
-  </div>
+## Institutional Affiliations
 
-  <div class="column is-12-mobile is-6-desktop">
-    <strong>Institutional Affiliations</strong>
-
-    <ul>
-      <li><a href="https://www.bordet.be/" target="_blank" rel="noopener">Institut Jules Bordet</a></li>
-      <li><a href="https://ulb.be/" target="_blank" rel="noopener">Université libre de Bruxelles</a></li>
-    </ul>
-  </div>
-</div>
+- [Institut Jules Bordet](https://www.bordet.be/)
+- [Université libre de Bruxelles](https://ulb.be/)

@@ -1,16 +1,23 @@
 ---
 title: People
-layout: page
-menubar: true
+layout: single
+feature_row:
+  - alt: "Panagiotis Karras"
+    title: "Panagiotis Karras"
+    excerpt: "Principal Investigator"
+    url: "/people/"
+    btn_label: "Profile"
+    btn_class: "btn--primary"
 ---
-
-# People
 
 ## Principal Investigator
 
 **Panagiotis Karras**
+
 - Affiliation: Institut Jules Bordet & Université libre de Bruxelles
 - Location: Brussels, Belgium
+
+{% include feature_row %}
 
 ## Laboratory Members
 
