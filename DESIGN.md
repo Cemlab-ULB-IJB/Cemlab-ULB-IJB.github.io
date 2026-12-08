@@ -17,7 +17,7 @@ Institutional scientific minimalism. The website represents an academic cancer r
 
 - Homepage composition order: masthead → laboratory name/introduction → scientific banner → editorial columns → institutional affiliations → footer
 - Masthead: Minimal Mistakes native defaults (logo within navigation bar)
-- H-U-B institutional logo: ~125 px wide, secondary endorsement, centred beneath affiliation links
+- H-U-B institutional logo: ~180 px wide, secondary endorsement, centred beneath affiliation links
 - Institutional links: 14–15 px
 - Desktop horizontal gutters: 32 px
 - Mobile horizontal gutters: 20 px
@@ -30,16 +30,11 @@ Institutional scientific minimalism. The website represents an academic cancer r
 Use the existing system font family (`-apple-system`, BlinkMacSystemFont, "Roboto", "Segoe UI", "Helvetica Neue", "Lucida Grande", Arial, sans-serif).
 
 | Role | Size | Weight |
-|---|---:|---:|
-| Homepage title | 32 px (desktop), 26 px (mobile) | 600 |
-| Page title | 28 px | 600 |
-| Section heading | 22 px | 600 |
-| Editorial heading | 20 px | 600 |
-| Lead paragraph | 17 px | 400 |
-| Body text | 16 px | 400 |
 | Navigation | 14–15 px | 500 |
 | Editorial link | 14 px | 500 |
 | Institutional link | 14–15 px | 500 |
+| Navigation logo | 56 px height (desktop), 40 px (mobile) | — |
+| Affiliation logo | 180 px width | — |
 | Secondary text | 14 px | 400 |
 
 - Reduce heading sizes appropriately on mobile
