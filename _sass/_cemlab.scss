@@ -1,22 +1,8 @@
-// CEMLab refinements — typography, geometry, visual language.
-// Imported after the Minimal Mistakes theme, so theme variables
-// ($primary-color, $muted-text-color, $border-color) are available.
-
-// Restrained spacing scale (px): 4, 8, 12, 16, 24, 32, 48, 64.
-// Minimal Mistakes steps the root font size (16 → 18 → 20 → 22 px at
-// 48/64/80em), so rem spacing would drift off this scale. Use px throughout.
-$space-1: 4px;
-$space-2: 8px;
-$space-3: 12px;
-$space-4: 16px;
-$space-6: 24px;
-$space-8: 32px;
-$space-12: 48px;
-$space-16: 64px;
+// CEMLab refinements — scoped to homepage; native theme layouts preserved.
 
 $content-width: 1160px;
 
-// Common maximum width — aligns banner, masthead, editorial columns, footer.
+// Common maximum width — aligns banner, masthead, intro, sections, footer.
 .page__content,
 .home-section,
 .home-intro,
@@ -26,177 +12,10 @@ $content-width: 1160px;
   margin-right: auto;
 }
 
-// Edge alignment: zero horizontal padding inherited from theme so masthead
-// and footer content edges line up exactly with .home-banner at 1160px.
-.masthead__inner-wrap {
-  max-width: $content-width;
-  padding-inline: 0;
-  padding-top: $space-4;
-  padding-bottom: $space-4;
-}
-
-.page__footer {
-  padding-inline: 0;
-}
-
-// Logo — larger institutional mark in the masthead (desktop breakpoint to
-// match theme's media-query intent; keeps mobile at theme default).
-@media (min-width: 48em) {
-  .site-logo img {
-    max-height: 64px;
-    width: auto;
-  }
-}
-
-// ===== BASELINE TYPOGRAPHY (mobile) =====
-.page__content {
-  font-size: 16px; // body 16–18 px target
-  line-height: 1.6;
-
-  h2 {
-    font-size: 24px; // section headings 24–28 px target
-    font-weight: 600;
-    line-height: 1.3;
-    margin: $space-12 0 $space-6;
-  }
-
-  p {
-    margin-bottom: $space-4;
-  }
-}
-
-.home-intro h1 {
-  font-size: 28px; // mobile H1 28–32 px target
-  font-weight: 600;
-  line-height: 1.2;
-  margin: 0 0 $space-6;
-  text-wrap: balance;
-}
-
-.home-affiliation {
-  color: $muted-text-color;
-  margin-bottom: $space-4;
-}
-
-// Higher specificity than .page__content p { font-size: 1em } so it wins.
-.page__content .home-lead {
-  font-size: 16px; // body 16–18 px target (mobile baseline)
-  line-height: 1.6;
-  margin: $space-6 0;
-  max-width: 65ch;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.archive__item-title {
-  font-size: 20px; // editorial column headings 20–22 px (mobile baseline)
-  font-weight: 600;
-  line-height: 1.3;
-  margin: 0 0 $space-3;
-  overflow: visible;
-  text-overflow: unset;
-  white-space: normal;
-}
-
-// Higher specificity so this wins over .page__content h2 for column headings.
-.page__content .archive__item-title {
-  font-size: 20px;
-}
-
-.archive__item-excerpt {
-  font-size: 14px; // secondary text 14–15 px (mobile baseline)
-  line-height: 1.6;
-  margin: $space-3 0 $space-6;
-}
-
-.archive__item-excerpt p {
-  margin: 0;
-}
-
-// ===== DESKTOP OVERRIDES (after baselines so they cascade) =====
-@media (min-width: 48em) {
-  .page__content h2 {
-    font-size: 26px;
-  }
-
-  .home-intro h1 {
-    font-size: 34px; // H1 climbing toward desktop target
-  }
-
-  .page__content .home-lead {
-    font-size: 18px; // body 16–18 px target
-  }
-
-  .page__content .archive__item-title {
-    font-size: 21px;
-  }
-
-  .archive__item-excerpt,
-  .home-affiliation {
-    font-size: 14px;
-  }
-}
-
-@media (min-width: 64em) {
-  .page__content h2 {
-    font-size: 28px; // section headings 24–28 px target
-  }
-
-  .home-intro h1 {
-    font-size: 38px; // desktop H1 36–42 px target
-  }
-
-  .page__content .home-lead {
-    font-size: 18px;
-  }
-
-  .page__content .archive__item-title {
-    font-size: 22px;
-  }
-
-  .archive__item-excerpt,
-  .home-affiliation {
-    font-size: 15px;
-  }
-}
-
-@media (min-width: 80em) {
-  .page__content h2 {
-    font-size: 28px;
-  }
-
-  .home-intro h1 {
-    font-size: 42px; // desktop H1 36–42 px target
-  }
-
-  .page__content .home-lead {
-    font-size: 18px;
-  }
-
-  .page__content .archive__item-title {
-    font-size: 22px;
-  }
-
-  .archive__item-excerpt,
-  .home-affiliation {
-    font-size: 15px;
-  }
-}
-
-.page__title {
-  margin-bottom: $space-6;
-}
-
-.page__hero-image {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-// Banner — full width within the content width, aspect ratio preserved.
+// Banner — SVG scales natively; preserve original 2172×240 aspect ratio.
 .home-banner {
   max-width: $content-width;
-  margin: 0 auto $space-12;
+  margin: 0 auto 24px;
 
   img {
     display: block;
@@ -205,62 +24,95 @@ $content-width: 1160px;
   }
 }
 
-// Introductory section — centred, ~65ch reading width.
+// Introductory section — centred, ~65ch reading width, reduced vertical padding.
 .home-intro {
   max-width: 65ch;
   margin: 0 auto;
-  padding: $space-12 0 $space-8;
+  padding: 32px 0 24px;
   text-align: center;
+
+  h1 {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
 }
 
-// Editorial columns — feature_row.
+.home-affiliation {
+  color: $muted-text-color;
+  margin-bottom: 16px;
+}
+
+.home-lead {
+  font-size: clamp(16px, 1vw, 18px);
+  line-height: 1.6;
+  margin: 16px 0;
+  max-width: 65ch;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+// Editorial columns — feature_row (scoped to homepage sections).
 .home-section {
-  padding: $space-12 0 $space-8;
+  padding: 32px 0 24px;
   border-top: 1px solid $border-color;
-}
 
-.feature__wrapper {
-  border-bottom: none;
-  margin: 0; // avoid stacked border-top from .home-section
-}
-
-.feature__item {
-  margin: 0;
-  width: 100%;
-  float: none;
-  font-size: inherit;
-}
-
-// Feature row links — plain text links, column-specific wording, no button
-// decoration. The theme renders these as .btn and ships a full-width
-// ::before pseudo-element; zero both so each column has one clear link.
-.archive__item-body .btn {
-  display: inline-block;
-  margin: 0;
-  padding: 0;
-  font-size: inherit;
-  font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  border: none;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  color: inherit;
-  position: relative; // allow ::before override
-
-  &::before {
-    content: none;
+  .archive__item-title {
+    font-size: clamp(20px, 1.8vw, 22px);
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0 0 12px;
   }
 
-  &:hover,
-  &:focus-visible {
-    text-decoration-color: currentColor;
+  .archive__item-excerpt {
+    font-size: clamp(14px, 0.9vw, 15px);
+    line-height: 1.6;
+    margin: 12px 0 24px;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  // Feature row links — plain text, no button chrome.
+  .archive__item-body .btn {
+    display: inline-block;
+    margin: 0;
+    padding: 0;
+    font-size: inherit;
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    border: none;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    position: relative;
+
+    &::before {
+      content: none;
+    }
+
+    &:hover,
+    &:focus-visible {
+      text-decoration-color: currentColor;
+    }
   }
 }
 
-// Keep the existing appearance switch and native light/dark skins.
+// Masthead logo — larger mark on desktop, theme default on mobile.
+@media (min-width: 48em) {
+  .site-logo img {
+    max-height: 64px;
+    width: auto;
+  }
+}
+
+// Theme toggle — keep existing appearance switch and light/dark skins.
 .theme-toggle {
   display: inline-flex;
   align-items: center;

@@ -3,33 +3,27 @@ title: "Cancer Ecosystems and Metastasis Lab"
 layout: splash
 feature_row:
   - title: "Research"
-    excerpt: "Experimental models of tumour–microenvironment crosstalk, and computational simulations of metastatic spread."
+    excerpt: "Investigating tumour ecosystems, cellular plasticity and metastatic progression through experimental and computational approaches."
     url: "/research/"
-    button_label: "Browse research areas →"
+    btn_label: "Browse research areas →"
   - title: "People"
     excerpt: "Principal investigator and laboratory members."
     url: "/people/"
-    button_label: "View lab members →"
+    btn_label: "View lab members →"
   - title: "Publications"
     excerpt: "Scientific work, preprints, and published articles."
     url: "/publications/"
-    button_label: "See publications →"
+    btn_label: "See publications →"
 ---
 
 <div class="home-banner">
   <img
-    srcset="
-      {{ '/assets/images/banner/banner-1920.webp' | relative_url }} 1920w,
-      {{ '/assets/images/banner/banner-3840.webp' | relative_url }} 3840w,
-      {{ '/assets/images/banner/banner-7680.webp' | relative_url }} 7680w
-    "
-    sizes="(min-width: 1160px) 1160px, 100vw"
-    src="{{ '/assets/images/banner/banner-3840.webp' | relative_url }}"
+    src="{{ '/assets/images/banner/banner.svg' | relative_url }}"
     alt="CEMLab banner"
-    fetchpriority="high"
-    width="3840"
-    height="424"
+    loading="eager"
     decoding="async"
+    width="2172"
+    height="240"
   >
 </div>
 

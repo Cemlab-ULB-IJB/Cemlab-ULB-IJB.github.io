@@ -11,7 +11,7 @@
           </div>
 
           <p>
-            <a href="{{ item.url | relative_url }}" class="btn">{{ item.button_label }}</a>
+            <a href="{{ item.url | relative_url }}" class="btn">{{ item.btn_label }}</a>
           </p>
         </div>
       </div>
