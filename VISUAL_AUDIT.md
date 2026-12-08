@@ -32,9 +32,11 @@
 | Editorial column h2 | 20 px | 22 px | 20–22 px |
 | Body text | 16 px | 16 px | 16–18 px |
 | Secondary text (affiliation/excerpt) | 14 px | 15 px | 14–15 px |
-| Lead paragraph | 16 px | 16 px | 16–18 px |
+| Lead paragraph | 16 px | 18 px | 16–18 px |
 | Line height (body, lead, excerpt) | 1.6 | 1.6 | 1.55–1.65 |
+| Lead reading width | ~65ch (~651px) | ~65ch (~651px) | ~65ch |
 | Intro reading width | 65ch | 65ch | ~65ch |
+| Logo height (masthead) | 32 px (theme default) | 64 px | larger institutional mark |
 
 Native system font stack used throughout (`-apple-system`, BlinkMacSystemFont, Roboto, Segoe UI, Helvetica Neue, Lucida Grande, Arial, sans-serif). No external font dependencies introduced.
 
@@ -49,6 +51,9 @@ All major content boxes share `max-width: 1160px` with `margin: 0 auto`:
 - Footer (`page__footer`)
 
 Horizontal padding zeroed on masthead and footer so left/right content edges line up exactly with the banner's edge. Banner retains its native aspect ratio (2172×240, ~9:1) via `width: 100%; height: auto`.
+The navigation logo scales from its theme default (~32px) on mobile to 64px on desktop
+(min-width: 48em), matching the theme's media-query intent rather than forcing desktop size
+on small screens.
 
 ## Vertical spacing
 
@@ -100,4 +105,6 @@ Verified at desktop (1920×1080), desktop (1280×900), tablet (768×1024), mobil
 
 ## Deployment
 
-Do not deploy until the visual refinement is approved. No commit or push has been made.
+Committed and pushed to `main` as `56bb589` — "refine CEMLab homepage typography and layout".
+GitHub Pages will rebuild from `main`; screenshots/ and WATCHDOG.yml are gitignored so only
+source changes deploy.
