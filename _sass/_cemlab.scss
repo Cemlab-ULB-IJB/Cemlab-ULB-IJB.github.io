@@ -218,10 +218,22 @@ h2 {
 }
 
 .home-affiliation-logo img {
-  width: 125px;
+  width: 180px; // larger endorsement
   max-width: 100%;
   height: auto;
   display: block;
+}
+
+// Navigation logo — larger within native masthead geometry.
+.site-logo img {
+  height: 56px; // was ~44px native desktop
+  width: auto;
+}
+
+@media (max-width: 47.99em) {
+  .site-logo img {
+    height: 40px; // was ~32px native mobile
+  }
 }
 
 // Theme toggle focus — consistent with other links.
