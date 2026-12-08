@@ -23,11 +23,7 @@ feature_row:
       {{ '/assets/images/banner/banner-3840.webp' | relative_url }} 3840w,
       {{ '/assets/images/banner/banner-7680.webp' | relative_url }} 7680w
     "
-    sizes="
-      (min-width: 3840px) 3840px,
-      (min-width: 1920px) 1920px,
-      100vw
-    "
+    sizes="(min-width: 1160px) 1160px, 100vw"
     src="{{ '/assets/images/banner/banner-3840.webp' | relative_url }}"
     alt="CEMLab banner"
     fetchpriority="high"
