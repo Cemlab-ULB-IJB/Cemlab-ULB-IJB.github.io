@@ -8,6 +8,8 @@ description: >
 baseurl: ""
 url: "https://cemlab-ulb-ijb.github.io"
 permalink: pretty
+logo: /assets/images/CEMLab_logo.png
+masthead_title: CEMLab
 
 # Theme
 remote_theme: mmistakes/minimal-mistakes@4.28.1
