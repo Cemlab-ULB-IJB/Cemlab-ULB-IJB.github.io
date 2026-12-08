@@ -16,9 +16,9 @@ Institutional scientific minimalism. The website represents an academic cancer r
 ## Layout
 
 - Homepage composition order: masthead → laboratory name/introduction → scientific banner → editorial columns → institutional affiliations → footer
-- Banner maximum width: 1160 px (aligned with shared content grid, not independent)
-- Masthead logo: 44–48 px rendered height on desktop, primary website identity, vertically centred with navigation and appearance switch
-- H-U-B institutional logo: ~100 px wide, secondary endorsement, centred beneath affiliation links
+- Masthead logo: 60–72 px rendered height on desktop, primary website identity, partially overlaps below masthead (~15–25%) for integrated architecture
+- H-U-B institutional logo: ~125 px wide, secondary endorsement, centred beneath affiliation links
+- Institutional links: 14–15 px
 - Desktop horizontal gutters: 32 px
 - Mobile horizontal gutters: 20 px
 - Long-form reading width: approximately 65 ch
@@ -39,7 +39,7 @@ Use the existing system font family (`-apple-system`, BlinkMacSystemFont, "Robot
 | Body text | 16 px | 400 |
 | Navigation | 14–15 px | 500 |
 | Editorial link | 14 px | 500 |
-| Institutional link | 13–14 px | 500 |
+| Institutional link | 14–15 px | 500 |
 | Secondary text | 14 px | 400 |
 
 - Reduce heading sizes appropriately on mobile
@@ -81,7 +81,7 @@ Equivalent links must share typography, colour, decoration and interaction state
 
 - Navigation: 14–15 px / 500, CEMLab blue (#557a92)
 - Editorial links: 14 px / 500, CEMLab blue (#557a92)
-- Institutional links: 13–14 px / 500, CEMLab blue (#557a92)
+- Institutional links: 14–15 px / 500, CEMLab blue (#557a92)
 - Hover: darker CEMLab blue (#3f5d75)
 - Focus-visible: 2px outline, CEMLab blue (#557a92)
 
