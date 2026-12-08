@@ -1,0 +1,42 @@
+---
+---
+
+@charset "utf-8";
+
+@import "minimal-mistakes/skins/default"; // skin
+@import "minimal-mistakes"; // main partials
+
+/* Theme toggle button */
+.masthead__theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 1rem;
+}
+
+.theme-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.theme-toggle--system { display: flex; }
+
+.theme-toggle__icon {
+  display: none;
+}
+
+.theme-toggle__icon--system { display: inline-block; }
+
+.theme-toggle[aria-pressed="true"] .theme-toggle__icon--system { display: none; }
+.theme-toggle[aria-pressed="true"] .theme-toggle__icon--light { display: inline-block; }
+.theme-toggle[aria-pressed="true"]:hover .theme-toggle__icon--light { display: none; }
+.theme-toggle[aria-pressed="true"] .theme-toggle__icon--dark { display: inline-block; }
