@@ -226,13 +226,13 @@ h2 {
 
 // Navigation logo — larger within native masthead geometry.
 .site-logo img {
-  height: 72px; // larger nav logo
+  height: 96px; // even larger nav logo
   width: auto;
 }
 
 @media (max-width: 47.99em) {
   .site-logo img {
-    height: 48px;
+    height: 64px;
   }
 }
 
