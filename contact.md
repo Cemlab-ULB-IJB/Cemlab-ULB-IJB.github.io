@@ -17,8 +17,3 @@ Av. F.D. Roosevelt 50, 1050 Brussels, Belgium
 
 **General inquiries:**  
 All correspondence should be directed through institutional channels.
-
-## Institutional Affiliations
-
-- [Institut Jules Bordet](https://www.bordet.be/)
-- [Université libre de Bruxelles](https://ulb.be/)

@@ -6,8 +6,6 @@ header:
   overlay_color: "#3A779E"
 ---
 
-# CEMLab
-
 Cancer Ecosystems and Metastasis Lab
 
 CEMLab studies how cancer cells interact with their surrounding ecosystem — the tumour microenvironment, the immune system, and tissue architecture — to understand why tumours spread and how metastatic progression can be intercepted. We combine experimental cancer biology with computational modelling to quantify cellular heterogeneity and plasticity and to model the dynamics of metastatic spread.

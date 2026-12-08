@@ -1,0 +1,1 @@
+All PNG and WebP files have transparent backgrounds. SVG sources are editable vectors. Light: original dark lettering. Dark: white lettering, original cell colors. Text-free graphics are identical in both modes. Background color is controlled by website CSS. Social platforms may flatten transparency; use an opaque social preview if needed.
