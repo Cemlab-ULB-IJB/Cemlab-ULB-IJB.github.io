@@ -1,12 +1,14 @@
 ---
-title: CEMLab
+title: "Cancer Ecosystems and Metastasis Lab"
 layout: splash
-excerpt: "Cancer Ecosystems and Metastasis Lab"
+excerpt: "Institut Jules Bordet · Université libre de Bruxelles"
 header:
-  overlay_color: "#3A779E"
+  overlay_image: /assets/images/light/homepage-hero.webp
+  overlay_filter: 0.2
+  actions:
+    - label: "Explore our research"
+      url: /research/
 ---
-
-Cancer Ecosystems and Metastasis Lab
 
 CEMLab studies how cancer cells interact with their surrounding ecosystem — the tumour microenvironment, the immune system, and tissue architecture — to understand why tumours spread and how metastatic progression can be intercepted. We combine experimental cancer biology with computational modelling to quantify cellular heterogeneity and plasticity and to model the dynamics of metastatic spread.
 

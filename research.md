@@ -2,7 +2,19 @@
 title: Research
 layout: single
 classes: wide
+header:
+  image: /assets/images/light/wide-banner.webp
+feature_row:
+  - image_path: /assets/images/light/research-cover.webp
+    alt: "CEMLab research"
+    title: "Our research"
+    excerpt: "Cancer ecosystems, cellular plasticity and metastatic progression."
+    url: /research/
+    btn_label: "Explore"
+    btn_class: "btn--primary"
 ---
+
+{% include feature_row type="left" %}
 
 ## Cancer Ecosystems
 
