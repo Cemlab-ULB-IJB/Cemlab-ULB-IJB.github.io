@@ -4,18 +4,17 @@ layout: single
 classes: wide
 ---
 
-## Cancer Ecosystems
+## Research Directions
 
-Study of interactions between tumour cells and their microenvironment, including stromal cells, immune cells, and extracellular matrix components.
+<div class="research-list">
+  {%- for research in site.research -%}
+    <article class="research-list-item">
+      <h3><a href="{{ research.url | relative_url }}">{{ research.title }}</a></h3>
+      <p>{{ research.summary }}</p>
+    </article>
+  {%- endfor -%}
+</div>
 
-## Cellular Heterogeneity and Plasticity
+## Complementary Approaches
 
-Investigation of dynamic transitions between cellular states, epithelial-mesenchymal transition, and phenotype switching in cancer cells.
-
-## Metastatic Progression
-
-Research on the mechanisms of cancer cell invasion, intravasation, circulation, and colonisation of distant organs.
-
-## Computational Cancer Biology
-
-Development of mathematical models, computational simulations, and data-driven approaches to understand tumour growth and treatment response.
+Experimental cancer biology, single-cell genomics, spatial biology, and computational modelling support our biological research directions. Metastatic progression is an overarching objective across the laboratory rather than a separate research group.

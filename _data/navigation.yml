@@ -1,13 +1,11 @@
 main:
-  - title: "Home"
-    url: /
   - title: "Research"
     url: /research/
-  - title: "Teams"
-    url: /teams/
+  - title: "People"
+    url: /people/
   - title: "Publications"
     url: /publications/
-  - title: "Software"
-    url: /software/
+  - title: "Resources"
+    url: /resources/
   - title: "Contact"
     url: /contact/

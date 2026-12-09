@@ -15,8 +15,9 @@ Institutional scientific minimalism. The website represents an academic cancer r
 
 ## Layout
 
-- Homepage composition order: masthead → laboratory name/introduction → scientific banner → editorial columns → institutional affiliations → footer
-- Masthead: Minimal Mistakes native defaults (logo within navigation bar)
+- Homepage composition order: masthead → laboratory name/tagline → scientific banner → scientific mission → research directions (from `_research` collection) → institutional affiliations → footer
+- Masthead: Minimal Mistakes native defaults (logo within navigation bar, links to homepage)
+- Masthead navigation: Research | People | Publications | Resources | Contact (no explicit Home link; CEMLab logo is home)
 - H-U-B institutional logo: ~180 px wide, secondary endorsement, centred beneath affiliation links
 - Institutional links: 14–15 px
 - Desktop horizontal gutters: 32 px
@@ -139,7 +140,14 @@ Use browser-computed styles and element bounding rectangles where appropriate.
 ## Files
 
 - `_sass/_cemlab.scss` — all visual refinements
-- `index.md` — homepage content with semantic editorial columns
-- `people.md` — people page content with semantic editorial columns
-- `contact.md` — contact page content with semantic HTML
+- `index.md` — homepage: lab name/tagline → banner → mission → research directions → affiliations
+- `research.md` — research overview page
+- `people.md` — people page (dataset-driven, grouped by position)
+- `publications.md` — publications bibliography (dataset-driven)
+- `resources.md` — resources by populated category
+- `contact.md` — contact page
+- `_research/cancer-cell-plasticity.md`, `_research/cancer-ecosystems.md`, `_research/systemic-immunity.md`
+- `_data/people.yml`, `_data/publications.yml`, `_data/resources.yml`, `_data/affiliations.yml`, `_data/navigation.yml`
+- `_includes/cemlab/research-associations.html` — shared include for research page associations (researchers, publications, resources)
+- `_includes/footer.html` — overrides native theme footer to copyright only; feed/social-icons removed. Future theme footer changes will not flow through automatically.
 - `DESIGN.md` — this document

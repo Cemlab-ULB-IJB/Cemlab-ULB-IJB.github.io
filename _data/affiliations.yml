@@ -1,0 +1,11 @@
+- id: institut-jules-bordet
+  name: Institut Jules Bordet
+  url: https://www.bordet.be/
+  location: Brussels, Belgium
+  logo: /assets/images/H-U-B_logo.svg
+  logo_alt: H-U-B logo
+
+- id: universite-libre-bruxelles
+  name: Université libre de Bruxelles
+  url: https://ulb.be/
+  location: Brussels, Belgium

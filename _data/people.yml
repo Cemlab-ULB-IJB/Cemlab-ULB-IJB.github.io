@@ -1,0 +1,10 @@
+- id: panagiotis-karras
+  name: Panagiotis Karras
+  position: Principal Investigator
+  affiliations:
+    - Institut Jules Bordet
+    - Université libre de Bruxelles
+  location: Brussels, Belgium
+  research:
+    - cancer-ecosystems
+    - systemic-immunity

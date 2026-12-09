@@ -1,0 +1,5 @@
+- id: cemlab-github
+  name: CEMLab GitHub organisation
+  category: Software
+  description: Source code repositories maintained by the laboratory.
+  url: https://github.com/Cemlab-ULB-IJB
