@@ -1,0 +1,26 @@
+{% assign researchers = site.data.people | where_exp: "person", "person.research contains include.slug" %}
+{% if researchers.size > 0 %}
+## Associated Researchers
+
+{% for researcher in researchers %}
+<p>{{ researcher.name }}, {{ researcher.position }}</p>
+{% endfor %}
+{% endif %}
+
+{% assign publications = site.data.publications | where_exp: "pub", "pub.research contains include.slug" %}
+{% if publications.size > 0 %}
+## Relevant Publications
+
+{% for publication in publications %}
+<p>{{ publication.title }} ({{ publication.year }})</p>
+{% endfor %}
+{% endif %}
+
+{% assign resources = site.data.resources | where_exp: "res", "res.research contains include.slug" %}
+{% if resources.size > 0 %}
+## Relevant Resources
+
+{% for resource in resources %}
+<p><a href="{{ resource.url }}" target="_blank" rel="noopener">{{ resource.name }}</a></p>
+{% endfor %}
+{% endif %}
