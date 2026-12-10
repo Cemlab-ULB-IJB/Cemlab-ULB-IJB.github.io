@@ -1,0 +1,17 @@
+{{/* CEMLab bibliography — grouped by year, newest first, from data/publications.yml. */}}
+{{- $publications := hugo.Data.publications -}}
+{{- if gt (len $publications) 0 -}}
+  {{- $groups := partial "cemlab/group.html" (dict "key" "year" "items" $publications) -}}
+  {{- range $groups | collections.Reverse }}
+    <h2>{{ .key }}</h2>
+    {{- range .items }}
+      <h3>{{ .title }}</h3>
+      <p>{{ .authors }}</p>
+      <p>{{ .venue }}</p>
+      {{- with .doi }}<p><a href="https://doi.org/{{ . }}">doi:{{ . }}</a></p>{{- end }}
+      {{- range .links }}<p><a href="{{ .url }}">{{ .label }}</a></p>{{- end }}
+    {{- end }}
+  {{- end }}
+{{- else -}}
+  <p>The CEMLab bibliography is being prepared. Verified publications will be listed here.</p>
+{{- end -}}

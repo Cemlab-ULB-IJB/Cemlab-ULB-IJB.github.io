@@ -1,0 +1,28 @@
+{{/* CEMLab research associations — researchers, publications and resources
+  linked to a research direction by exact slug. Renders nothing when a
+  section has no associated data. Pushdesign-mirrored from the Jekyll include. */}}
+{{- $slug := .Get "slug" -}}
+
+{{- $researchers := where hugo.Data.people "research" "intersect" (slice $slug) -}}
+{{- if gt (len $researchers) 0 -}}
+  <h2>Associated Researchers</h2>
+  {{- range $researchers }}
+    <p>{{ .name }}, {{ .position }}</p>
+  {{- end -}}
+{{- end -}}
+
+{{- $publications := where hugo.Data.publications "research" "intersect" (slice $slug) -}}
+{{- if gt (len $publications) 0 -}}
+  <h2>Relevant Publications</h2>
+  {{- range $publications }}
+    <p>{{ .title }} ({{ .year }})</p>
+  {{- end -}}
+{{- end -}}
+
+{{- $resources := where hugo.Data.resources "research" "intersect" (slice $slug) -}}
+{{- if gt (len $resources) 0 -}}
+  <h2>Relevant Resources</h2>
+  {{- range $resources }}
+    <p><a href="{{ .url }}" target="_blank" rel="noopener">{{ .name }}</a></p>
+  {{- end -}}
+{{- end -}}

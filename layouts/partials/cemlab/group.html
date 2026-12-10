@@ -1,0 +1,19 @@
+{{/* Group a list of maps by a key, returning [{ key, items }] in sorted key
+  order. Hugo templates have no group_by for data lists and cannot mutate
+  values inside slices, so the grouped output is rebuilt from scratch each
+  time the key changes. */}}
+{{- $key := .key -}}
+{{- $items := sort .items $key -}}
+{{- $keys := slice -}}
+{{- $buckets := dict -}}
+{{- range $items -}}
+  {{- $k := "" -}}
+  {{- with index . $key }}{{ $k = . }}{{ end -}}
+  {{- $buckets = merge $buckets (dict $k (slice .)) -}}
+  {{- if not (in $keys $k) }}{{ $keys = $keys | append $k }}{{ end -}}
+{{- end -}}
+{{- $result := slice -}}
+{{- range $keys -}}
+  {{- $result = $result | append (dict "key" . "items" (index $buckets .)) -}}
+{{- end -}}
+{{- return $result -}}

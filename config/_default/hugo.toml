@@ -1,0 +1,37 @@
+# -- Site Configuration --
+# CEMLab — Hugo + Blowfish. Reference: https://blowfish.page/docs/configuration/
+
+theme = "blowfish"
+baseURL = "https://cemlab-ulb-ijb.github.io"
+defaultContentLanguage = "en"
+title = "CEMLab"
+enableRobotsTXT = true
+summaryLength = 0
+
+buildDrafts = false
+buildFuture = false
+
+enableEmoji = true
+
+[pagination]
+  pagerSize = 100
+
+[imaging]
+  anchor = 'Center'
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true # Blowfish relies on HTML in Markdown
+
+[outputs]
+  home = ["HTML", "RSS"]
+
+[sitemap]
+  changefreq = 'weekly'
+  filename = 'sitemap.xml'
+  priority = 0.5
+
+[services]
+  [services.googleAnalytics]
+    ID = '' # tracking intentionally disabled

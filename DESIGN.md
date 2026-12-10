@@ -1,109 +1,74 @@
-# CEMLab Visual Design Standard
+## CEMLab Visual Design Standard
 
-## Design direction
+### Design direction
 
 Institutional scientific minimalism. The website represents an academic cancer research laboratory. It communicates scientific credibility through typography, alignment, proportion, whitespace and restrained branding. It does not resemble a commercial landing page, personal blog or application dashboard.
 
-## Architecture
+### Architecture
 
-- Minimal Mistakes v4.28.1
-- Native light and dark skins
-- Shared styling in `_sass/_cemlab.scss`
-- Existing CEMLab branding assets
-- Native HTML, CSS, Liquid and Markdown
-- No unnecessary dependencies
+- Hugo + Blowfish v3 theme (Git submodule, independently updateable)
+- Native Blowfish light/dark appearances, switchable and system-aware
+- CEMLab colour scheme `cemlab` in `assets/css/schemes/cemlab.css` (CSS custom properties consumed by the theme's Tailwind pipeline)
+- Presentation overrides in `assets/css/custom.css` (auto-loaded by the theme)
+- Original CEMLab artwork, logo and institutional assets
+- Native Hugo, Blowfish shortcodes and Markdown; no custom JavaScript
 
-## Layout
+### Immersive artwork
 
-- Homepage composition order: masthead → laboratory name/tagline → scientific banner → scientific mission → research directions (from `_research` collection) → institutional affiliations → footer
-- Masthead: Minimal Mistakes native defaults (logo within navigation bar, links to homepage)
-- Masthead navigation: Research | People | Publications | Resources | Contact (no explicit Home link; CEMLab logo is home)
-- H-U-B institutional logo: ~180 px wide, secondary endorsement, centred beneath affiliation links
-- Institutional links: 14–15 px
-- Desktop horizontal gutters: 32 px
-- Mobile horizontal gutters: 20 px
-- Long-form reading width: approximately 65 ch
-- Common horizontal alignment across masthead, banner, content sections and footer
-- Responsive layouts rather than fixed positioning
+The original cellular landscape artworks provide full-width backgrounds that fade into the page content.
 
-## Typography
+- Homepage: Blowfish `landing` layout with `heroImage`, giving the caption/title/lead hierarchy plus the native `hero-scroll-fade`
+- Content pages: `featureImage` with `heroStyle = "background"` on both article and list scopes, producing the native fixed hero canvas and scroll fade
+- Assignments: home `A-cemlab-flow`, research `B-ecosystem-streams`, cancer cell plasticity `02-dissemination`, cancer ecosystems `C-tumour-niche`, systemic immunity `D-systemic-immunity`, people `01-cellular-embrace`, publications `F-light-field`, resources and contact `E-metastatic-routes`
+- Only the optimised 1920px WebP is published; the SVG masters remain in `assets/images/landscapes/` as design sources (Hugo emits only referenced resources)
+- No colour overlays, blur or artificial effects are applied to the artwork beyond Blowfish's neutral scrim, which is required for text contrast
 
-Use the existing system font family (`-apple-system`, BlinkMacSystemFont, "Roboto", "Segoe UI", "Helvetica Neue", "Lucida Grande", Arial, sans-serif).
+### Layout
 
-| Role | Size | Weight |
-| Navigation | 14–15 px | 500 |
-| Editorial link | 14 px | 500 |
-| Institutional link | 14–15 px | 500 |
-| Navigation logo | 56 px height (desktop), 40 px (mobile) | — |
-| Affiliation logo | 180 px width | — |
-| Secondary text | 14 px | 400 |
+- Homepage composition order: masthead → laboratory name/tagline over the artwork → scientific mission → research directions → institutional affiliations → footer
+- Masthead: Blowfish `basic` header with the CEMLab logo linking home (the logo is the home link)
+- Masthead navigation: Research | People | Publications | Resources | Contact (no explicit Home link)
+- H-U-B institutional logo: 180 px, secondary endorsement, centred beneath the affiliation links
+- Long-form reading width: 78 ch
+- No horizontal overflow at any breakpoint
 
-- Reduce heading sizes appropriately on mobile
-- Body line height: approximately 1.6
-- Use semantic heading levels; do not select heading elements according to their default visual size
+### Typography
 
-## Spacing
+Blowfish's native system font stack is used. Blowfish's type scale (4xl titles, 2xl headings, base body text) replaces the former bespoke sizes; the CEMLab hierarchy is expressed through spacing and weight rather than manual font sizes.
 
-Use a consistent spacing scale: 4, 8, 12, 16, 24, 32, 48, 64 px.
+| Role | Blowfish class | Notes |
+| Navigation | `text-sm` / `text-base` | 500 weight, CEMLab blue |
+| Page title | `text-4xl font-extrabold` | native list/article heading |
+| Section heading | `text-2xl font-bold` | native `h2` |
+| Editorial link | prose `a` | CEMLab blue, underline |
+| Navigation logo | SVG, `max-h-20` | light variant by default, dark variant in dark mode |
+| Affiliation logo | 180 px width | constrained in `custom.css` |
+| Secondary text | `text-neutral-500` | native muted tone |
 
-- Avoid compounded margins between nested components
-- Related elements should be visually closer than unrelated elements
-- Whitespace must establish hierarchy rather than create empty areas
+### Alignment
 
-## Alignment
+- Elements serving equivalent roles share consistent alignment (Blowfish grid/flex wrappers)
+- Editorial content is left-aligned; only the landing hero block is centred, as Blowfish's `landing` partial renders it
+- No manual line breaks, empty paragraphs, arbitrary fixed heights or per-item offsets
 
-Elements serving equivalent roles must share consistent alignment.
+### Links
 
-For editorial columns:
-- Equal column widths
-- Aligned headings
-- Aligned description starts
-- Aligned bottom links
-- Consistent typography and spacing
+- CEMLab blue `#557a92` everywhere via `--color-primary-500`
+- Hover: darker blue `#3f5d75`
+- Focus-visible: 2px outline, CEMLab blue (Blowfish focus rings are preserved)
+- Equivalent links share typography, colour, decoration and interaction states
+- Buttons are reserved for actions; ordinary navigation stays plain links
 
-Use CSS Grid and Flexbox for structural alignment. Do not use manual line breaks, empty paragraphs, arbitrary fixed heights or per-item offsets.
+### Appearance
 
-## Links
+Light and dark appearances maintain identical composition, geometry and typography. Only colours change between them. The navigation logo swaps between the light and dark artwork variants through Blowfish's `logo`/`secondaryLogo` mechanism, driven by `assets/js/appearance.js` in the theme.
 
-Define consistent styles according to semantic purpose:
-- Navigation links
-- Editorial navigation links
-- Inline content links
-- Institutional links
-- Footer links
-
-Equivalent links must share typography, colour, decoration and interaction states.
-
-- Navigation: 14–15 px / 500, CEMLab blue (#557a92)
-- Editorial links: 14 px / 500, CEMLab blue (#557a92)
-- Institutional links: 14–15 px / 500, CEMLab blue (#557a92)
-- Hover: darker CEMLab blue (#3f5d75)
-- Focus-visible: 2px outline, CEMLab blue (#557a92)
-
-Use descriptive labels. Avoid redundant navigation actions.
-
-Buttons are reserved for actions rather than ordinary page navigation.
-
-Preserve accessible keyboard focus indicators.
-
-## Branding
-
-- Use the original CEMLab artwork
-- Preserve image aspect ratios
-- Do not apply colour overlays, gradients, shadows or unnecessary cropping
-- Use CEMLab blue as the primary accent (#557a92), adjusted where necessary for accessible contrast
-- Use orange sparingly
-
-## Appearance
-
-Light and dark modes must maintain identical composition, geometry and typography. Only colours and theme-dependent branding assets should change. Do not introduce independent layout rules for the two appearances.
-
-## Visual restrictions
+### Visual restrictions
 
 Avoid:
 - Decorative cards
 - Drop shadows
-- Gradients
+- Gradients on content
 - Unnecessary borders
 - Oversized buttons
 - Inconsistent link styles
@@ -112,42 +77,43 @@ Avoid:
 - Artificial alignment fixes
 - Unnecessary animations
 
-## Implementation principles
+Blowfish's built-in card, `feature-grid` and `stats` components violate these rules and are not used.
 
-- Prefer native theme functionality when appropriate
-- When a native component requires extensive overrides, replace that specific component with simpler semantic HTML and minimal CSS
-- Do not introduce a new framework
-- Keep selectors scoped and reusable
-- Remove obsolete styles rather than stacking new overrides
+### Implementation principles
 
-## Visual acceptance criteria
+- Prefer native Blowfish configuration and layouts first
+- Native Hugo templates and shortcodes second
+- Custom CSS only where a native component fights the design standard (`custom.css`)
+- Never edit upstream theme files; the theme stays updateable via `git submodule update --remote --merge`
+- Keep selectors scoped and reusable; remove obsolete overrides rather than stacking new ones
+
+### Visual acceptance criteria
 
 A successful build is not sufficient. Inspect the rendered website at 1440, 1280, 768 and 390 px viewport widths in both appearances.
 
 Verify:
 - Shared horizontal alignment
 - Consistent typography hierarchy
-- Equal editorial column widths
-- Aligned editorial link baselines
+- No horizontal overflow
 - Consistent link interaction states
 - Appropriate section spacing
-- No horizontal overflow
 - Accessible contrast and keyboard focus
-- Preserved banner proportions
+- Masthead controls remain clickable above the landing hero (header stacking is raised in `custom.css`)
+- Artwork fades into the page background without covering text
 
-Use browser-computed styles and element bounding rectangles where appropriate.
+### Files
 
-## Files
-
-- `_sass/_cemlab.scss` — all visual refinements
-- `index.md` — homepage: lab name/tagline → banner → mission → research directions → affiliations
-- `research.md` — research overview page
-- `people.md` — people page (dataset-driven, grouped by position)
-- `publications.md` — publications bibliography (dataset-driven)
-- `resources.md` — resources by populated category
-- `contact.md` — contact page
-- `_research/cancer-cell-plasticity.md`, `_research/cancer-ecosystems.md`, `_research/systemic-immunity.md`
-- `_data/people.yml`, `_data/publications.yml`, `_data/resources.yml`, `_data/affiliations.yml`, `_data/navigation.yml`
-- `_includes/cemlab/research-associations.html` — shared include for research page associations (researchers, publications, resources)
-- `_includes/footer.html` — overrides native theme footer to copyright only; feed/social-icons removed. Future theme footer changes will not flow through automatically.
+- `assets/css/schemes/cemlab.css` — CEMLab colour scheme
+- `assets/css/custom.css` — presentation overrides (links, reading width, logo width, header stacking)
+- `config/_default/params.toml` — Blowfish behaviour, layouts, artwork paths
+- `config/_default/languages.en.toml` — title, logos, author links
+- `config/_default/menus.en.toml` — masthead and footer navigation
+- `content/_index.md` — homepage with `heroImage`
+- `content/research/_index.md` — research overview
+- `content/research/cancer-cell-plasticity.md`, `cancer-ecosystems.md`, `systemic-immunity.md`
+- `content/people.md`, `publications.md`, `resources.md`, `contact.md`
+- `data/people.yml`, `publications.yml`, `resources.yml`, `affiliations.yml`
+- `layouts/shortcodes/` — shared page sections
+- `layouts/partials/cemlab/group.html` — data grouping helper
+- `layouts/partials/favicons.html` — favicon links
 - `DESIGN.md` — this document

@@ -1,0 +1,5 @@
+{{/* CEMLab research directions — one canonical list from the /research/ section. */}}
+{{- range where site.RegularPages "Section" "research" -}}
+  <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  <p>{{ .RawSummary }}</p>
+{{- end -}}

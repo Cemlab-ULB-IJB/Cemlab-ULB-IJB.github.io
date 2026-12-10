@@ -25,3 +25,9 @@ _site/
 # Validation artifacts
 screenshots/
 WATCHDOG.yml
+
+# Hugo generated files
+/public/
+/resources/_gen/
+/.hugo_build.lock
+/hugo_stats.json

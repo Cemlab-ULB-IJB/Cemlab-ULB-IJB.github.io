@@ -7,36 +7,53 @@ Website: https://cemlab-ulb-ijb.github.io/
 ## Repository Structure
 
 ```
-├── _config.yml                    # Jekyll site configuration
-├── _data/                         # Canonical YAML datasets
-│   ├── navigation.yml             # Main navigation (Research, People, Publications, Resources, Contact)
-│   ├── people.yml                 # Lab members (id, name, position, affiliations, location, research, photo, interests, links)
-│   ├── publications.yml           # Bibliography (title, authors, venue, year, doi, links, research, resources)
-│   ├── resources.yml              # Software, workflows, datasets, cell atlases
-│   └── affiliations.yml           # Institutional partners (name, url, location, logo, logo_alt)
-├── _includes/
-│   ├── cemlab/
-│   │   └── research-associations.html   # Shared include: researchers/publications/resources by slug
-│   ├── footer.html                # Copyright only (feed/social-icons removed)
-│   ├── head.html                  # Theme-aware stylesheets, no-flash bootstrap, FontAwesome
-│   ├── head/custom.html           # Favicons + deferred theme.js loader
-│   └── masthead.html              # Logo, nav (Research|People|Publications|Resources|Contact), theme toggle, GitHub button
-├── _sass/
-│   └── _cemlab.scss               # All custom styling (logo size, typography, layout, GitHub button, person photo)
-├── _research/                     # Research directions (Jekyll collection)
-│   ├── cancer-cell-plasticity.md
-│   ├── cancer-ecosystems.md
-│   └── systemic-immunity.md
-├── _config.yml                    # Site settings, plugins, collections, defaults, exclude
-├── index.md                       # Homepage: name/tagline → banner → mission → research directions → affiliations
-├── research.md                    # Research overview + complementary approaches
-├── people.md                      # Dataset-driven, grouped by position
-├── publications.md                # Year-grouped bibliography (empty state handled)
-├── resources.md                   # Resources by populated category (redirect from /software/)
-├── contact.md                     # PI, location, affiliations, recruitment conditional
-├── teams.md                       # Redirect /teams/ → /research/
-├── Gemfile / Gemfile.lock         # Ruby dependencies
-└── README.md                      # This file
+├── config/_default/                # Hugo configuration
+│   ├── hugo.toml                   # Site settings, theme, markup, outputs
+│   ├── params.toml                 # Blowfish behaviour, layouts, artwork paths
+│   ├── languages.en.toml           # Title, light/dark logos, author links
+│   ├── menus.en.toml              # Masthead + footer navigation
+│   └── markup.toml                 # Goldmark (unsafe HTML, required by Blowfish)
+├── content/                        # Pages
+│   ├── _index.md                   # Homepage (landing hero over artwork)
+│   ├── research/
+│   │   ├── _index.md               # Research overview (native list)
+│   │   ├── cancer-cell-plasticity.md
+│   │   ├── cancer-ecosystems.md
+│   │   └── systemic-immunity.md
+│   ├── people.md
+│   ├── publications.md
+│   ├── resources.md
+│   └── contact.md
+├── data/                           # Canonical YAML datasets
+│   ├── people.yml                  # Lab members
+│   ├── publications.yml            # Bibliography
+│   ├── resources.yml               # Software, workflows, datasets
+│   └── affiliations.yml            # Institutional partners
+├── layouts/
+│   ├── partials/
+│   │   ├── cemlab/group.html       # Data-list grouping helper
+│   │   └── favicons.html           # CEMLab favicon links
+│   └── shortcodes/                 # Shared page sections
+│       ├── research-directions.html
+│       ├── research-associations.html
+│       ├── people.html
+│       ├── publications.html
+│       ├── resources.html
+│       └── affiliations.html
+├── assets/
+│   ├── css/
+│   │   ├── custom.css              # Presentation overrides (auto-loaded)
+│   │   └── schemes/cemlab.css      # CEMLab colour scheme
+│   ├── img/                        # Logo (light/dark), H-U-B, favicon, social preview
+│   └── images/
+│       ├── banner/                 # Jekyll-era banner (retained)
+│       ├── light/, dark/           # Legacy per-mode assets
+│       └── landscapes/             # Original scientific artwork (SVG + WebP)
+├── static/                         # Root-served favicons
+├── themes/blowfish/                # Blowfish v3 (Git submodule)
+├── .github/workflows/hugo.yml      # GitHub Pages build + deploy (prepared, not triggered)
+├── AGENTS.md                       # Agent guidelines
+└── DESIGN.md                       # Visual design standard
 ```
 
 ## Research Directions
@@ -47,32 +64,40 @@ Website: https://cemlab-ulb-ijb.github.io/
 
 *Metastatic progression is the overarching objective; computational biology is a cross-cutting approach.*
 
+## Artwork
+
+Original cellular landscape artworks live in `assets/images/landscapes/` as SVG design masters, with optimised 1920px and 3840px WebP renderings. Hugo publishes only the WebP files that pages reference through `heroImage`/`featureImage`; the SVG sources stay as editable masters. Each page uses a distinct artwork, faded into the page background by Blowfish's native hero machinery.
+
 ## Local Development
 
+Requires Hugo **extended** within the version range declared in `themes/blowfish/config.toml`.
+
 ```bash
-bundle install
-bundle exec jekyll serve
+hugo server
 ```
 
-Visit `http://localhost:4000`
+Visit `http://localhost:1313`
+
+## Building
+
+```bash
+hugo --minify --gc   # outputs to public/
+```
 
 ## Deployment
 
-- **Production**: GitHub Pages from `main` branch (native GitHub Pages, no Actions workflow required)
-- **Dependencies**: Ruby, Bundler, `Gemfile.lock` committed
-- **Build**: `bundle exec jekyll build` → `_site/`
+Prepared but not enabled: `.github/workflows/hugo.yml` builds the site on pushes to `main` and deploys to GitHub Pages. GitHub Pages in repository settings must be set to "GitHub Actions" for it to run. Until then, the previous native Jekyll Pages build remains the production path.
 
 ## Design System
 
-- **Typography**: System font stack, CEMLab blue `#557a92`
-- **Logo**: 56px desktop / 40px mobile
-- **Light/Dark**: Native Minimal Mistakes skins + dual stylesheet switcher (`theme.js`)
-- **Overrides**: Only 4 custom includes (`masthead.html`, `head/custom.html`, `footer.html`, `cemlab/research-associations.html`) and `_sass/_cemlab.scss`
+- **Colour**: CEMLab blue `#557a92` as `--color-primary-500` (`assets/css/schemes/cemlab.css`)
+- **Logo**: SVG with light/dark variants, swapped by Blowfish's appearance script
+- **Overrides**: `assets/css/custom.css` plus six site shortcodes and two site partials
+- **Theme**: Blowfish v3 submodule — update with `git submodule update --remote --merge`
 
 ## Content Conventions
 
-- **Canonical sources**: People, publications, resources, affiliations in `_data/`
-- **Research associations**: Filtered by exact slug (`cancer-cell-plasticity`, `cancer-ecosystems`, `systemic-immunity`)
-- **No empty sections**: Conditional rendering only when data exists
-- **No fabricated data**: Empty states show informative messages
-- **Legacy URLs**: `/teams/` → `/research/`, `/software/` → `/resources/`, `/teams/*/` → `/research/*/`
+- **Canonical sources**: people, publications, resources, affiliations in `data/`
+- **No empty sections**: templates render only populated data
+- **No fabricated data**: empty states show informative messages
+- **Legacy URLs**: preserved through front-matter `aliases`

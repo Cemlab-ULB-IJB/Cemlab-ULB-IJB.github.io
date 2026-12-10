@@ -1,0 +1,26 @@
+{{/* CEMLab people — grouped by position, from data/people.yml. */}}
+{{- range partial "cemlab/group.html" (dict "key" "position" "items" hugo.Data.people) }}
+  <h2>{{ .key }}</h2>
+  {{- range .items }}
+    <h3>{{ .name }}</h3>
+    <p>{{ delimit .affiliations " · " }} · {{ .location }}</p>
+    {{- with .research }}
+      <p>Research:
+      {{- range $i, $slug := . }}
+        {{- if $i }} · {{ end }}
+        {{- with site.GetPage (printf "/research/%s" $slug) }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{- end }}
+      {{- end }}
+      </p>
+    {{- end }}
+    {{- with .interests }}
+      <p><strong>Research interests:</strong> {{ delimit . ", " }}</p>
+    {{- end }}
+    {{- with .links }}
+      <p>
+      {{- range $i, $link := . }}
+        {{- if $i }} · {{ end }}<a href="{{ $link.url }}" target="_blank" rel="noopener">{{ $link.label }}</a>
+      {{- end }}
+      </p>
+    {{- end }}
+  {{- end }}
+{{- end }}

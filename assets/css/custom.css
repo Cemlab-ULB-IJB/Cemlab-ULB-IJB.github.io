@@ -1,0 +1,59 @@
+/* CEMLab presentation overrides — native Tailwind classes + CSS variables only. */
+
+/* CEMLab blue for every inline link in prose content (theme partials unchanged) */
+.prose a:not(.not-prose) {
+  color: var(--tw-prose-links);
+  text-decoration: underline;
+  text-decoration-color: var(--tw-prose-links);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.prose a:not(.not-prose):hover {
+  filter: brightness(0.85);
+}
+
+/* Consistent focus indicator (2px CEMLab blue) */
+.prose a:not(.not-prose):focus-visible,
+header a:focus-visible,
+footer a:focus-visible,
+#appearance-switcher:focus-visible {
+  outline: 2px solid var(--tw-prose-links);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Long-form reading width ~ 78 characters, per the CEMLab design standard */
+.prose {
+  max-width: 78ch;
+}
+
+/* Landing hero content below the buttons is left-aligned in wider viewports:
+   Blowfish's landing partial applies sm:text-center to the prose block, which
+   the CEMLab design standard forbids for long-form reading. */
+.landing-rise-4 {
+  text-align: left;
+}
+@media (max-width: 639px) {
+  .landing-rise-4 {
+    text-align: left;
+  }
+}
+
+/* Institutional endorsement logo: ~180px per the CEMLab design standard,
+  never stretched by the SVG's 100% intrinsic sizing. */
+.prose img[src$="hub-logo.svg"] {
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  display: block;
+}
+
+/* The landing hero's fixed, full-height scrim (z-index -10) still paints over
+   the header when the header creates no stacking context. Raising the site
+   header restores every masthead control on pages using the landing layout. */
+header {
+  position: relative;
+  z-index: 20;
+}

@@ -1,0 +1,35 @@
+# -- Main menu — CEMLab
+# No Home link: the navigation logo is the home link.
+
+[[main]]
+  name = "Research"
+  pageRef = "/research"
+  weight = 10
+
+[[main]]
+  name = "People"
+  pageRef = "/people"
+  weight = 20
+
+[[main]]
+  name = "Publications"
+  pageRef = "/publications"
+  weight = 30
+
+[[main]]
+  name = "Resources"
+  pageRef = "/resources"
+  weight = 40
+
+[[main]]
+  name = "Contact"
+  pageRef = "/contact"
+  weight = 50
+
+# -- Footer menu --
+
+[[footer]]
+  name = "GitHub"
+  url = "https://github.com/Cemlab-ULB-IJB"
+  pre = "github"
+  weight = 10

@@ -1,0 +1,8 @@
+{{/* CEMLab resources — grouped by populated category, from data/resources.yml. */}}
+{{- range partial "cemlab/group.html" (dict "key" "category" "items" hugo.Data.resources) }}
+  <h2>{{ .key }}</h2>
+  {{- range .items }}
+    <h3><a href="{{ .url }}" target="_blank" rel="noopener">{{ .name }}</a></h3>
+    <p>{{ .description }}</p>
+  {{- end }}
+{{- end }}

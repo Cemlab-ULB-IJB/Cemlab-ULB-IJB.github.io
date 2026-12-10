@@ -1,0 +1,12 @@
+{{/* CEMLab institutional affiliations — links plus the H-U-B endorsement logo. */}}
+{{- range hugo.Data.affiliations -}}
+  {{- if ne .id "institut-jules-bordet" }} · {{ end -}}
+  <a href="{{ .url }}" target="_blank" rel="noopener">{{ .name }}</a>
+{{- end }}
+
+{{- $ijb := index (where hugo.Data.affiliations "id" "institut-jules-bordet") 0 -}}
+{{- $alt := "H-U-B logo" -}}
+{{- with $ijb }}{{ $alt = .logo_alt | default .name }}{{ end -}}
+{{- with resources.Get "img/hub-logo.svg" -}}
+  <img src="{{ .RelPermalink }}" alt="{{ $alt }}" width="1628" height="470" loading="lazy">
+{{- end -}}
