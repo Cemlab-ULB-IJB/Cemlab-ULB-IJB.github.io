@@ -8,3 +8,27 @@
   research:
     - cancer-ecosystems
     - systemic-immunity
+
+- id: phd-wet-lab-1
+  name: Wet-lab PhD student 1 (placeholder)
+  position: PhD students
+
+- id: phd-wet-lab-2
+  name: Wet-lab PhD student 2 (placeholder)
+  position: PhD students
+
+- id: phd-computational
+  name: Computational PhD student (placeholder)
+  position: PhD students
+
+- id: postdoc-1
+  name: Postdoctoral researcher 1 (placeholder)
+  position: Postdoctoral researchers
+
+- id: postdoc-2
+  name: Postdoctoral researcher 2 (placeholder)
+  position: Postdoctoral researchers
+
+- id: lab-technician
+  name: Laboratory technician (placeholder)
+  position: Technical staff

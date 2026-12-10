@@ -28,26 +28,103 @@ footer a:focus-visible,
   max-width: 78ch;
 }
 
-/* Landing hero content below the buttons is left-aligned in wider viewports:
-   Blowfish's landing partial applies sm:text-center to the prose block, which
-   the CEMLab design standard forbids for long-form reading. */
-.landing-rise-4 {
-  text-align: left;
+body {
+  max-width: 1224px;
+  padding-inline: 32px;
 }
+
 @media (max-width: 639px) {
-  .landing-rise-4 {
-    text-align: left;
+  body {
+    padding-inline: 20px;
   }
 }
 
-/* Institutional endorsement logo: ~180px per the CEMLab design standard,
-  never stretched by the SVG's 100% intrinsic sizing. */
+body > header .logo svg {
+  display: block;
+  width: 7.5rem;
+  height: auto;
+}
+
+.cemlab-hero {
+  padding-block: clamp(3rem, 8vw, 7rem) clamp(3rem, 6vw, 5rem);
+  text-align: center;
+}
+
+.cemlab-logo {
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+
+.cemlab-logo img {
+  width: 100%;
+  height: auto;
+}
+
+.cemlab-hero p {
+  max-width: 62ch;
+  margin: 1.75rem auto 0;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+.cemlab-hero .cemlab-hero-caption {
+  margin: 0 auto 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: rgb(var(--color-primary-600));
+}
+
+.dark .cemlab-hero .cemlab-hero-caption {
+  color: rgb(var(--color-primary-300));
+}
+
+.cemlab-hero-links {
+  gap: 0.75rem 1.75rem;
+  margin-top: 1.25rem;
+}
+
 .prose img[src$="hub-logo.svg"] {
-  width: 180px;
+  width: 260px;
   max-width: 100%;
   height: auto;
   margin-inline: auto;
   display: block;
+}
+
+.cemlab-people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 2rem;
+  margin-block: 1.5rem 3rem;
+}
+
+.cemlab-portrait {
+  display: block;
+  width: 6rem;
+  background: rgb(var(--color-primary-100));
+  color: rgb(var(--color-primary-600));
+}
+
+.dark .cemlab-portrait {
+  background: rgb(var(--color-primary-900));
+  color: rgb(var(--color-primary-300));
+}
+
+.cemlab-team-lead {
+  border-inline-start: 3px solid rgb(var(--color-primary-500));
+  padding-inline-start: clamp(1rem, 3vw, 2rem);
+}
+
+.cemlab-team-lead .cemlab-portrait {
+  width: 7.5rem;
+}
+
+.cemlab-person :is(h3, h4) {
+  margin-block: 0.75rem 0.5rem;
+}
+
+.cemlab-person p {
+  margin-block: 0.5rem;
 }
 
 /* The landing hero's fixed, full-height scrim (z-index -10) still paints over

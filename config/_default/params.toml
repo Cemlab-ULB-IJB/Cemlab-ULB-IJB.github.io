@@ -24,14 +24,12 @@ fingerprintAlgorithm = "sha512"
 [footer]
   showMenu = true
   showCopyright = true
-  showThemeAttribution = true
+  showThemeAttribution = false
   showAppearanceSwitcher = true
-  showScrollToTop = true
+  showScrollToTop = false
 
 [homepage]
   layout = "landing" # full-width hero artwork fading into the page content
-  layoutBackgroundBlur = true
-  # homepageImage is the native fallback; the home page sets heroImage directly.
 
 [article]
   showDate = false

@@ -5,19 +5,18 @@ title: "Cancer Ecosystems"
 slug: cancer-ecosystems
 weight: 20
 summary: >-
-  Study of interactions between tumour cells and their microenvironment,
-  including stromal cells, immune cells, and extracellular matrix components.
+  How tumour cells interact with stromal cells, immune cells and the
+  extracellular matrix.
 featureImage: "images/landscapes/C-tumour-niche/C-tumour-niche-1920.webp"
+hideFeatureImage: true
 ---
 
-## Scientific Introduction
+We study how tumour cells and their local environment influence one another, from interactions with stromal and immune cells to changes in the extracellular matrix.
 
-Cancer Ecosystems examines the interactions between malignant cells and their surrounding environment, including stromal cells, immune cells and extracellular matrix components.
+## Research questions
 
-## Central Research Questions
-
-- How does bidirectional tumour–stroma crosstalk shape cancer progression?
-- How do tumour cells modulate immune checkpoints and evade T-cell surveillance?
-- How does extracellular matrix remodelling facilitate dissemination and colonisation?
+- How do tumour cells and stromal cells influence each other during cancer progression?
+- How do tumour cells alter immune checkpoint signalling, and how might this help them evade T-cell surveillance?
+- What role does extracellular matrix remodelling play in dissemination and colonisation?
 
 {{< research-associations slug="cancer-ecosystems" >}}

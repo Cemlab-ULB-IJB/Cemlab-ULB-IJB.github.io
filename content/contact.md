@@ -3,18 +3,12 @@ title: "Contact"
 featureImage: "images/landscapes/D-systemic-immunity/D-systemic-immunity-1920.webp"
 ---
 
-## Laboratory Contact
-
 **Principal Investigator:** Panagiotis Karras
 
-**Institut Jules Bordet**
+**[Institut Jules Bordet](https://www.bordet.be/)**  
+ULB campus, Anderlecht, Brussels, Belgium
 
-Brussels, Belgium  
-Located on the ULB campus in Anderlecht since November 2021.
-
-**Université libre de Bruxelles**
-
+**[Université libre de Bruxelles](https://ulb.be/)**  
 Av. F.D. Roosevelt 50, 1050 Brussels, Belgium
 
-**General inquiries**  
-All correspondence should be directed through institutional channels.
+For enquiries, please use the institutional contact channels above.

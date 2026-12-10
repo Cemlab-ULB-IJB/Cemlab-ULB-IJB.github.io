@@ -1,0 +1,28 @@
+<article class="relative isolate">
+  {{ with resources.Get .Params.heroImage }}
+    <div id="landing-hero-background" class="hero-canvas-fade nozoom fixed inset-x-0 top-0 -z-10 h-[640px]" aria-hidden="true">
+      <img class="absolute inset-0 h-full w-full object-cover" src="{{ .RelPermalink }}" alt="" decoding="async" fetchpriority="high">
+      <div class="absolute inset-0 bg-neutral/60 dark:bg-neutral-800/50"></div>
+    </div>
+    {{ $heroFade := resources.Get "js/hero-scroll-fade.js" | resources.Minify | resources.Fingerprint site.Params.fingerprintAlgorithm }}
+    <script src="{{ $heroFade.RelPermalink }}" integrity="{{ $heroFade.Data.Integrity }}" data-hero-id="landing-hero-background" data-fade-distance="500"></script>
+  {{ end }}
+  <section class="cemlab-hero">
+    <p class="cemlab-hero-caption">{{ .Params.heroCaption }}</p>
+    {{ $light := resources.Get "img/logo-light.svg" }}
+    {{ $dark := resources.Get "img/logo-dark.svg" }}
+    <h1 class="cemlab-logo">
+      <img class="block dark:hidden" src="{{ $light.RelPermalink }}" width="1660" height="728" alt="{{ .Title }}">
+      <img class="hidden dark:block" src="{{ $dark.RelPermalink }}" width="1660" height="728" alt="{{ .Title }}">
+    </h1>
+    <p>{{ .Params.heroLead }}</p>
+    <div class="cemlab-hero-links flex flex-wrap justify-center">
+      {{ range .Params.heroButtons }}
+        {{ partial "cta-button.html" (dict "url" (strings.TrimPrefix "/" .url | relLangURL) "label" .label) }}
+      {{ end }}
+    </div>
+  </section>
+  <section class="prose prose-lg mx-auto dark:prose-invert">
+    {{ .Content }}
+  </section>
+</article>

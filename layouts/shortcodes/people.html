@@ -1,9 +1,25 @@
 {{/* CEMLab people — grouped by position, from data/people.yml. */}}
-{{- range partial "cemlab/group.html" (dict "key" "position" "items" hugo.Data.people) }}
-  <h2>{{ .key }}</h2>
+{{- $groups := partial "cemlab/group.html" (dict "key" "position" "items" hugo.Data.people) }}
+{{- $pi := where $groups "key" "Principal Investigator" }}
+{{- $technical := where $groups "key" "Technical staff" }}
+{{- $research := where $groups "key" "not in" (slice "Principal Investigator" "Technical staff") }}
+{{- range slice (dict "title" "Principal Investigator" "groups" $pi "lead" true) (dict "title" "Lab" "groups" ($technical | append $research)) }}
+  {{- $lead := .lead }}
+  <section class="cemlab-team{{ if $lead }} cemlab-team-lead{{ end }}">
+  <h2>{{ .title }}</h2>
+  {{- range .groups }}
+  {{- if not $lead }}<h3>{{ .key }}</h3>{{ end }}
+  <div class="cemlab-people-grid">
   {{- range .items }}
-    <h3>{{ .name }}</h3>
-    <p>{{ delimit .affiliations " · " }} · {{ .location }}</p>
+    <article class="cemlab-person">
+    <svg class="cemlab-portrait" viewBox="0 0 96 96" aria-hidden="true">
+      <circle cx="48" cy="36" r="13" fill="currentColor"/>
+      <path d="M24 72a24 19 0 0 1 48 0Z" fill="currentColor"/>
+    </svg>
+    {{ if $lead }}<h3>{{ .name }}</h3>{{ else }}<h4>{{ .name }}</h4>{{ end }}
+    {{- if .affiliations }}
+      <p>{{ delimit .affiliations " · " }} · {{ .location }}</p>
+    {{- end }}
     {{- with .research }}
       <p>Research:
       {{- range $i, $slug := . }}
@@ -22,5 +38,9 @@
       {{- end }}
       </p>
     {{- end }}
+    </article>
   {{- end }}
+  </div>
+  {{- end }}
+  </section>
 {{- end }}

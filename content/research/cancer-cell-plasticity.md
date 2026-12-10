@@ -6,19 +6,18 @@ title: "Cancer Cell Plasticity"
 slug: cancer-cell-plasticity
 weight: 10
 summary: >-
-  Investigation of dynamic transitions between cellular states,
-  epithelial-mesenchymal transition, and phenotype switching in cancer cells.
+  How cancer cells switch states, including through epithelial–mesenchymal
+  transition, and how this affects progression and response to treatment.
 featureImage: "images/landscapes/02-dissemination/02-dissemination-1920.webp"
+hideFeatureImage: true
 ---
 
-## Scientific Introduction
+We study how differences between cancer cells and their ability to change state affect tumour progression, metastatic spread and response to treatment.
 
-Cancer Cell Plasticity examines how cellular heterogeneity and phenotypic adaptation shape tumour progression, metastatic dissemination and therapeutic response.
+## Research questions
 
-## Central Research Questions
-
-- How do cancer cells transition between cellular states during tumour progression?
-- How does plasticity contribute to invasion, dissemination and adaptation to treatment?
-- How can experimental and single-cell observations be integrated to identify the mechanisms underlying state transitions?
+- How do cancer cells change state as tumours progress?
+- What role does plasticity play in invasion, dissemination and adaptation to treatment?
+- How can we combine experimental and single-cell observations to identify what drives these changes?
 
 {{< research-associations slug="cancer-cell-plasticity" >}}
