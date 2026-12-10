@@ -30,7 +30,7 @@ The original cellular landscape artworks provide full-width backgrounds that fad
 - Masthead navigation: Research | People | Publications | Resources | Contact (no explicit Home link)
 - Research overview: text-only direction summaries in the same order as the homepage; cellular artwork remains in the page backgrounds.
 - H-U-B institutional logo: up to 260 px, centred beneath the affiliation links
-- People: a separate lead section gives the principal investigator emphasis. The Lab section starts with technical staff, followed by research role groups in responsive grids with neutral portrait placeholders.
+- People: a separate lead section gives the principal investigator emphasis. The Lab section lists postdoctoral researchers, PhD students and technical staff in that order, using responsive grids with neutral portrait placeholders.
 - Long-form reading width: 78 ch
 - No horizontal overflow at any breakpoint
 

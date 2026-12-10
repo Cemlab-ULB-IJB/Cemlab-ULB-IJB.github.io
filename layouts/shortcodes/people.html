@@ -1,9 +1,11 @@
 {{/* CEMLab people — grouped by position, from data/people.yml. */}}
 {{- $groups := partial "cemlab/group.html" (dict "key" "position" "items" hugo.Data.people) }}
 {{- $pi := where $groups "key" "Principal Investigator" }}
+{{- $postdocs := where $groups "key" "Postdoctoral researchers" }}
 {{- $technical := where $groups "key" "Technical staff" }}
-{{- $research := where $groups "key" "not in" (slice "Principal Investigator" "Technical staff") }}
-{{- range slice (dict "title" "Principal Investigator" "groups" $pi "lead" true) (dict "title" "Lab" "groups" ($technical | append $research)) }}
+{{- $other := where $groups "key" "not in" (slice "Principal Investigator" "Postdoctoral researchers" "Technical staff") }}
+{{- $lab := $postdocs | append $other | append $technical }}
+{{- range slice (dict "title" "Principal Investigator" "groups" $pi "lead" true) (dict "title" "Lab" "groups" $lab) }}
   {{- $lead := .lead }}
   <section class="cemlab-team{{ if $lead }} cemlab-team-lead{{ end }}">
   <h2>{{ .title }}</h2>

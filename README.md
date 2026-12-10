@@ -2,102 +2,32 @@
 
 **Institut Jules Bordet & Université libre de Bruxelles**
 
-Website: https://cemlab-ulb-ijb.github.io/
+[Visit the CEMLab website](https://cemlab-ulb-ijb.github.io/)
 
-## Repository Structure
+We study how interactions between cancer cells, surrounding tissue and the immune system shape tumour progression, metastasis and response to treatment. We combine experimental cancer biology with single-cell genomics, spatial biology and computational modelling.
 
-```
-├── config/_default/                # Hugo configuration
-│   ├── hugo.toml                   # Site settings, theme, markup, outputs
-│   ├── params.toml                 # Blowfish behaviour, layouts, artwork paths
-│   ├── languages.en.toml           # Title, light/dark logos, author links
-│   ├── menus.en.toml              # Masthead + footer navigation
-│   └── markup.toml                 # Goldmark (unsafe HTML, required by Blowfish)
-├── content/                        # Pages
-│   ├── _index.md                   # Homepage (landing hero over artwork)
-│   ├── research/
-│   │   ├── _index.md               # Research overview (native list)
-│   │   ├── cancer-cell-plasticity.md
-│   │   ├── cancer-ecosystems.md
-│   │   └── systemic-immunity.md
-│   ├── people.md
-│   ├── publications.md
-│   ├── resources.md
-│   └── contact.md
-├── data/                           # Canonical YAML datasets
-│   ├── people.yml                  # Lab members
-│   ├── publications.yml            # Bibliography
-│   ├── resources.yml               # Software, workflows, datasets
-│   └── affiliations.yml            # Institutional partners
-├── layouts/
-│   ├── partials/
-│   │   ├── cemlab/group.html       # Data-list grouping helper
-│   │   └── favicons.html           # CEMLab favicon links
-│   └── shortcodes/                 # Shared page sections
-│       ├── research-directions.html
-│       ├── research-associations.html
-│       ├── people.html
-│       ├── publications.html
-│       ├── resources.html
-│       └── affiliations.html
-├── assets/
-│   ├── css/
-│   │   ├── custom.css              # Presentation overrides (auto-loaded)
-│   │   └── schemes/cemlab.css      # CEMLab colour scheme
-│   ├── img/                        # Logo (light/dark), H-U-B, favicon, social preview
-│   └── images/
-│       ├── banner/                 # Jekyll-era banner (retained)
-│       ├── light/, dark/           # Legacy per-mode assets
-│       └── landscapes/             # Original scientific artwork (SVG + WebP)
-├── static/                         # Root-served favicons
-├── themes/blowfish/                # Blowfish v3 (Git submodule)
-├── .github/workflows/hugo.yml      # GitHub Pages build + deploy (prepared, not triggered)
-├── AGENTS.md                       # Agent guidelines
-└── DESIGN.md                       # Visual design standard
-```
+## Research
 
-## Research Directions
+- [Cancer Cell Plasticity](https://cemlab-ulb-ijb.github.io/research/cancer-cell-plasticity/): how cancer cells change state during tumour progression and treatment.
+- [Cancer Ecosystems](https://cemlab-ulb-ijb.github.io/research/cancer-ecosystems/): how tumour cells interact with stromal cells, immune cells and the extracellular matrix.
+- [Systemic Immunity](https://cemlab-ulb-ijb.github.io/research/systemic-immunity/): how immune responses beyond the tumour relate to metastatic disease and resistance to immunotherapy.
 
-1. **Cancer Cell Plasticity** — Cellular heterogeneity, state transitions, phenotype switching
-2. **Cancer Ecosystems** — Tumour–microenvironment interactions, immune evasion, ECM remodelling
-3. **Systemic Immunity** — Systemic immune responses, immune cell trafficking, immunotherapy resistance
+## Edit the site
 
-*Metastatic progression is the overarching objective; computational biology is a cross-cutting approach.*
+- [`content/`](content/) holds page copy and research summaries. Preserve existing slugs and redirect aliases.
+- [`data/`](data/) is the source for people, publications, resources and affiliations. Keep unconfirmed profiles labelled as placeholders.
+- [`config/_default/`](config/_default/) holds Hugo and Blowfish settings, including the menus.
+- [`assets/images/landscapes/`](assets/images/landscapes/) holds the original cellular artwork (SVG) and optimised WebP renders. See [`DESIGN.md`](DESIGN.md) for layout, appearance and artwork conventions.
 
-## Artwork
+## Preview and publish
 
-Original cellular landscape artworks live in `assets/images/landscapes/` as SVG design masters, with optimised 1920px and 3840px WebP renderings. Hugo publishes only the WebP files that pages reference through `heroImage`/`featureImage`; the SVG sources stay as editable masters. Each page uses a distinct artwork, faded into the page background by Blowfish's native hero machinery.
-
-## Local Development
-
-Requires Hugo **extended** within the version range declared in `themes/blowfish/config.toml`.
+Use Hugo **extended 0.172.0**, matching the [GitHub Pages workflow](.github/workflows/hugo.yml). Initialise the pinned Blowfish submodule after cloning:
 
 ```bash
+git submodule update --init --recursive
 hugo server
 ```
 
-Visit `http://localhost:1313`
+Open [localhost:1313](http://localhost:1313/). Run `hugo --minify --gc` to check the production build. Site overrides belong in `layouts/` and `assets/css/`; do not edit `themes/blowfish/`.
 
-## Building
-
-```bash
-hugo --minify --gc   # outputs to public/
-```
-
-## Deployment
-
-Prepared but not enabled: `.github/workflows/hugo.yml` builds the site on pushes to `main` and deploys to GitHub Pages. GitHub Pages in repository settings must be set to "GitHub Actions" for it to run. Until then, the previous native Jekyll Pages build remains the production path.
-
-## Design System
-
-- **Colour**: CEMLab blue `#557a92` as `--color-primary-500` (`assets/css/schemes/cemlab.css`)
-- **Logo**: SVG with light/dark variants, swapped by Blowfish's appearance script
-- **Overrides**: `assets/css/custom.css` plus six site shortcodes and two site partials
-- **Theme**: Blowfish v3 submodule — update with `git submodule update --remote --merge`
-
-## Content Conventions
-
-- **Canonical sources**: people, publications, resources, affiliations in `data/`
-- **No empty sections**: templates render only populated data
-- **No fabricated data**: empty states show informative messages
-- **Legacy URLs**: preserved through front-matter `aliases`
+Pushes to `main` trigger the GitHub Actions build and deployment to [GitHub Pages](https://cemlab-ulb-ijb.github.io/).
