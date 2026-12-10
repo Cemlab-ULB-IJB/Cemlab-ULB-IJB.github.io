@@ -30,4 +30,4 @@ hugo server
 
 Open [localhost:1313](http://localhost:1313/). Run `hugo --minify --gc` to check the production build. Site overrides belong in `layouts/` and `assets/css/`; do not edit `themes/blowfish/`.
 
-Pushes to `main` trigger the GitHub Actions build and deployment to [GitHub Pages](https://cemlab-ulb-ijb.github.io/).
+The Hugo workflow is configured to deploy on pushes to `main`. For it to publish the [live site](https://cemlab-ulb-ijb.github.io/), set the GitHub Pages build source to **GitHub Actions**, not branch-based Jekyll.
