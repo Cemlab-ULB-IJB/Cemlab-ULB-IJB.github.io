@@ -227,3 +227,41 @@ body {
     margin-top: 12.5rem;
   }
 }
+
+/* Hallmark pass: every link in the page body shows the same focus ring as prose links,
+   and a pressed state so each control has an interaction cue beyond hover. */
+main a:focus-visible,
+main button:focus-visible {
+  outline: 2px solid rgb(var(--color-primary-500));
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.dark main a:focus-visible,
+.dark main button:focus-visible {
+  outline-color: rgb(var(--color-primary-300));
+}
+
+.prose a:not(.not-prose):active,
+.cemlab-hero-links a:active,
+main a[class*="rounded"]:active {
+  filter: brightness(0.75);
+}
+
+.cemlab-hero-links a:active,
+main a[class*="rounded"]:active {
+  transform: translateY(1px);
+}
+
+/* Reduced motion: hover/press feedback stays, movement does not */
+@media (prefers-reduced-motion: reduce) {
+  .cemlab-hero-links a,
+  main a[class*="rounded"] {
+    transition: none;
+  }
+
+  .cemlab-hero-links a:active,
+  main a[class*="rounded"]:active {
+    transform: none;
+  }
+}

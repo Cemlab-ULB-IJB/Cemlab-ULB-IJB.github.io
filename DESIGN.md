@@ -10,25 +10,28 @@ Institutional scientific minimalism. The website represents an academic cancer r
 - Native Blowfish light/dark appearances, switchable and system-aware
 - CEMLab colour scheme `cemlab` in `assets/css/schemes/cemlab.css` (CSS custom properties consumed by the theme's Tailwind pipeline)
 - Presentation overrides in `assets/css/custom.css` (auto-loaded by the theme)
-- Original CEMLab artwork, logo and institutional assets
-- Native Hugo, Blowfish shortcodes and Markdown; no custom JavaScript
+- Original CEMLab logo and institutional assets
+- Native Hugo, Blowfish shortcodes and Markdown; one custom script, the contour background (`assets/js/contour-field.js`)
 
-### Immersive artwork
+### Contour background
 
-The original cellular landscape artworks provide full-width backgrounds that fade into the page content.
+A single animated topographic-contour background sits behind every page. It replaces the earlier cellular landscape artwork, which clashed with it.
 
-- Homepage: a site-level Blowfish `landing` override keeps `heroImage`, the native neutral scrim and `hero-scroll-fade`; only the foreground composition is replaced.
-- Content pages: `featureImage` with `heroStyle = "background"` on both article and list scopes, producing the native fixed hero canvas and scroll fade
-- Assignments: home `A-cemlab-flow`, research `B-ecosystem-streams`, cancer cell plasticity `02-dissemination`, cancer ecosystems `C-tumour-niche`, systemic immunity `D-systemic-immunity`, people `01-cellular-embrace`, publications `F-light-field`, resources and contact `E-metastatic-routes`
-- Only the optimised 1920px WebP is published; the SVG masters remain in `assets/images/landscapes/` as design sources (Hugo emits only referenced resources)
-- No colour overlays, blur or artificial effects are applied to the artwork beyond Blowfish's neutral scrim, which is required for text contrast
+- Rendering: an original WebGL fragment shader draws iso-lines of a slowly drifting height field in the CEMLab blue and teal. Colours are read from the scheme's CSS variables, so light and dark follow the palette; no literal colours live in the script.
+- Under it, a soft palette wash (blue to teal, a dark variant in dark mode) fades to the page background. This wash is background only; content never sits on a gradient of its own.
+- Extent: a fixed 640px band at the top of the viewport, masked to fade at its lower edge and faded out by scroll (full at the top, gone by about 1300px). Drawing stops when it is out of view or the tab is hidden.
+- Interaction: the cursor raises a hill in the height field, so nearby lines bend; easing only, no clicks or hover states.
+- Strength: calm by default (about 5 lines per height unit, 1.6px lines, low opacity). The lines must never reduce body-text contrast; if they do, lower the opacity, not the text weight.
+- Accessibility and fallbacks: the layer is decorative (`aria-hidden`, no pointer events). With `prefers-reduced-motion` it draws one static frame and ignores the cursor. Without WebGL the wash alone remains.
+- Control: site default `[cemlab] contourBackground` in `params.toml`; set `contour: false` in a page's front matter to opt out (see `layouts/partials/extend-head-uncached.html`).
+- The pages carry no `featureImage` or `heroImage`. The artwork in `assets/images/landscapes/` is kept only as a design source and is not published.
 
 ### Layout
 
 - Homepage composition: masthead → institutional caption → complete SVG logo → scientific mission → Research and Publications buttons → research directions → affiliations → footer
 - Masthead: Blowfish `basic` header as on `main`, with the CEMLab logo linking home. The inline SVG is width-constrained to keep navigation usable on small screens.
 - Masthead navigation: Research | People | Publications | Resources | Contact (no explicit Home link)
-- Research overview: text-only direction summaries in the same order as the homepage; cellular artwork remains in the page backgrounds.
+- Research overview: bordered cards, one per direction, in the same order as the homepage (weight order).
 - H-U-B institutional logo: up to 260 px, centred beneath the affiliation links
 - People: a separate lead section gives the principal investigator emphasis. The Lab section lists postdoctoral researchers, PhD students and technical staff in that order, using responsive grids with neutral portrait placeholders.
 - Long-form reading width: 78 ch
@@ -73,7 +76,7 @@ Light and dark appearances maintain identical composition, geometry and typograp
 Avoid:
 - Decorative cards
 - Drop shadows
-- Gradients on content
+- Gradients on content (the background wash is the only gradient)
 - Unnecessary borders
 - Oversized buttons
 - Inconsistent link styles
@@ -104,17 +107,20 @@ Verify:
 - Appropriate section spacing
 - Accessible contrast and keyboard focus
 - Masthead controls remain clickable above the landing hero (header stacking is raised in `custom.css`)
-- Artwork fades into the page background without covering text
+- Contour lines fade into the page background without reducing text contrast, in both appearances, and are static under reduced motion
 
 ### Files
 
 - `assets/css/schemes/cemlab.css` — CEMLab colour scheme
-- `assets/css/custom.css` — presentation overrides (links, reading width, logo width, header stacking)
-- `config/_default/params.toml` — Blowfish behaviour, layouts, artwork paths
+- `assets/css/custom.css` — presentation overrides (links, reading width, logo width, header stacking, contour layer and wash)
+- `assets/js/contour-field.js` — contour background shader
+- `layouts/partials/extend-footer.html` — contour canvas and scripts (theme-cached, site-wide)
+- `layouts/partials/extend-head-uncached.html` — per-page contour opt-out
+- `config/_default/params.toml` — Blowfish behaviour, layouts, `[cemlab] contourBackground`
 - `config/_default/languages.en.toml` — site brand, description and author links
 - `config/_default/menus.en.toml` — masthead and footer navigation
-- `content/_index.md` — homepage with `heroImage`
-- `layouts/partials/home/landing.html` — homepage foreground and native artwork fade
+- `content/_index.md` — homepage front matter
+- `layouts/partials/home/landing.html` — homepage foreground
 - `content/research/_index.md` — research overview
 - `content/research/cancer-cell-plasticity.md`, `cancer-ecosystems.md`, `systemic-immunity.md`
 - `content/people.md`, `publications.md`, `resources.md`, `contact.md`
