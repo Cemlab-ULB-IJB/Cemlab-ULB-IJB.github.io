@@ -20,10 +20,10 @@
     </svg>
     {{ if $lead }}<h3>{{ .name }}</h3>{{ else }}<h4>{{ .name }}</h4>{{ end }}
     {{- if .affiliations }}
-      <p>{{ delimit .affiliations " · " }} · {{ .location }}</p>
+      <p class="cemlab-person-meta">{{ delimit .affiliations " · " }} · {{ .location }}</p>
     {{- end }}
     {{- with .research }}
-      <p>Research:
+      <p><span class="cemlab-person-label">Research</span>
       {{- range $i, $slug := . }}
         {{- if $i }} · {{ end }}
         {{- with site.GetPage (printf "/research/%s" $slug) }}<a href="{{ .RelPermalink }}">{{ .Title }}</a>{{- end }}
@@ -31,7 +31,7 @@
       </p>
     {{- end }}
     {{- with .interests }}
-      <p><strong>Research interests:</strong> {{ delimit . ", " }}</p>
+      <p><span class="cemlab-person-label">Interests</span> {{ delimit . ", " }}</p>
     {{- end }}
     {{- with .links }}
       <p>

@@ -1,33 +1,37 @@
-#
-# Jekyll specific
-#
-Gemfile.lock
-node_modules
-vendor/bundle
-vendor/cache
-vendor/gems
-vendor/ruby
-
-#
-# Bulma Clean Theme
-#
-clean-theme.gemspec
-
-#
-# Logs and temp files
-#
-*.log
-*.tmp
-_site/
-.jekyll-cache
-.deploy-public
-
-# Validation artifacts
-screenshots/
-WATCHDOG.yml
-
-# Hugo generated files
+# Hugo build output and caches
 /public/
 /resources/_gen/
 /.hugo_build.lock
 /hugo_stats.json
+
+# Legacy Jekyll build artifacts
+_site/
+.jekyll-cache/
+.sass-cache/
+Gemfile.lock
+vendor/bundle/
+vendor/cache/
+vendor/gems/
+vendor/ruby/
+
+# Node
+node_modules/
+
+# Logs and temp files
+*.log
+*.tmp
+.deploy-public/
+
+# Validation and tooling artifacts
+screenshots/
+WATCHDOG.yml
+.superpowers/
+graphify-out/
+.claude/
+
+# Editor and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

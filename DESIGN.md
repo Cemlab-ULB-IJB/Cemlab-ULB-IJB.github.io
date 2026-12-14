@@ -82,7 +82,7 @@ Avoid:
 - Artificial alignment fixes
 - Unnecessary animations
 
-Blowfish's built-in card, `feature-grid` and `stats` components violate these rules and are not used.
+Blowfish's `feature-grid` and `stats` components violate these rules and are not used. The one sanctioned exception is the research-directions index, which uses the theme's plain bordered card (no shadow, no gradient, no icon) because it is a set of three parallel destinations.
 
 ### Implementation principles
 
