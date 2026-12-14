@@ -37,7 +37,7 @@
     "  vec3 col=mix(c0,c1,k);",
     // alternate bands get a faint tint so the relief reads as filled terrain
     "  float band=step(.5,fract(v*.5))*" + f(q.fill) + ";",
-    "  float fade=smoothstep(.0,.35,uv.y)*smoothstep(1.,.6,uv.y);",
+    "  float fade=smoothstep(.0,.35,uv.y)*(.5+.5*smoothstep(1.,.86,uv.y));",
     "  float o=(line+band*.35)*fade*alpha*" + f(q.gain) + ";",
     "  gl_FragColor=vec4(col*o,o);}"
   ].join("\n");
