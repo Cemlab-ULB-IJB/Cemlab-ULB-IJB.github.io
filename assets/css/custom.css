@@ -158,3 +158,13 @@ header {
   text-transform: uppercase;
   color: rgb(var(--color-neutral-500));
 }
+
+/* Hero: no shadow on the call-to-action buttons (DESIGN.md), balanced wrapping */
+.cemlab-hero-links a {
+  box-shadow: none;
+}
+
+.cemlab-hero p,
+.prose :is(h1, h2, h3) {
+  text-wrap: balance;
+}
