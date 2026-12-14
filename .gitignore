@@ -35,3 +35,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# Design-audit tooling output
+.hallmark/
+.impeccable/

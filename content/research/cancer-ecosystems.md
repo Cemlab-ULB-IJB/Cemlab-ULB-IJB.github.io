@@ -7,7 +7,6 @@ weight: 20
 summary: >-
   How tumour cells interact with stromal cells, immune cells and the
   extracellular matrix.
-featureImage: "images/landscapes/C-tumour-niche/C-tumour-niche-1920.webp"
 hideFeatureImage: true
 ---
 

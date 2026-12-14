@@ -84,3 +84,7 @@ fingerprintAlgorithm = "sha512"
   cardView = false
 
 [favicon]
+# CEMLab animated contour background (layouts/partials/extend-*.html, assets/js/contour-field.js).
+# Set `contour: false` in a page's front matter to turn it off for that page only.
+[cemlab]
+  contourBackground = true

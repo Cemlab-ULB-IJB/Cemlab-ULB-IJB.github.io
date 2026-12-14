@@ -8,7 +8,6 @@ weight: 10
 summary: >-
   How cancer cells switch states, including through epithelial–mesenchymal
   transition, and how this affects progression and response to treatment.
-featureImage: "images/landscapes/02-dissemination/02-dissemination-1920.webp"
 hideFeatureImage: true
 ---
 

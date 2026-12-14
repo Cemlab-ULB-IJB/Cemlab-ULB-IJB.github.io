@@ -152,11 +152,9 @@ header {
 
 .cemlab-person-label {
   display: block;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgb(var(--color-neutral-500));
+  color: rgb(var(--color-neutral-600));
 }
 
 /* Hero: no shadow on the call-to-action buttons (DESIGN.md), balanced wrapping */
@@ -167,4 +165,65 @@ header {
 .cemlab-hero p,
 .prose :is(h1, h2, h3) {
   text-wrap: balance;
+}
+
+.dark .cemlab-person-label {
+  color: rgb(var(--color-neutral-400));
+}
+
+/* Safeguard against stray horizontal scroll; clip, unlike hidden, keeps sticky working */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Contour layer: behind all content */
+#contour-field-layer {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 640px;
+  z-index: -5;
+  pointer-events: none;
+}
+
+#contour-field {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Soft palette wash under the contours (replaces the blob artwork) */
+#contour-field-layer {
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--color-primary-100), 0.7),
+    rgba(var(--color-secondary-50), 0.45) 55%,
+    transparent
+  );
+}
+
+.dark #contour-field-layer {
+  background: linear-gradient(
+    to bottom,
+    rgba(var(--color-primary-900), 0.65),
+    rgba(var(--color-secondary-900), 0.35) 55%,
+    transparent
+  );
+}
+
+/* Pages no longer carry the theme's background-hero spacer; keep its room above the title */
+#main-content > article > header:first-child,
+#main-content > header:first-child,
+#single_header,
+#list_header {
+  margin-top: 9.5rem;
+}
+
+@media (min-width: 768px) {
+  #main-content > article > header:first-child,
+  #main-content > header:first-child,
+  #single_header,
+  #list_header {
+    margin-top: 12.5rem;
+  }
 }

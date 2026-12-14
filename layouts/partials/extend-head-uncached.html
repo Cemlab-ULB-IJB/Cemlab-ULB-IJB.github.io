@@ -1,0 +1,7 @@
+{{/* Per-page switch for the contour background: site default in params.toml
+     ([cemlab] contourBackground), overridden by `contour: false|true` in front matter.
+     `isset` is used because `default` would swallow an explicit false. */}}
+{{- $on := true -}}
+{{- with site.Params.cemlab }}{{ if isset . "contourbackground" }}{{ $on = .contourbackground }}{{ end }}{{ end -}}
+{{- if isset .Params "contour" }}{{ $on = .Params.contour }}{{ end -}}
+{{- if not $on }}<meta name="cemlab-contour" content="off">{{ end -}}

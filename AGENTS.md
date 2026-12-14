@@ -25,8 +25,9 @@ All visual and layout decisions must follow the [CEMLab Visual Design Standard](
 - `layouts/partials/cemlab/group.html` — data-list grouping helper (Hugo has no `group_by`)
 - `assets/css/schemes/cemlab.css` — colour scheme providing the CEMLab palette as CSS custom properties
 - `assets/css/custom.css` — all CEMLab presentation overrides (loaded automatically by Blowfish)
+- Animated contour background: `assets/js/contour-field.js` (WebGL shader, palette read from the scheme's CSS variables), markup and scripts in `layouts/partials/extend-footer.html` (theme-cached: one render site-wide), per-page switch in `layouts/partials/extend-head-uncached.html` — site default `[cemlab] contourBackground` in `params.toml`, front-matter `contour: false` to opt a page out
 - `assets/img/` — logo (light/dark variants), H-U-B endorsement logo, favicon, social preview
-- `assets/images/landscapes/` — original scientific artwork (SVG masters plus optimised 1920/3840px WebP)
+- `assets/images/landscapes/` — original scientific artwork (SVG masters plus optimised 1920/3840px WebP); no longer used by any page since the contour background replaced it
 - `static/` — favicon files and social preview served at the site root
 
 ## Before making changes

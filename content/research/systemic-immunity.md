@@ -7,7 +7,6 @@ weight: 30
 summary: >-
   How metastatic cancer affects immune responses beyond the tumour and
   how these responses relate to resistance to immunotherapy.
-featureImage: "images/landscapes/D-systemic-immunity/D-systemic-immunity-1920.webp"
 hideFeatureImage: true
 ---
 

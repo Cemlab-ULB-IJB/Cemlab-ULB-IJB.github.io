@@ -2,7 +2,6 @@
 aliases:
   - /teams/
 title: "Research"
-featureImage: "images/landscapes/B-ecosystem-streams/B-ecosystem-streams-1920.webp"
 showSummary: true
 cardView: true
 orderByWeight: true

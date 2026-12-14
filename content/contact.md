@@ -1,6 +1,5 @@
 ---
 title: "Contact"
-featureImage: "images/landscapes/D-systemic-immunity/D-systemic-immunity-1920.webp"
 ---
 
 **Principal Investigator:** Panagiotis Karras
