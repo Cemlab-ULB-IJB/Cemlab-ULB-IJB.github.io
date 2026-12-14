@@ -16,6 +16,11 @@ disableImageOptimization = true # artworks are pre-optimised WebP originals
 defaultSocialImage = "img/social-preview.png"
 imagePosition = "top"
 
+# Blowfish's native fixed backdrop shows a static contour frame (tools/contour_frame.py);
+# the animated shader replaces it once it is running (see contour-field.js).
+defaultBackgroundImage = "images/contour-static.webp"
+backgroundCanvas = true
+
 fingerprintAlgorithm = "sha512"
 
 [header]

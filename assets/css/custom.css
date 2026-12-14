@@ -265,3 +265,9 @@ main a[class*="rounded"]:active {
     transform: none;
   }
 }
+
+/* The static contour backdrop (Blowfish backgroundCanvas) is the no-JS / no-WebGL fallback;
+   once the shader is drawing it would double the lines, so it steps aside. */
+.contour-live #background-canvas {
+  display: none;
+}

@@ -96,6 +96,7 @@
     start();
   }, { passive: true });
   document.addEventListener("pointerleave", function () { ptr.on = 0; start(); });
+  var live = false;
   function draw(ms) {
     var k = reduced.matches ? 0 : 0.08;
     cur.x += (ptr.x - cur.x) * k; cur.y += (ptr.y - cur.y) * k; cur.on += (ptr.on - cur.on) * k;
@@ -104,6 +105,8 @@
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(u.t, ms / 1000);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // first real frame is on screen: hand over from Blowfish's static backdrop
+    if (!live) { live = true; root.classList.add("contour-live"); }
   }
 
   var raf = 0;
