@@ -1,8 +1,6 @@
 {{/* Contour background: fixed canvas behind all content. Cached by the theme (one render for the whole site), so per-page on/off lives in extend-head-uncached.html. */}}
-<div id="contour-field-layer" class="hero-canvas-fade nozoom" aria-hidden="true">
+<div id="contour-field-layer" class="nozoom" aria-hidden="true">
   <canvas id="contour-field"></canvas>
 </div>
 {{ $contour := resources.Get "js/contour-field.js" | resources.Minify | resources.Fingerprint site.Params.fingerprintAlgorithm }}
 <script src="{{ $contour.RelPermalink }}" integrity="{{ $contour.Data.Integrity }}" defer></script>
-{{ $fade := resources.Get "js/hero-scroll-fade.js" | resources.Minify | resources.Fingerprint site.Params.fingerprintAlgorithm }}
-<script src="{{ $fade.RelPermalink }}" integrity="{{ $fade.Data.Integrity }}" data-hero-id="contour-field-layer" data-fade-distance="1300"></script>

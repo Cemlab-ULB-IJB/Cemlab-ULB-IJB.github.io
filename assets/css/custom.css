@@ -91,11 +91,38 @@ body > header .logo svg {
   display: block;
 }
 
+/* People: the page uses the full content width, not the 78 ch reading column, and each group
+   fills a row of five before wrapping (three on tablets, two on phones). */
+section.prose:has(.cemlab-team) {
+  max-width: 100%;
+}
+
+section.prose:has(.cemlab-team) > div {
+  width: 100%;
+  max-width: 100%;
+}
+
+.article-content:has(.cemlab-team) {
+  max-width: none;
+}
+
 .cemlab-people-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2rem;
   margin-block: 1.5rem 3rem;
+}
+
+@media (min-width: 640px) {
+  .cemlab-people-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .cemlab-people-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 .cemlab-portrait {
@@ -177,11 +204,13 @@ body {
   overflow-x: clip;
 }
 
-/* Contour layer: behind all content */
+/* Contour layer: one viewport tall, fixed behind all content; the shader offsets the
+   field by scroll position, so it reads as a page-long landscape at constant cost */
 #contour-field-layer {
   position: fixed;
-  inset: 0 0 auto 0;
-  height: 640px;
+  inset: 0;
+  height: 100vh;
+  height: 100lvh;
   z-index: -5;
   pointer-events: none;
 }
