@@ -2,7 +2,7 @@ disabled = false
 locale = "en"
 label = "English"
 weight = 1
-title = "Cancer Ecosystems & Metastasis Lab"
+title = "Cancer Ecosystems and Metastasis Lab"
 
 [params]
   displayName = "EN"
@@ -11,13 +11,13 @@ title = "Cancer Ecosystems & Metastasis Lab"
   dateFormat = "2 January 2006"
   logo = "img/logo-light.svg"
   secondaryLogo = "img/logo-dark.svg"
-  description = "Cancer Ecosystems and Metastasis Lab — Institut Jules Bordet & Université libre de Bruxelles."
+  description = "Cancer Ecosystems and Metastasis Lab, Institut Jules Bordet and Université libre de Bruxelles."
   copyright = "© { year } CEMLab"
 
 [params.author]
   name = "Panagiotis Karras"
   headline = "Cancer Ecosystems and Metastasis Lab"
-  bio = "Institut Jules Bordet & Université libre de Bruxelles, Brussels, Belgium"
+  bio = "Institut Jules Bordet and Université libre de Bruxelles, Brussels, Belgium"
   image = "img/logo-light.svg"
   links = [
     { github = "https://github.com/Cemlab-ULB-IJB" },

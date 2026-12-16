@@ -1,0 +1,9 @@
+# CEMLab projects, shown on the research page of each team listed under `research`.
+# Add entries only for real projects. Fields: id, title, description, research (team slugs), url (optional).
+# - id: example-project
+#   title: Project title
+#   description: One or two sentences.
+#   research:
+#     - systemic-immunity
+#   url: https://example.org
+[]

@@ -1,19 +1,32 @@
-{{/* CEMLab research associations — researchers, publications and resources
-  linked to a research direction by exact slug. Renders nothing when a
-  section has no associated data. Pushdesign-mirrored from the Jekyll include. */}}
+{{/* CEMLab research page sections for one team, matched by exact slug: members and projects
+     always appear (with a placeholder line until real entries exist); publications and
+     resources appear once they have entries. */}}
 {{- $slug := .Get "slug" -}}
 
+<h2>Members</h2>
 {{- $researchers := where hugo.Data.people "research" "intersect" (slice $slug) -}}
 {{- if gt (len $researchers) 0 -}}
-  <h2>Associated Researchers</h2>
   {{- range $researchers }}
     <p>{{ .name }}, {{ .position }}</p>
   {{- end -}}
-{{- end -}}
+{{- else }}
+  <p>Team members will be listed here.</p>
+{{- end }}
+
+<h2>Projects</h2>
+{{- $projects := where (hugo.Data.projects | default slice) "research" "intersect" (slice $slug) -}}
+{{- if gt (len $projects) 0 -}}
+  {{- range $projects }}
+    <h3>{{ if .url }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .title }}</a>{{ else }}{{ .title }}{{ end }}</h3>
+    {{- with .description }}<p>{{ . }}</p>{{ end }}
+  {{- end -}}
+{{- else }}
+  <p>Projects will be listed here.</p>
+{{- end }}
 
 {{- $publications := where hugo.Data.publications "research" "intersect" (slice $slug) -}}
 {{- if gt (len $publications) 0 -}}
-  <h2>Relevant Publications</h2>
+  <h2>Relevant publications</h2>
   {{- range $publications }}
     <p>{{ .title }} ({{ .year }})</p>
   {{- end -}}
@@ -21,7 +34,7 @@
 
 {{- $resources := where hugo.Data.resources "research" "intersect" (slice $slug) -}}
 {{- if gt (len $resources) 0 -}}
-  <h2>Relevant Resources</h2>
+  <h2>Relevant resources</h2>
   {{- range $resources }}
     <p><a href="{{ .url }}" target="_blank" rel="noopener">{{ .name }}</a></p>
   {{- end -}}
