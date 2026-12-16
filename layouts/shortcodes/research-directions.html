@@ -1,5 +1,9 @@
-{{/* CEMLab research directions — one canonical list from the /research/ section. */}}
+{{/* CEMLab research directions — one canonical list from the /research/ section.
+     A direction with a `mark` front-matter asset shows it as a decorative icon at the end of its entry. */}}
 {{- range where site.RegularPages "Section" "research" -}}
-  <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-  <p>{{ .RawSummary }}</p>
+  <div class="cemlab-direction">
+    {{- with .Params.mark }}{{ with resources.Get . }}<img class="cemlab-team-mark" src="{{ .RelPermalink }}" alt="" width="572" height="686">{{ end }}{{ end -}}
+    <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    <p>{{ .RawSummary }}</p>
+  </div>
 {{- end -}}

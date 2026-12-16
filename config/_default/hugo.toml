@@ -13,6 +13,9 @@ buildFuture = false
 
 enableEmoji = true
 
+# No content uses tags or categories; skip the empty /tags/ and /categories/ pages
+disableKinds = ["taxonomy", "term"]
+
 [pagination]
   pagerSize = 100
 

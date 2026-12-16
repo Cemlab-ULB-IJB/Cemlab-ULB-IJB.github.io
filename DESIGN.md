@@ -34,7 +34,7 @@ A single animated topographic-contour background sits behind every page. It repl
 - Research overview: bordered cards, one per direction, in the same order as the homepage (weight order).
 - H-U-B institutional logo: up to 260 px, centred beneath the affiliation links
 - People: a separate lead section gives the principal investigator emphasis. The Lab section lists postdoctoral researchers, PhD students and technical staff in that order, using responsive grids with neutral portrait placeholders.
-- Team marks: a research page may carry its team icon (`{{< team-mark "images/<name>.svg" >}}`), floated at the end of the opening paragraph, 88 px (64 px on mobile), decorative (`alt=""`). The full logo lockups stay in `assets/images/` for slides and print; they are not shown on the site because the page title already carries the name. Only add a mark to the research overview or homepage list once all three teams have one.
+- Team identity: a research page whose team has a logo lockup shows it in place of the title (`{{< team-logo "images/<name>-logo" >}}`, light and `-dark` SVGs, up to 26 rem wide); the page keeps a visually hidden H1. A team with an icon (`mark:` front matter, `assets/images/<name>-icon.svg`) shows it at 64 px, decorative, at the end of its entry in the homepage Research Directions list; teams without one show nothing extra.
 - Long-form reading width: 78 ch
 - No horizontal overflow at any breakpoint
 

@@ -1,0 +1,8 @@
+{{/* Team logo lockup in place of the page title: {{< team-logo "images/systemic-immunity-logo" >}} reads <base>.svg and <base>-dark.svg from assets/.
+     The logo carries the team name, so the theme's H1 is hidden visually (not from screen readers) by custom.css. */}}
+{{- $base := .Get 0 -}}
+{{- $light := resources.Get (printf "%s.svg" $base) -}}
+{{- $dark := resources.Get (printf "%s-dark.svg" $base) -}}
+{{- if not (and $light $dark) }}{{ errorf "team-logo: %s.svg or %s-dark.svg not found" $base $base }}{{ end -}}
+<img class="cemlab-team-logo block dark:hidden" src="{{ $light.RelPermalink }}" width="1554" height="648" alt="">
+<img class="cemlab-team-logo hidden dark:block" src="{{ $dark.RelPermalink }}" width="1554" height="648" alt="">

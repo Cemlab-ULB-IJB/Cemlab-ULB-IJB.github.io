@@ -8,9 +8,11 @@ summary: >-
   How metastatic cancer affects immune responses beyond the tumour and
   how these responses relate to resistance to immunotherapy.
 hideFeatureImage: true
+mark: images/systemic-immunity-icon.svg
 ---
 
-{{< team-mark "images/systemic-immunity-icon.svg" >}}
+{{< team-logo "images/systemic-immunity-logo" >}}
+
 We study immune responses beyond the tumour, including how immune cells move between tissues and what underlies resistance to immunotherapy in metastatic cancer.
 
 ## Research questions

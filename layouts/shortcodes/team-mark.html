@@ -1,6 +1,0 @@
-{{/* Decorative team icon from assets/: {{< team-mark "images/systemic-immunity-icon.svg" >}}. The page title already names the team, so alt is empty. */}}
-{{- with resources.Get (.Get 0) -}}
-<img class="cemlab-team-mark" src="{{ .RelPermalink }}" alt="" width="572" height="686">
-{{- else -}}
-{{- errorf "team-mark: asset %q not found" (.Get 0) -}}
-{{- end -}}
