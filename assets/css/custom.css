@@ -271,3 +271,33 @@ main a[class*="rounded"]:active {
 .contour-live #background-canvas {
   display: none;
 }
+
+/* Audit pass: hero actions are plain labelled buttons, no link glyph (DESIGN.md, restrained controls) */
+.cemlab-hero-links a > span:has(svg) {
+  display: none;
+}
+
+/* Audit pass: the body below the hero shares the left edge of every other page */
+.cemlab-hero + .prose {
+  margin-inline: 0;
+}
+
+/* Audit pass: avoid one-word last lines in body copy (ignored where unsupported) */
+.prose :is(p, li) {
+  text-wrap: pretty;
+}
+
+/* Team mark (shortcode team-mark): decorative icon beside the opening paragraph */
+.prose img.cemlab-team-mark {
+  float: inline-end;
+  height: 5.5rem;
+  width: auto;
+  margin: 0 0 0.75rem 1.5rem;
+}
+
+@media (max-width: 639px) {
+  .prose img.cemlab-team-mark {
+    height: 4rem;
+    margin-left: 1rem;
+  }
+}

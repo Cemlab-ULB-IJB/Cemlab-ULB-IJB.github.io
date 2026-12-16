@@ -42,6 +42,8 @@ All visual and layout decisions must follow the [CEMLab Visual Design Standard](
 ## Content conventions
 
 - One canonical source per information type (people, publications, resources, affiliations); research pages filter by slug via Hugo templates
-- Render only populated sections — no empty headings, placeholder cards or coming-soon content
+- Core pages (People, Publications, Resources) are always shown and never left blank; the site is a work in progress, not a finished product
+- Clearly labelled placeholders are allowed where real content is pending (e.g. unnamed team positions, a "being prepared" publications note); remove each one as soon as real content replaces it
+- Placeholders must be obviously generic and verifiable as such: never a plausible fake name, title, journal, DOI or date
 - Do not invent publications, identifiers, contact details, positions or active projects
 - Metastatic progression is an overarching objective; Computational Cancer Biology is a cross-cutting approach

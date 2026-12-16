@@ -10,6 +10,7 @@ summary: >-
 hideFeatureImage: true
 ---
 
+{{< team-mark "images/systemic-immunity-icon.svg" >}}
 We study immune responses beyond the tumour, including how immune cells move between tissues and what underlies resistance to immunotherapy in metastatic cancer.
 
 ## Research questions
