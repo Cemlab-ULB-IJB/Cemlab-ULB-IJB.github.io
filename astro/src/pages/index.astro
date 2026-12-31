@@ -1,0 +1,33 @@
+---
+import Ascii from "../components/Ascii.astro";
+---
+
+<html data-theme="dark" data-motion="playing">
+  <body style="margin:0;background:#04141a">
+    <style is:global>
+      .ascii {
+        height: 360px;
+        overflow: hidden;
+      }
+      .ascii-screen {
+        position: relative;
+        width: max-content;
+        margin: auto;
+      }
+      .ascii pre {
+        margin: 0;
+        font: 11px/12px monospace;
+        color: #2aa;
+      }
+      .ascii pre + pre {
+        position: absolute;
+        inset: 0;
+      }
+    </style>
+    <Ascii scene="cascade" columns={160} rows={30} />
+    <script>
+      import { initScenes } from "../scripts/ascii-player.ts";
+      initScenes();
+    </script>
+  </body>
+</html>
