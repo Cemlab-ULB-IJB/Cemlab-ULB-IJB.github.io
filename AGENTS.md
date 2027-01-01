@@ -1,49 +1,49 @@
 # CEMLab Agent Guidelines
 
-## Design standard
-
-All visual and layout decisions must follow the [CEMLab Visual Design Standard](DESIGN.md). Key points:
-
-- Institutional scientific minimalism — typography, alignment, proportion, whitespace and restrained branding
-- Maximum content width: 1160 px (article prose 78 ch); banner maximum width: ~1440 px
-- Desktop gutters: 32 px; mobile gutters: 20 px
-- Typography scale: page title 36 px (4xl), section headings 24 px (2xl), body 16–17 px
-- Link colour: CEMLab blue `#557a92` (mapped to `--color-primary-500` in `assets/css/schemes/cemlab.css`); hover a darker blue
-- Native light/dark modes; identical composition and typography, only colours change
-- No decorative cards, shadows, gradients, oversized buttons or unnecessary borders
+The site is built with [Astro](https://astro.build/). Design decisions follow [DESIGN.md](DESIGN.md).
 
 ## Architecture
 
-- Hugo 0.172.0 (must match `[module.hugoVersion]` in `themes/blowfish/config.toml`) extended, Blowfish theme via Git submodule at `themes/blowfish`
-- Site configuration in `config/_default/`: `hugo.toml`, `params.toml`, `languages.en.toml`, `menus.en.toml`, `markup.toml`
-- Canonical data files in `data/`: `people.yml`, `publications.yml`, `resources.yml`, `affiliations.yml` (Hugo data, replacing the Jekyll `_data/`)
-- Content in `content/`: `_index.md` (homepage), `research/` (section + three direction pages), `people.md`, `publications.md`, `resources.md`, `contact.md`
-- Research pages keep their exact slugs: `cancer-cell-plasticity`, `cancer-ecosystems`, `systemic-immunity`
-- Legacy redirects declared as front-matter `aliases` on the destination pages: `/teams/` on the research index, `/software/` on resources, old team slugs on their research pages
-- Shared page sections rendered by site shortcodes in `layouts/shortcodes/`: `research-directions`, `research-associations`, `people`, `publications`, `resources`, `affiliations`
-- `layouts/partials/favicons.html` overrides the theme's favicon links (SVG-first CEMLab icons)
-- `layouts/partials/cemlab/group.html` — data-list grouping helper (Hugo has no `group_by`)
-- `assets/css/schemes/cemlab.css` — colour scheme providing the CEMLab palette as CSS custom properties
-- `assets/css/custom.css` — all CEMLab presentation overrides (loaded automatically by Blowfish)
-- Animated contour background: `assets/js/contour-field.js` (WebGL shader, palette read from the scheme's CSS variables), markup and scripts in `layouts/partials/extend-footer.html` (theme-cached: one render site-wide), per-page switch in `layouts/partials/extend-head-uncached.html` — site default `[cemlab] contourBackground` in `params.toml`, front-matter `contour: false` to opt a page out
-- `assets/img/` — logo (light/dark variants), H-U-B endorsement logo, favicon, social preview
-- `assets/images/landscapes/` — original scientific artwork (SVG masters plus optimised 1920/3840px WebP); no longer used by any page since the contour background replaced it
-- `static/` — favicon files and social preview served at the site root
+- `content/` page text (Markdown): `_index.md` (home), `people.md` (Join us and open positions), `publications.md`, `contact.md`, `research/` (introduction and three directions)
+- `data/` lists (YAML): `people.yml`, `publications.yml`, `projects.yml`, `resources.yml`, `affiliations.yml`; the fields are defined in `astro/src/content.config.ts`
+- `assets/` the logos; `static/` favicons and social preview, served at the site root
+- `astro/` the code: `src/pages/`, `src/layouts/Base.astro` (head, menu, footer), `src/components/`, `src/styles/site.css`, `src/scripts/` (scene player, theme, motion), `src/ascii/` (drawings)
+- Redirects from earlier addresses: `astro/astro.config.mjs`
+- `.github/workflows/deploy.yml` tests and builds pull requests to `main`, and publishes `main` to GitHub Pages
 
-## Before making changes
+## Where to edit
 
-1. Read `DESIGN.md` for the complete visual standard
-2. Read `config/_default/params.toml` for the current Blowfish configuration
-3. Read `assets/css/custom.css` for the current presentation overrides
-4. Never edit files inside `themes/blowfish/`; site-level overrides only
-5. Verify changes at 1440, 1280, 768 and 390 px viewport widths in both light and dark appearances
-6. Do not deploy until visual review is complete
+- **A person:** one entry in `data/people.yml`. Members are grouped by `position`; `research` lists them on those direction pages. The site's enquiry address is the `email` of `panagiotis-karras`.
+- **A publication:** one entry in `data/publications.yml`. `research` shows it on those direction pages.
+- **Open positions:** the "Join us" list in `content/people.md`.
+- **A project:** `data/projects.yml`. **Software or a resource:** `data/resources.yml` (shown on Publications).
+- **Text:** `content/`. Research questions are the `- ` lines of a direction's file; the home page reads them from there (`src/pages/index.astro` picks which).
+- **Menu and footer links:** `astro/src/layouts/Base.astro`.
+- **A new research direction** also needs a drawing in `SCENE_OF` (`astro/src/directions.ts`).
 
 ## Content conventions
 
-- One canonical source per information type (people, publications, resources, affiliations); research pages filter by slug via Hugo templates
-- Core pages (People, Publications, Resources) are always shown and never left blank; the site is a work in progress, not a finished product
-- Clearly labelled placeholders are allowed where real content is pending (e.g. unnamed team positions, a "being prepared" publications note); remove each one as soon as real content replaces it
+- One canonical source per information type (people, publications, resources, affiliations); research pages filter by slug
+- Core pages (People, Publications) are always shown and never left blank; the site is a work in progress, not a finished product
+- Clearly labelled placeholders are allowed where real content is pending; remove each one as soon as real content replaces it
 - Placeholders must be obviously generic and verifiable as such: never a plausible fake name, title, journal, DOI or date
 - Do not invent publications, identifiers, contact details, positions or active projects
+- Research pages keep their exact slugs: `cancer-cell-plasticity`, `cancer-ecosystems`, `systemic-immunity`
 - Metastatic progression is an overarching objective; Computational Cancer Biology is a cross-cutting approach
+
+## Checks
+
+In `astro/` (Node 24):
+
+```sh
+npm ci
+npm test              # drawings and player
+npm run build         # type check, then astro/dist
+npx prettier --check .
+```
+
+Look at changed pages at 1440, 1280, 768 and 390 px, dark and light, also with reduced motion and without JavaScript. Do not deploy until visual review is complete: a push to `main` publishes.
+
+## The previous site
+
+The Hugo site is on branch `old-hugo-site` (commit `49c1161`). It has its own workflow and needs the Blowfish submodule (`git clone --recurse-submodules -b old-hugo-site`). To publish it again, open a pull request to `main` from a branch made like this: `git switch -c restore-hugo origin/main && git rm -rqf . && git checkout origin/old-hugo-site -- . && git commit -m "Restore the Hugo site"`.

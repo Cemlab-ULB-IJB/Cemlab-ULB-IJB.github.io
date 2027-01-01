@@ -1,3 +1,0 @@
-[goldmark]
-  [goldmark.renderer]
-    unsafe = true # Blowfish relies on HTML in Markdown
