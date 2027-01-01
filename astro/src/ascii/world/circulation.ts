@@ -12,6 +12,7 @@ import {
 import {
   clamp,
   anchor,
+  ground,
   LX,
   LY,
   LZ,
@@ -404,5 +405,6 @@ export function circulation(): Scene {
         );
       }
     }
+    ground(f, s, t, 0.64);
   };
 }

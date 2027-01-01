@@ -2,6 +2,7 @@
 import { clear, fibre, Hue as H, SX, SY, type Frame } from "../render.ts";
 import {
   anchor,
+  ground,
   clamp,
   flat,
   hash,
@@ -39,6 +40,15 @@ function taper(
   return d2 < rad * rad ? Math.sqrt(rad * rad - d2) : 0;
 }
 
+/** Filopodia: place across the front and length, in cell radii. */
+const TOES = [
+  [-0.86, 0.5],
+  [-0.4, 0.34],
+  [0.02, 0.62],
+  [0.42, 0.36],
+  [0.74, 0.5],
+] as const;
+
 let heights = new Float32Array(0),
   tones = heights;
 
@@ -74,29 +84,28 @@ function migratingCell(
     b = r * (1 - 0.34 * el),
     top = r * (1 - 0.3 * el),
     mid = r * 0.1 * el;
-  // front: a sector opening to the left from inside the body
-  const apex = r * 0.4,
-    reach = r * (0.8 + 1.85 * el),
-    open = 0.58;
-  const ruffle = (phi: number) =>
-    reach *
-    (1 +
-      0.045 * Math.sin(phi * 11 + t * 1.7) +
-      0.028 * Math.sin(phi * 23 - t * 2.6));
-  const toes = [-0.42, -0.02, 0.4].map((phi, i) => {
-    const from = ruffle(phi) - r * 0.15,
-      to = ruffle(phi) + r * el * (0.4 + 0.1 * Math.sin(t * 1.5 + i * 2.1));
+  // one outline around it all: a blunt, ruffled front, widest just behind it, drawn out into the tail
+  const nose = -r * (0.9 + 0.95 * el),
+    tail = r * (0.9 + 2.5 * el);
+  const axis = (u: number) =>
+    r * el * (0.16 * Math.sin((u / r) * 0.9 + 0.5) + 0.03 * Math.sin(t * 0.8));
+  const ruffle = (v: number) =>
+    r *
+    el *
+    (0.1 * Math.sin((v / r) * 5 + t * 1.3) +
+      0.06 * Math.sin((v / r) * 11 - t * 2.1));
+  const toes: [number, number, number, number][] = TOES.map(([at, long], i) => {
+    const v = at * r,
+      from = nose + r * (0.25 + 0.55 * at * at);
     return [
-      apex - Math.cos(phi) * from,
-      Math.sin(phi) * from,
-      apex - Math.cos(phi) * to,
-      Math.sin(phi) * to,
-    ] as const;
+      from,
+      v,
+      from - r * el * (long + 0.07 * Math.sin(t * 1.5 + i * 2.1)),
+      v * 1.35,
+    ];
   });
-  const bendU = mid + a + r * 0.9 * el,
-    bendW = r * (0.06 + 0.06 * Math.sin(t * 0.8)) * el,
-    endU = bendU + r * 1.5 * el,
-    endW = r * 0.42 * el;
+  // a second, shorter process trails below
+  toes.push([r * 0.5, r * 0.3, r * (0.6 + 1.25 * el), r * (0.3 + 0.55 * el)]);
   const nu = mid + r * 0.22 * el,
     shown = sm(0.15, 0.6, el);
   for (let j = y0, k = 0; j <= y1; j++) {
@@ -109,42 +118,35 @@ function migratingCell(
       let h = q < 1 ? top * Math.sqrt(1 - q) : 0,
         tone = 1;
       if (el > 0.02) {
-        const lu = apex - u,
-          rho = Math.sqrt(lu * lu + v * v),
-          phi = Math.atan2(v, lu);
-        const edge = ruffle(phi),
-          d = Math.max(
-            rho - edge,
-            (Math.abs(phi) - open) * Math.max(rho, r * 0.6),
-          );
-        if (d < 0) {
-          const ridge =
-            Math.exp(-(((rho - edge + r * 0.17) / (r * 0.09)) ** 2)) * el;
-          const sheetHeight =
-            r * 0.17 * Math.sqrt(clamp(-d / (r * 0.22))) + ridge * r * 0.13;
-          if (sheetHeight > h) {
-            h = sheetHeight;
-            tone =
-              0.78 +
-              0.34 * ridge +
-              0.1 * Math.sin(phi * 30 + Math.sin(rho / (r * 0.4)));
+        const w = v - axis(u),
+          q = (u - nose - ruffle(w)) / (tail - nose);
+        if (q > 0 && q < 1) {
+          // half the width: rounded at the front, hollow towards the tail, fuller above than below
+          const front = Math.sqrt(1 - (1 - Math.min(1, q / 0.26)) ** 2),
+            half =
+              r *
+              el *
+              (w < 0 ? 1.12 : 1) *
+              (front * (1 - q) ** 2.5 * 1.6 + 0.04);
+          const inside = 1 - Math.abs(w) / half;
+          if (inside > 0) {
+            const ridge = Math.exp(-(((q - 0.05) / 0.035) ** 2)),
+              thin =
+                Math.min(half, r * 0.34) *
+                Math.sqrt(1 - (1 - inside) ** 2) *
+                mix(0.55, 1, sm(0, 0.3, q));
+            // the body swells out of the sheet without a seam
+            const sum = Math.hypot(h, thin);
+            tone = mix(0.86 + 0.25 * ridge, 1, h / (sum || 1));
+            h = sum;
           }
         }
         for (const [au, av, bu, bv] of toes) {
-          const fh = taper(u, v, au, av, bu, bv, r * 0.11 + 0.3, 0.45);
+          const fh = taper(u, w, au, av, bu, bv, r * 0.12 + 0.2, 0.4);
           if (fh > h) {
             h = fh;
             tone = 0.95;
           }
-        }
-        const th =
-          Math.max(
-            taper(u, v, mid + a * 0.4, 0, bendU, bendW, b * 0.72, r * 0.17),
-            taper(u, v, bendU, bendW, endU, endW, r * 0.17, 0.4),
-          ) * el;
-        if (th > h) {
-          h = th;
-          tone = 0.92;
         }
       }
       if (h > 0) {
@@ -209,7 +211,7 @@ export function plasticity(): Scene {
       r = A.r,
       S = r * 2; // sheet cell spacing
     // stretched in the middle of the stop, gathering itself again towards its end
-    const el = sm(0.12, 0.65, k) * (1 - 0.45 * sm(0.86, 1, k));
+    const el = sm(0.12, 0.65, k) * (1 - 0.85 * sm(0.85, 0.96, k));
     // the view follows the cell, so the sheet falls behind to the right
     const oy = A.y,
       edge = A.x + S * 2.2 * sm(0.08, 0.8, k);
@@ -217,16 +219,16 @@ export function plasticity(): Scene {
     const [ox, oyy] = part(s, A.x, A.y, r * 2, r * 0.4);
     const hx =
         A.x +
-        r * el * (s.narrow ? -0.35 : 0.65) * (1 - 0.6 * sm(0.86, 1, k)) +
+        r * el * (s.narrow ? -0.3 : 0.75) * (1 - 0.6 * sm(0.86, 1, k)) +
         ox,
-      hy = oy + Math.sin(t * 0.9) * 0.6 * el + oyy;
+      hy = oy - r * 0.3 * el + Math.sin(t * 0.9) * 0.6 * el + oyy;
     migratingCell(
       f,
       hx,
       hy,
       r * (1 + 0.035 * Math.sin(t * 1.9)),
       el,
-      -0.1 * el,
+      -0.16 * el,
       t,
     );
     const cells = sheet(S, t);
@@ -276,5 +278,6 @@ export function plasticity(): Scene {
         0.3,
         null,
       );
+    ground(f, s, t, 0.46);
   };
 }

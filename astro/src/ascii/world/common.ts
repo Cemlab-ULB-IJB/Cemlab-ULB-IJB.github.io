@@ -1,5 +1,6 @@
 /** What the scenes share: composing in screen units, the pointer, height fields, packed cells. */
 import {
+  Hue,
   SX,
   SY,
   view,
@@ -319,6 +320,26 @@ export function sheet(s: number, t: number): (x: number, y: number) => Site {
       (2 * (Math.sqrt((x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1)) || 1));
     return V;
   };
+}
+
+/** On a phone, quiet tissue under a scene, from `from` of the height down, so that it reaches the bottom. */
+export function ground(f: Frame, s: Stage, t: number, from: number): void {
+  if (!s.narrow) return;
+  const S = s.W * 0.22,
+    cells = sheet(S, t);
+  relief(f, (x, y, m) => {
+    const shown = sm(from, from + 0.18, y / s.H + 0.03 * Math.sin(x / 7));
+    if (!shown) return;
+    const v = cells(x + s.px * 4, y),
+      c = hash(v.i + 5, v.j + 1),
+      nr = Math.hypot(x + s.px * 4 - v.x, y - v.y) / (S * 0.2),
+      edge = v.d < S * 0.05;
+    m.h = edge ? 0 : S * 0.18 * Math.sqrt(clamp(v.d / (S * 0.34)));
+    if (nr < 1) m.h += S * 0.08 * Math.sqrt(1 - nr * nr);
+    m.a = (edge || nr < 1 ? 0.55 : 0.18 + 0.1 * c) * shown;
+    m.hue = nr < 1 || c > 0.6 ? Hue.deep : Hue.dim;
+    m.cov = shown;
+  });
 }
 
 /** Where the travelling cell waits whenever one stop gives way to the next, in screen units. */

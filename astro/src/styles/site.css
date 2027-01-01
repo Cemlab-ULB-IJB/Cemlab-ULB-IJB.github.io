@@ -18,7 +18,7 @@
   --text-lead: 1.1875rem;
   --text-h3: 1.25rem;
   --text-h2: clamp(1.5rem, 2.4vw, 2rem);
-  --text-h1: clamp(3rem, 8vw, 6.5rem);
+  --text-h1: clamp(min(3rem, 13vw), 8vw, 6.5rem);
   --text-question: clamp(1.75rem, min(4vw, 6.4svh), 3.5rem);
   --nav: 72px;
   --space-s: 0.75rem;
@@ -141,8 +141,7 @@ a:hover {
   z-index: 3;
   padding-bottom: var(--space-m);
   background: linear-gradient(
-    var(--paper),
-    color-mix(in oklab, var(--paper) 85%, transparent) 55%,
+    var(--paper) 68%,
     transparent
   );
   pointer-events: none;
@@ -263,7 +262,7 @@ html:not(.js) .progress,
   justify-content: center;
   align-items: flex-start;
   min-height: 100svh;
-  padding-block: var(--nav) var(--space-l);
+  padding-block: calc(var(--nav) + var(--space-m)) var(--space-l);
 }
 html:not(.js) .stop {
   min-height: 0;
@@ -279,12 +278,12 @@ html:not(.js) .hold {
 .hold h1 {
   max-width: 9em;
   margin-bottom: var(--space-m);
-  font-size: clamp(3rem, min(5.6vw, 11svh), 5.25rem);
+  font-size: clamp(min(3rem, 13.5vw), min(5.6vw, 11svh), 5.25rem);
 }
 .hold h2 {
   max-width: 7em;
   margin-bottom: var(--space-m);
-  font-size: clamp(3rem, min(7vw, 12svh), 6.5rem);
+  font-size: clamp(min(3rem, 13.5vw), min(7vw, 12svh), 6.5rem);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.035em;
@@ -394,7 +393,6 @@ html:not(.js) .hold {
   min-height: 175svh;
 }
 .stop-colony .hold {
-  position: static;
   padding-top: calc(var(--nav) + var(--space-l));
 }
 .stop-colony .hold > * {
@@ -495,7 +493,7 @@ body:not(.home) main {
   margin-bottom: var(--space-xl);
 }
 .page-head h1 {
-  font-size: clamp(3rem, 7vw, 6.5rem);
+  font-size: clamp(min(3rem, 13vw), 7vw, 6.5rem);
   margin: 0;
 }
 .statement {
@@ -645,7 +643,7 @@ body:not(.home) main {
 }
 .scene-head h1 {
   margin-block: 0;
-  font-size: clamp(3.25rem, 7vw, 6.5rem);
+  font-size: clamp(min(3.25rem, 13vw), 7vw, 6.5rem);
 }
 .scene-head .team-logo {
   width: min(100%, 34rem);
@@ -899,11 +897,11 @@ article > .split {
   }
   .hold h1 {
     margin-bottom: var(--space-s);
-    font-size: clamp(2.5rem, 11vw, 6rem);
+    font-size: clamp(min(2.5rem, 12vw), 11vw, 6rem);
   }
   .hold h2 {
     margin-bottom: var(--space-s);
-    font-size: clamp(3rem, 15vw, 7rem);
+    font-size: clamp(min(3rem, 13.5vw), 15vw, 7rem);
   }
   .lead,
   .summary {
@@ -917,7 +915,7 @@ article > .split {
     font-size: 1.625rem;
   }
   .scene-head h1 {
-    font-size: 3.5rem;
+    font-size: min(3.5rem, 14.4vw);
   }
   .progress {
     display: none;

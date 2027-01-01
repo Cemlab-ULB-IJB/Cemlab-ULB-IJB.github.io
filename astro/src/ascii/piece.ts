@@ -1,6 +1,6 @@
 /** Scenes to characters: palettes, the painter the player uses, and the build-time still. */
 import { createFrame, Hue, LEVELS, resolve, SX, SY } from "./render.ts";
-import { anchor, mix, sm } from "./world/common.ts";
+import { anchor } from "./world/common.ts";
 import { SCENES, type Scene, type View } from "./world/index.ts";
 
 export type SceneName = keyof typeof SCENES;
@@ -80,11 +80,10 @@ export function createPainter(cols: number, rows: number) {
   const far =
     Math.hypot(Math.max(mid.x, W - mid.x), Math.max(mid.y, H - mid.y)) * 1.15;
 
-  /** Copies `next` into `frame` inside a soft-edged, living outline, with a bright membrane on it. */
+  /** Copies `next` into `frame` inside a soft-edged, living outline. */
   function engulf(time: number, k: number): void {
     const R = far * k ** 1.5,
-      rim = 0.8 + 0.008 * R,
-      glow = mix(0.8, 0.25, sm(0, 0.6, k));
+      rim = 0.8 + 0.008 * R;
     for (let j = 0, at = 0; j < frame.h; j++) {
       const y = ((j + 0.5) * 2) / SY - mid.y;
       for (let i = 0; i < frame.w; i++, at++) {
@@ -99,11 +98,8 @@ export function createPainter(cols: number, rows: number) {
         const d = Math.sqrt(x * x + y * y) - r;
         if (d > rim) continue;
         if (d > 0) {
-          if (frame.hue[at] === Hue.coral && frame.lum[at]! > 0.1) continue;
-          frame.lum[at] = glow;
-          frame.cov[at] = 1;
-          frame.hue[at] = Hue.coral;
-          frame.id[at] = -1;
+          // a dark gap, as between any two bodies; the travelling cell runs across it
+          if (frame.hue[at] !== Hue.coral) frame.cov[at] = 0;
           continue;
         }
         frame.lum[at] = next.lum[at]!;

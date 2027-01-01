@@ -35,7 +35,7 @@ export function colony(): Scene {
       k = sm(0.05, 1, s.k),
       n = s.narrow,
       A = anchor(s.W, s.H, s.band);
-    const cx = mix(A.x, (n ? 0.54 : 0.7) * s.W, k),
+    const cx = mix(A.x, (n ? 0.54 : 0.745) * s.W, k),
       cy = mix(A.y, (n ? 0.24 : 0.5) * s.H, k),
       r = A.r * mix(1, 0.86, k);
     const [cam, v] = flat(s, 300, cx, cy);
@@ -78,6 +78,12 @@ export function colony(): Scene {
         mix(y0, b.p[1]! * r, br),
         r * 0.5,
       );
+      // one light for the whole nodule, as in the primary tumour
+      const lit = mix(
+        0.5,
+        1.6,
+        sm(-2.2, 2.2, -0.62 * b.p[0]! - 0.6 * b.p[1]! - 0.5 * b.p[2]!),
+      );
       body(
         f,
         cam,
@@ -92,7 +98,7 @@ export function colony(): Scene {
           wob: 0.06,
           bump: 0.25,
           freq: 3.5,
-          gain: b.gain,
+          gain: b.gain * lit,
         },
         t,
       );

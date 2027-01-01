@@ -2,6 +2,7 @@
 import { body, clear, fibre, Hue as H, SX, SY, type Frame } from "../render.ts";
 import {
   anchor,
+  ground,
   clamp,
   flat,
   LX,
@@ -98,6 +99,10 @@ export function ecosystem(): Scene {
       [-30, 5, 60, 0.4],
       [76, 9, 30, 0.6],
       [-58, 3.5, 80, 0.3],
+      // the last three lie below the wide view: they carry the matrix down a phone screen
+      [108, 8, 40, 0.6],
+      [142, 11, 30, 0.55],
+      [178, 7, 50, 0.5],
     ] as const
   ).map(([o, w, z, a]) => ({ o, w, z, a, ph: q() * 6 }));
   // fibroblasts: [rope, along (from the focus), half length, half width]
@@ -315,7 +320,7 @@ export function ecosystem(): Scene {
         3.5 * U,
       );
     }
-    for (const r of ropes) {
+    for (const r of n ? ropes : ropes.slice(0, 5)) {
       const ph = r.ph;
       tube(
         f,
@@ -366,5 +371,6 @@ export function ecosystem(): Scene {
           (n ? 0.2 : 0.5) * r.a,
         );
     }
+    ground(f, s, t, 0.74);
   };
 }

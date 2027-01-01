@@ -28,6 +28,9 @@ const HOLD = 0.15;
 const QUIET = 1.5,
   FADE = 9;
 
+/** Share of the window's height over which the words of a stop fade as they scroll away. */
+const LEAVE = 0.22;
+
 const clamp = (x: number, low = 0, high = 1) =>
   Math.min(high, Math.max(low, x));
 const pointer = { x: 0, y: 0, at: -Infinity };
@@ -144,10 +147,13 @@ function play(host: HTMLElement, direct: Direct): void {
   const atlas = document.createElement("canvas");
   const ink = atlas.getContext("2d")!;
   // what must stay readable: pictures and buttons whole, words line by line
-  const words: Node[] = [];
-  document
-    .querySelectorAll("[data-words] > *")
-    .forEach((part) => collect(part, words));
+  const words = [...document.querySelectorAll<HTMLElement>("[data-words]")].map(
+    (block) => {
+      const nodes: Node[] = [];
+      collect(block, nodes);
+      return { block, nodes };
+    },
+  );
   const range = document.createRange();
   const eased = { x: 0, y: 0 };
   let painter: ReturnType<typeof createPainter> | undefined;
@@ -242,44 +248,60 @@ function play(host: HTMLElement, direct: Direct): void {
     const box = canvas.getBoundingClientRect(),
       cell = box.width / cols,
       reach = QUIET + FADE;
-    for (const node of words) {
-      // text is measured by its lines, so the clearing follows their ragged ends
-      range[node.nodeType === 3 ? "selectNodeContents" : "selectNode"](node);
-      for (const line of range.getClientRects()) {
-        if (!line.width || line.bottom < box.top || line.top > box.bottom)
-          continue;
-        const l = (line.left - box.left) / cell,
-          r = (line.right - box.left) / cell;
-        const t = (line.top - box.top) / cell,
-          b = (line.bottom - box.top) / cell;
-        for (
-          let y = Math.max(0, Math.floor((t - reach) / 2));
-          y < Math.min(rows, (b + reach) / 2);
-          y++
-        )
+    for (const { block, nodes } of words) {
+      // on the home page the words leave before the drawing changes behind them
+      let there = 1;
+      if (block.matches(".stop:not(:last-of-type) > .hold")) {
+        // words taller than the window leave later, so that their end can be read
+        const edge = block.offsetHeight > innerHeight + 1 ? 0.6 : 1,
+          gone = edge * innerHeight - block.getBoundingClientRect().bottom;
+        // a link reached with the keyboard keeps its words
+        if (!block.querySelector(":focus-visible"))
+          there = 1 - clamp(gone / (LEAVE * innerHeight));
+        block.style.pointerEvents = there ? "" : "none";
+        block.style.opacity = there < 1 ? there.toFixed(2) : "";
+      }
+      if (!there) continue;
+      for (const node of nodes) {
+        // text is measured by its lines, so the clearing follows their ragged ends
+        range[node.nodeType === 3 ? "selectNodeContents" : "selectNode"](node);
+        for (const line of range.getClientRects()) {
+          if (!line.width || line.bottom < box.top || line.top > box.bottom)
+            continue;
+          const l = (line.left - box.left) / cell,
+            r = (line.right - box.left) / cell;
+          const t = (line.top - box.top) / cell,
+            b = (line.bottom - box.top) / cell;
           for (
-            let x = Math.max(0, Math.floor(l - reach));
-            x < Math.min(cols, r + reach);
-            x++
-          ) {
-            const near =
-              (Math.hypot(
-                Math.max(l - x - 1, 0, x - r),
-                Math.max(t - 2 * y - 2, 0, 2 * y - b),
-              ) -
-                QUIET) /
-              FADE;
-            if (near >= 1) continue;
-            const i = y * cols + x;
-            const coral = Math.floor(colors[i]! / LEVELS) === Hue.coral;
-            const most =
-              near < 0.15
-                ? 0
-                : coral
-                  ? 8
-                  : Math.round(8 * ((near - 0.15) / 0.85) ** 1.3);
-            if (most < shade[i]!) shade[i] = most;
-          }
+            let y = Math.max(0, Math.floor((t - reach) / 2));
+            y < Math.min(rows, (b + reach) / 2);
+            y++
+          )
+            for (
+              let x = Math.max(0, Math.floor(l - reach));
+              x < Math.min(cols, r + reach);
+              x++
+            ) {
+              const near =
+                (Math.hypot(
+                  Math.max(l - x - 1, 0, x - r),
+                  Math.max(t - 2 * y - 2, 0, 2 * y - b),
+                ) -
+                  QUIET) /
+                FADE;
+              if (near >= 1) continue;
+              const i = y * cols + x;
+              const coral = Math.floor(colors[i]! / LEVELS) === Hue.coral;
+              const most =
+                near < 0.15
+                  ? 0
+                  : coral
+                    ? 8
+                    : Math.round(8 * ((near - 0.15) / 0.85) ** 1.3);
+              const left = Math.round(8 - (8 - most) * there);
+              if (left < shade[i]!) shade[i] = left;
+            }
+        }
       }
     }
   }

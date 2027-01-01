@@ -2,6 +2,7 @@
 import { body, clear, fibre, Hue as H, view } from "../render.ts";
 import {
   anchor,
+  ground,
   mix,
   pack,
   part,
@@ -47,7 +48,7 @@ export function tumour(): Scene {
       rad = (n ? s.W * 0.56 : s.H * 0.56) * mix(1, 1.22, k),
       fl = (rad * D) / R;
     // the view follows the cell out: the mass slides off to the right
-    const cx = (n ? mix(0.66, 0.98, k) : mix(0.76, 1.0, k)) * s.W,
+    const cx = (n ? mix(0.66, 0.98, k) : mix(0.81, 1.0, k)) * s.W,
       cy = (n ? 0.21 : mix(0.47, 0.42, k)) * s.H;
     const cam = {
       x: s.px * 0.7,
@@ -70,7 +71,7 @@ export function tumour(): Scene {
     const z = mix(-3.3, -4.2, k),
       m = (D + z) / fl,
       sway = k * Math.sin(t * 0.8) * 0.6;
-    const hx = mix((n ? 0.3 : 0.515) * s.W, A.x, k),
+    const hx = mix((n ? 0.3 : 0.565) * s.W, A.x, k),
       hy = mix((n ? 0.34 : 0.7) * s.H, A.y, k) + sway;
     let id = 1;
     body(
@@ -159,5 +160,6 @@ export function tumour(): Scene {
       );
     }
     for (const l of fib) fibre(f, cam, v, l, 0.05, H.dim, 0.3, [D - 5, 8]);
+    ground(f, s, t, 0.43);
   };
 }
