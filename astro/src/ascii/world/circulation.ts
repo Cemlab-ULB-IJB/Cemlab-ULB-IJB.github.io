@@ -334,22 +334,27 @@ export function circulation(): Scene {
 }
 
 /**
- * The vessel wall does not move with the clock, so each sample is worked out
- * once and kept until the view changes.
+ * The vessel wall does not move with the clock: once the view has stood for a
+ * frame, each sample is worked out once and kept until the view changes. While
+ * the view moves nothing is kept, which would only cost time.
  */
 function createWall() {
   const out = (R + WALL) * (R + WALL),
     N = 9;
   let key = "",
+    kept = false,
     // 0: not looked at yet; 1: the wall is not there; 2: depth known; 3: shaded
     state = new Uint8Array(0),
     Z = new Float64Array(0),
     lum = new Float32Array(0),
     hue = new Uint8Array(0);
   return (f: Frame, vx: number, vy: number, fl: number, P: number[]): void => {
-    const now = `${f.w} ${f.h} ${vx} ${vy} ${fl} ${P}`;
-    if (now !== key) {
-      key = now;
+    const now = `${f.w} ${f.h} ${vx} ${vy} ${fl} ${P}`,
+      keep = now === key;
+    key = now;
+    if (!keep) kept = false;
+    else if (!kept) {
+      kept = true;
       if (state.length !== f.z.length) {
         state = new Uint8Array(f.z.length);
         Z = new Float64Array(f.z.length);
@@ -369,43 +374,51 @@ function createWall() {
       const dy = (((j + 0.5) * 2) / SY - vy) / fl;
       for (let i = 0; i < f.w; i++, at++) {
         const limit = f.z[at]!;
+        const known = keep ? state[at]! : 0;
+        if (known) {
+          if (known === 1 || Z[at]! >= limit) continue;
+          if (known === 3) {
+            put(f, at, lum[at]!, Z[at]!, hue[at]!, 1);
+            continue;
+          }
+        }
         // where this sample's line of sight meets the wall, and its light there
-        look: if (!state[at] || (state[at] === 2 && Z[at]! < limit)) {
-          const dx = ((i + 0.5) / SX - vx) / fl,
-            rd = dx * ax + dy * ay + az,
-            qx = dx - rd * ax,
-            qy = dy - rd * ay,
-            qz = 1 - rd * az,
-            a = qx * qx + qy * qy + qz * qz,
-            b = qx * bx + qy * by + qz * bz,
-            near = bb - (b * b) / a; // squared distance of the line of sight from the axis
-          const inside = near < R * R;
-          state[at] = 1;
-          if (near > out) break look;
-          // the far wall inside; the cut edge of the wall, level with the axis, outside
-          const z = inside
-            ? (b + Math.sqrt(b * b - a * (bb - R * R))) / a
-            : b / a;
-          if (z <= 0) break look;
-          const along = rd * z - pd;
-          if (along > 40) break look;
+        const dx = ((i + 0.5) / SX - vx) / fl,
+          rd = dx * ax + dy * ay + az,
+          qx = dx - rd * ax,
+          qy = dy - rd * ay,
+          qz = 1 - rd * az,
+          a = qx * qx + qy * qy + qz * qz,
+          b = qx * bx + qy * by + qz * bz,
+          near = bb - (b * b) / a; // squared distance of the line of sight from the axis
+        const inside = near < R * R;
+        if (keep) state[at] = 1;
+        if (near > out) continue;
+        // the far wall inside; the cut edge of the wall, level with the axis, outside
+        const z = inside
+          ? (b + Math.sqrt(b * b - a * (bb - R * R))) / a
+          : b / a;
+        if (z <= 0) continue;
+        const along = rd * z - pd;
+        if (along > 40) continue;
+        if (keep) {
           state[at] = 2;
           Z[at] = z;
-          if (z >= limit) break look; // hidden: leave its light until it shows
-          state[at] = 3;
-          const nx = (qx * z - bx) / R,
-            ny = (qy * z - by) / R,
-            nz = (qz * z - bz) / R;
-          const far = Math.exp(-Math.max(0, z - D) / 12);
-          if (!inside) {
-            // endothelium seen edge on: a bright line with nuclei in it
-            const w = (Math.sqrt(near) - R) / WALL,
-              fu = along / 3.1 - Math.floor(along / 3.1),
-              nuc = ((fu - 0.5) / 0.2) ** 2 + ((w - 0.45) / 0.4) ** 2 < 1;
-            lum[at] = (nuc ? 0.95 : fu < 0.05 ? 0.1 : 0.5 - 0.25 * w) * far;
-            hue[at] = nuc ? H.teal : H.deep;
-            break look;
-          }
+        }
+        if (z >= limit) continue; // hidden: leave its light until it shows
+        const nx = (qx * z - bx) / R,
+          ny = (qy * z - by) / R,
+          nz = (qz * z - bz) / R;
+        let light: number, tint: number;
+        const far = Math.exp(-Math.max(0, z - D) / 12);
+        if (!inside) {
+          // endothelium seen edge on: a bright line with nuclei in it
+          const w = (Math.sqrt(near) - R) / WALL,
+            fu = along / 3.1 - Math.floor(along / 3.1),
+            nuc = ((fu - 0.5) / 0.2) ** 2 + ((w - 0.45) / 0.4) ** 2 < 1;
+          light = (nuc ? 0.95 : fu < 0.05 ? 0.1 : 0.5 - 0.25 * w) * far;
+          tint = nuc ? H.teal : H.deep;
+        } else {
           const turn =
               (Math.atan2(
                 nx * V[0] + ny * V[1] + nz * V[2],
@@ -423,14 +436,18 @@ function createWall() {
             nd = ((fu - 0.5) / 0.13) ** 2 + ((fv - 0.5) / 0.2) ** 2;
           // inward normal to the light: the lower wall catches it, the upper lies in shade
           const lit = 0.25 + 0.75 * Math.max(0, -(nx * LX + ny * LY + nz * LZ));
-          lum[at] =
+          light =
             (0.08 + 0.62 * ridge + (nd < 1 ? 0.45 * (1 - nd) + 0.15 : 0)) *
             lit *
             far;
-          hue[at] = ridge > 0.5 || nd < 1 ? H.deep : H.dim;
+          tint = ridge > 0.5 || nd < 1 ? H.deep : H.dim;
         }
-        if (state[at] === 1 || Z[at]! >= limit) continue;
-        put(f, at, lum[at]!, Z[at]!, hue[at]!, 1);
+        if (keep) {
+          state[at] = 3;
+          lum[at] = light;
+          hue[at] = tint;
+        }
+        put(f, at, light, z, tint, 1);
       }
     }
   };
