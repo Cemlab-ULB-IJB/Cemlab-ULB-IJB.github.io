@@ -389,6 +389,7 @@ html:not(.js) .stop-lab .hold {
 }
 .lead,
 .summary {
+  text-wrap: balance;
   font-size: clamp(1.0625rem, 2.1svh, 1.1875rem);
   line-height: 1.45;
 }
@@ -652,8 +653,8 @@ html:not(.js) :is(.band, .scene-head)::before {
   background: linear-gradient(
     var(--paper),
     transparent 15%,
-    transparent 18%,
-    var(--paper) 38%
+    transparent 35%,
+    var(--paper) 52%
   );
 }
 @media (min-width: 720px) {
@@ -669,6 +670,32 @@ html:not(.js) :is(.band, .scene-head)::before {
         90deg,
         color-mix(in oklab, var(--paper) 88%, transparent) 40%,
         transparent 75%
+      );
+  }
+}
+/* a research page's drawing has no words on its upper part: keep it whole,
+   and gone before the logo (lower on a phone, beside it on wide screens) */
+html:not(.js) .scene-head::before {
+  background: linear-gradient(
+    var(--paper),
+    transparent 15%,
+    transparent 60%,
+    var(--paper) 80%
+  );
+}
+@media (min-width: 720px) {
+  html:not(.js) .scene-head::before {
+    background:
+      linear-gradient(
+        var(--paper),
+        transparent 15%,
+        transparent 70%,
+        var(--paper) 95%
+      ),
+      linear-gradient(
+        90deg,
+        color-mix(in oklab, var(--paper) 88%, transparent) 30%,
+        transparent 50%
       );
   }
 }
@@ -699,15 +726,12 @@ html:not(.js) :is(.band, .scene-head)::before {
 .band p {
   margin-bottom: 0;
   text-wrap: balance;
-  font-size: clamp(1.15rem, 1.84vw, 1.5rem);
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
   line-height: 1.4;
 }
 .band p.muted {
   margin-bottom: var(--space-m);
   font-size: var(--text-lead);
-}
-.band .team-logo {
-  max-height: min(12.5rem, 33vw);
 }
 
 /* research pages: the scene, then the questions */
@@ -1013,7 +1037,7 @@ html:not(.js) :is(.band, .scene-head)::before {
 .line {
   display: block;
 }
-@media (min-width: 720px) {
+@media (min-width: 46em) {
   .team:not(.leader) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

@@ -7,6 +7,10 @@ interface Props {
 }
 
 const papers = Astro.props.papers.toSorted((a, b) => b.data.year - a.data.year);
+
+// "non-genetic" stays on one line, without adding characters to the title
+const whole = (title: string) =>
+  title.split(/(\b(?:interleukin|IL|pro|non|disease)-\w+)/i);
 ---
 
 <ul class="papers">
@@ -14,9 +18,15 @@ const papers = Astro.props.papers.toSorted((a, b) => b.data.year - a.data.year);
     <li>
       <h3>
         {data.doi ? (
-          <a href={`https://doi.org/${data.doi}`}>{data.title}</a>
+          <a href={`https://doi.org/${data.doi}`}>
+            {whole(data.title).map((part, i) =>
+              i % 2 ? <span style="white-space: nowrap">{part}</span> : part,
+            )}
+          </a>
         ) : (
-          data.title
+          whole(data.title).map((part, i) =>
+            i % 2 ? <span style="white-space: nowrap">{part}</span> : part,
+          )
         )}
       </h3>
       {data.summary && (
