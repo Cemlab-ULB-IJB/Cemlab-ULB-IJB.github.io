@@ -16,6 +16,7 @@ export const Hue = {
   coral: 4,
   pale: 5,
   red: 6,
+  amber: 7,
 } as const;
 export const LEVELS = 8;
 
@@ -31,6 +32,8 @@ export interface Frame {
   /** Body number; -1 for scenery drawn in light itself (lines), -2 for fibres. */
   id: Int16Array;
   hue: Uint8Array;
+  /** One per cell: a character written over the drawing, for lettering; 0 for none. */
+  stamp: Uint8Array;
 }
 
 export function createFrame(cols: number, rows: number): Frame {
@@ -47,6 +50,7 @@ export function createFrame(cols: number, rows: number): Frame {
     z: new Float32Array(n),
     id: new Int16Array(n),
     hue: new Uint8Array(n),
+    stamp: new Uint8Array(cols * rows),
   };
   clear(f);
   return f;
@@ -58,6 +62,7 @@ export function clear(f: Frame): void {
   f.z.fill(1e9);
   f.id.fill(-1);
   f.hue.fill(0);
+  f.stamp.fill(0);
 }
 
 export type Vec = [number, number, number];
@@ -432,6 +437,11 @@ export function resolve(
       const sum = l0 + l1 + l2 + l3 + l4 + l5;
       chars[cell] = 32;
       colors[cell] = 0;
+      if (f.stamp[cell]) {
+        chars[cell] = f.stamp[cell]!;
+        colors[cell] = Hue.pale * LEVELS + LEVELS - 1;
+        continue;
+      }
       if (sum < 0.035) continue;
       // contrast against the brightest neighbour outside the cell sharpens edges
       s[0] = edgeOf(l0, ink[a - 1]!, ink[a - p]!);

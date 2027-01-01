@@ -10,7 +10,7 @@ A night microscope: one drawing made of characters, very large type, no cards or
 
 ## Pages
 
-- Home is one scroll story in five stops: tumour, plasticity, ecosystem, circulation, colony, over a single fixed canvas, with a progress mark on wide screens
+- Home is one scroll story in five stops: tumour, plasticity, ecosystem, circulation, and the Institut Jules Bordet building, over a single fixed canvas, with a progress mark on wide screens
 - Research pages open on their own drawing. A direction with `logo:` in its front matter shows that logo as its title.
 - Phones and upright tablets put the words at the bottom and the drawing above
 

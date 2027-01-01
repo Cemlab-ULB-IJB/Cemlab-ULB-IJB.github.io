@@ -1,0 +1,75 @@
+---
+/** A person's square: their photo, or one healthy cell drawn at build time. */
+import "@fontsource/jetbrains-mono/latin-700.css";
+import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
+
+import { PALETTES } from "../ascii/piece.ts";
+import { body, createFrame, Hue, resolve, view } from "../ascii/render.ts";
+
+interface Props {
+  photo?: string;
+  /** Varies the drawn cell from person to person. */
+  id: string;
+}
+
+const { photo, id } = Astro.props;
+const photos = import.meta.glob<ImageMetadata>(
+  "../../../assets/images/people/*",
+  { eager: true, import: "default" },
+);
+const image = photo
+  ? photos[`../../../assets/images/people/${photo}`]
+  : undefined;
+if (photo && !image)
+  throw new Error(`No picture assets/images/people/${photo}`);
+
+const COLS = 22,
+  ROWS = 11;
+// from the address, so a person keeps the same cell on every page
+const n = [...id].reduce((sum, c) => sum + c.charCodeAt(0), 0) % 97;
+const hue = n % 2 ? Hue.slate : Hue.teal;
+const cell = (light: boolean) => {
+  const f = createFrame(COLS, ROWS);
+  const cam = { x: 0, y: 0, z: -10, f: 10 };
+  body(
+    f,
+    cam,
+    view(cam),
+    {
+      p: [0, 0, 0],
+      r: 8,
+      hue,
+      long: 1.12,
+      flat: 0.92,
+      ang: n * 1.9,
+      seed: 3 + n * 7,
+      wob: 0.06,
+      bump: 0.22,
+      freq: 0.5,
+      nuc: true,
+    },
+    0,
+  );
+  const chars = new Uint8Array(COLS * ROWS),
+    colors = new Uint8Array(COLS * ROWS);
+  resolve(f, light, chars, colors);
+  return Array.from({ length: ROWS }, (_, y) =>
+    String.fromCharCode(...chars.subarray(y * COLS, (y + 1) * COLS)),
+  ).join("\n");
+};
+const ink = (light: boolean) =>
+  `color:${PALETTES[light ? "light" : "dark"][hue * 8 + 5]}`;
+---
+
+<div class="portrait">
+  {image ? (
+    <Image src={image} alt="" width={640} height={640} fit="cover" />
+  ) : (
+    [false, true].map((light) => <pre
+      class={light ? "on-light" : "on-dark"}
+      style={ink(light)}
+      aria-hidden="true"
+    >{cell(light)}</pre>)
+  )}
+</div>

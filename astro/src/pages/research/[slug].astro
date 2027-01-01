@@ -71,7 +71,7 @@ const resources = await getCollection("resources", related);
         <ul class="plain large">
           {people.map(({ data }) => (
             <li>
-              <a href="/people/">{data.name}</a>
+              {data.name}
               <span class="muted">{data.position}</span>
             </li>
           ))}

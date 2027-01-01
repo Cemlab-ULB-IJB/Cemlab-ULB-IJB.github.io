@@ -1,0 +1,80 @@
+---
+/** A profile, reached only through the name on People. */
+import { getCollection } from "astro:content";
+
+import Portrait from "../../components/Portrait.astro";
+import { getDirections } from "../../directions.ts";
+import Base from "../../layouts/Base.astro";
+
+export async function getStaticPaths() {
+  return (await getCollection("people")).map((person) => ({
+    params: { id: person.id },
+    props: { person },
+  }));
+}
+
+const { id, data } = Astro.props.person;
+const titles = new Map(
+  (await getDirections()).map((entry) => [entry.id, entry.data.title]),
+);
+const where = [...data.affiliations, data.location].filter(Boolean);
+// nothing known but the name and the group: a placeholder
+const empty = ![
+  data.bio,
+  data.email,
+  ...where,
+  ...data.research,
+  ...data.interests,
+  ...data.links,
+].some(Boolean);
+---
+
+<Base title={data.name} noindex>
+  <article class="wrap split profile">
+    <Portrait photo={data.photo} id={id} />
+    <div>
+      <h1>{data.name}</h1>
+      <p class="muted">
+        {[data.position, ...where].map((line) => (
+          <span class="line">{line}</span>
+        ))}
+      </p>
+      {empty ? (
+        <p class="intro">This profile will be added here.</p>
+      ) : (
+        <>
+          {data.bio && <p class="intro">{data.bio}</p>}
+          {data.research.length > 0 && (
+            <p>
+              Research:{" "}
+              {data.research.map((slug, i) => (
+                <>
+                  {i > 0 && " and "}
+                  <a href={`/research/${slug}/`}>{titles.get(slug)}</a>
+                </>
+              ))}
+            </p>
+          )}
+          {data.interests.length > 0 && <p>{data.interests.join(", ")}</p>}
+          <p>
+            {data.email && (
+              <a class="row" href={`mailto:${data.email}`}>
+                {data.email}
+              </a>
+            )}
+            {data.links.map((link) => (
+              <a class="row" href={link.url}>
+                {link.label}
+              </a>
+            ))}
+          </p>
+        </>
+      )}
+      <p>
+        <a class="row" href="/people/">
+          Back to People
+        </a>
+      </p>
+    </div>
+  </article>
+</Base>

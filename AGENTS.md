@@ -4,18 +4,17 @@ The site is built with [Astro](https://astro.build/). Design decisions follow [D
 
 ## Architecture
 
-- `content/` page text (Markdown): `_index.md` (home), `people.md` (Join us and open positions), `publications.md`, `contact.md`, `research/` (introduction and three directions)
+- `content/` page text (Markdown): `_index.md` (home), `people.md`, `publications.md`, `contact.md`, `research/` (introduction and three directions)
 - `data/` lists (YAML): `people.yml`, `publications.yml`, `projects.yml`, `resources.yml`, `affiliations.yml`; the fields are defined in `astro/src/content.config.ts`
 - `assets/` the logos; `static/` favicons and social preview, served at the site root
-- `astro/` the code: `src/pages/`, `src/layouts/Base.astro` (head, menu, footer), `src/components/`, `src/styles/site.css`, `src/scripts/` (scene player, theme, motion), `src/ascii/` (drawings)
+- `astro/` the code: `src/pages/` (a profile per person in `people/[id].astro`, linked only from People and not indexed), `src/layouts/Base.astro` (head, menu, footer), `src/components/`, `src/styles/site.css`, `src/scripts/` (scene player, theme, motion), `src/ascii/` (drawings)
 - Redirects from earlier addresses: `astro/astro.config.mjs`
 - `.github/workflows/deploy.yml` tests and builds pull requests to `main`, and publishes `main` to GitHub Pages
 
 ## Where to edit
 
-- **A person:** one entry in `data/people.yml`. Members are grouped by `position`; `research` lists them on those direction pages. The site's enquiry address is the `email` of `panagiotis-karras`.
+- **A person:** one entry in `data/people.yml`. `position` is singular ("PhD student"). People sorts by these exact words: `Principal Investigator` first, then `Postdoctoral researcher`, then any other position, then `Technical staff` last; by name within each, each name linking to `/people/<id>/`; `photo` names a picture in `assets/images/people`, cropped to a square (a drawn cell stands in without one); `research` lists them on those direction pages. The site's enquiry address is the `email` of `panagiotis-karras`.
 - **A publication:** one entry in `data/publications.yml`. `research` shows it on those direction pages.
-- **Open positions:** the "Join us" list in `content/people.md`.
 - **A project:** `data/projects.yml`. **Software or a resource:** `data/resources.yml` (shown on Publications).
 - **Text:** `content/`. Research questions are the `- ` lines of a direction's file; the home page reads them from there (`src/pages/index.astro` picks which).
 - **Menu and footer links:** `astro/src/layouts/Base.astro`.

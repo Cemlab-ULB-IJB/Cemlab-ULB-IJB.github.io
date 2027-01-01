@@ -1,8 +1,8 @@
-# One entry for each member. The People page groups them by position and the research
+# One entry for each member. People lists them by position, then name; the research
 # pages list them under each direction named in `research`.
 # - id: first-last
 #   name: First Last
-#   position: PhD students
+#   position: PhD student
 #   research:
 #     - cancer-ecosystems
 #   links:
@@ -28,3 +28,25 @@
   links:
     - label: Selected publications
       url: /publications/
+
+# Placeholders. To replace one, change its id (the page address), name and
+# position, and add the fields above, with `photo: file.jpg` (in
+# assets/images/people, cropped to a square) if there is one.
+- id: team-member-1
+  name: Team member 1
+  position: Lab member
+- id: team-member-2
+  name: Team member 2
+  position: Lab member
+- id: team-member-3
+  name: Team member 3
+  position: Lab member
+- id: team-member-4
+  name: Team member 4
+  position: Lab member
+- id: team-member-5
+  name: Team member 5
+  position: Lab member
+- id: team-member-6
+  name: Team member 6
+  position: Lab member

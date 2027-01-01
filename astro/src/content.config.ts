@@ -48,6 +48,8 @@ export const collections = {
       email: z.string().optional(),
       affiliations: z.array(z.string()).default([]),
       location: z.string().optional(),
+      /** File name in assets/images/people of a picture, shown as a square. */
+      photo: z.string().optional(),
       bio: z.string().optional(),
       research: slugs,
       interests: z.array(z.string()).default([]),

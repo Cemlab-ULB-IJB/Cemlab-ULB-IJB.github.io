@@ -1,106 +1,40 @@
 ---
-import { getCollection, getEntry, render } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 
-import { email, getDirections } from "../directions.ts";
+import Portrait from "../components/Portrait.astro";
 import Base from "../layouts/Base.astro";
 
 const page = (await getEntry("pages", "people"))!;
-const { Content } = await render(page);
-const people = await getCollection("people");
-const titles = new Map(
-  (await getDirections()).map(({ id, data }) => [id, data.title]),
+// group leader, postdoctoral researchers, everyone else, technical staff; by name within each
+const RANK: Record<string, number> = {
+  "Principal Investigator": 0,
+  "Postdoctoral researcher": 1,
+  "Technical staff": 3,
+};
+const people = (await getCollection("people")).sort(
+  ({ data: a }, { data: b }) =>
+    (RANK[a.position] ?? 2) - (RANK[b.position] ?? 2) ||
+    a.name.localeCompare(b.name),
 );
-
-const LEAD = "Principal Investigator";
-const leads = people.filter(({ data }) => data.position === LEAD);
-// postdoctoral researchers first, technical staff last, the rest by name
-const rank = (position: string) =>
-  position === "Postdoctoral researchers"
-    ? 0
-    : position === "Technical staff"
-      ? 2
-      : 1;
-const groups = [...new Set(people.map(({ data }) => data.position))]
-  .filter((position) => position !== LEAD)
-  .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 ---
 
 <Base title={page.data.title} description={page.data.description}>
   <div class="wrap page-head">
     <h1>{page.data.title}</h1>
   </div>
-  {leads.map(({ data }) => (
-    <section class="wrap split pi">
-      <div>
-        <h2>{data.name}</h2>
-        <p class="muted">
-          {[LEAD, ...data.affiliations, data.location].map((line) => (
-            <span class="line">{line}</span>
-          ))}
-        </p>
-      </div>
-      <div>
-        <p class="intro">{data.bio}</p>
-        {data.research.length > 0 && (
-          <p>
-            Research:{" "}
-            {data.research.map((slug, i) => (
-              <>
-                {i > 0 && " and "}
-                <a href={`/research/${slug}/`}>{titles.get(slug)}</a>
-              </>
-            ))}
-          </p>
-        )}
-        {data.interests.length > 0 && <p>{data.interests.join(", ")}</p>}
-        <p>
-          {data.email && (
-            <a class="row" href={`mailto:${data.email}`}>
-              {data.email}
+  <div class="wrap">
+    <ul class="plain team">
+      {people.map(({ id, data }) => (
+        <li>
+          <Portrait photo={data.photo} id={id} />
+          <h2>
+            <a class="row" href={`/people/${id}/`}>
+              {data.name}
             </a>
-          )}
-          {data.links.map((link) => (
-            <a class="row" href={link.url}>
-              {link.label}
-            </a>
-          ))}
-        </p>
-      </div>
-    </section>
-  ))}
-  <section class="wrap lab">
-    {groups.length === 0 && (
-      <div class="split group">
-        <h2>Lab members</h2>
-        <p>The team will be introduced here.</p>
-      </div>
-    )}
-    {groups.map((position) => (
-      <div class="split group">
-        <h2>{position}</h2>
-        <ul class="plain large">
-          {people
-            .filter(({ data }) => data.position === position)
-            .map(({ data }) => (
-              <li>
-                {data.name}
-                {data.links.map((link) => (
-                  <a class="row" href={link.url}>
-                    {link.label}
-                  </a>
-                ))}
-              </li>
-            ))}
-        </ul>
-      </div>
-    ))}
-  </section>
-  <section class="wrap body join">
-    <Content />
-    <p>
-      <a class="button" href={`mailto:${email}`}>
-        {email}
-      </a>
-    </p>
-  </section>
+          </h2>
+          <p class="muted small">{data.position}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
 </Base>

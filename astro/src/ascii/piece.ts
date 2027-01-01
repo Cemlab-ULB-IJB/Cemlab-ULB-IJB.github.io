@@ -7,7 +7,7 @@ export type SceneName = keyof typeof SCENES;
 export { SCENES };
 
 const HEX = {
-  // dim, deep, teal, slate, coral, pale, red
+  // dim, deep, teal, slate, coral, pale, red, amber
   dark: {
     paper: "#061417",
     inks: [
@@ -18,6 +18,7 @@ const HEX = {
       "#ff958a",
       "#fff6e2",
       "#ee6258",
+      "#ffc46b",
     ],
     from: 0.5,
   },
@@ -31,6 +32,7 @@ const HEX = {
       "#c23f36",
       "#14323c",
       "#8f4a44",
+      "#9a6210",
     ],
     from: 0.62,
   },
@@ -95,17 +97,20 @@ export function createPainter(cols: number, rows: number) {
             0.07 * Math.sin(3 * a + time * 0.6) +
             0.05 * Math.sin(5 * a - time * 0.9) +
             0.02 * Math.sin(11 * a + time));
-        const d = Math.sqrt(x * x + y * y) - r;
+        const d = Math.sqrt(x * x + y * y) - r,
+          cell = Math.floor(j / SY) * cols + Math.floor(i / SX);
         if (d > rim) continue;
         if (d > 0) {
           // a dark gap, as between any two bodies; the travelling cell runs across it
           if (frame.hue[at] !== Hue.coral) frame.cov[at] = 0;
+          frame.stamp[cell] = 0;
           continue;
         }
         frame.lum[at] = next.lum[at]!;
         frame.cov[at] = next.cov[at]!;
         frame.hue[at] = next.hue[at]!;
         frame.id[at] = next.id[at]!;
+        frame.stamp[cell] = next.stamp[cell]!;
       }
     }
   }

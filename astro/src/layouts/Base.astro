@@ -15,11 +15,13 @@ interface Props {
   description?: string;
   /** The home page: one drawing behind everything. */
   home?: boolean;
+  noindex?: boolean;
 }
 
 const {
   title,
   home,
+  noindex,
   description = "Cancer Ecosystems and Metastasis Lab, Institut Jules Bordet and Université libre de Bruxelles.",
 } = Astro.props;
 const fullTitle = title
@@ -43,6 +45,7 @@ const current = (href: string) =>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={fullTitle} />
@@ -179,7 +182,6 @@ const current = (href: string) =>
         {pages.map(({ href, label }) => (
           <a href={href}>{label}</a>
         ))}
-        <a href="/people/#join-us">Join us</a>
         <a href="https://github.com/Cemlab-ULB-IJB">GitHub</a>
       </nav>
       <p>© {new Date().getFullYear()} CEMLab</p>
