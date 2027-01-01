@@ -18,19 +18,19 @@ import {
 } from "../ascii/piece.ts";
 import { isMotionPaused } from "./motion.ts";
 
-/** Width of a cell in CSS pixels, finer on phones; it is twice as tall. */
-const cellFor = (width: number) => (width < 720 ? 5 : 7);
+/** Width of a cell in CSS pixels, finer on phones and tablets; it is twice as tall. */
+const cellFor = (width: number) => (width < 720 ? 4 : width < 1000 ? 5 : 7);
 /** Seconds without movement until the pointer counts as gone. */
 const IDLE = 3000;
-/** Share of a stop, on each side of the border to the next, spent dissolving. */
-const HOLD = 0.15;
+/** Where the story of a scene rests until the reader moves on. */
+const REST = 0.8;
+/** Seconds one scene takes to dissolve into another, and a whole story to play. */
+const DISSOLVE = 1.2,
+  STORY = 5;
 
 /** Empty cells around the words, then cells over which the drawing returns. */
 const QUIET = 1.5,
   FADE = 9;
-
-/** Share of the window's height over which one scene dissolves into the next: --change in site.css. */
-const CHANGE = 0.6;
 
 const clamp = (x: number, low = 0, high = 1) =>
   Math.min(high, Math.max(low, x));
@@ -87,9 +87,9 @@ function collect(element: Node, into: Node[]): void {
 }
 
 /**
- * The stop and the progress through it, from the scroll position, smoothed.
- * Each stop lies under the end of the one before it (.pinned in site.css), so the
- * words stand still while the drawing dissolves, and change places halfway.
+ * The scene of the stop the reader is at. Leaving a stop starts the dissolve to
+ * the next; once there, its story plays by itself and rests. Scrolling only says
+ * where: each stop is one window of scroll (.pinned in site.css).
  */
 function followScroll(stations: HTMLElement[]): Direct {
   const scenes = stations.map(
@@ -100,25 +100,66 @@ function followScroll(stations: HTMLElement[]): Direct {
   );
   const marks = document.querySelectorAll(".progress a");
   const looks = holds.map((hold) => getComputedStyle(hold));
-  let at: number | undefined,
-    current = -1;
+  const last = stations.length - 1;
+  /** How far the story of each scene is. */
+  const told = stations.map(() => 0);
+  // the two scenes of a dissolve in page order, and how much of the later one is there
+  let early = 0,
+    late = 0,
+    mix = 1;
+  let current = -1,
+    settled = 0;
 
+  const pinned = () => document.body.classList.contains("pinned");
   // words taller than the window have to scroll: then, and without this script,
   // the stops simply follow each other
-  const pin = () =>
-    document.body.classList.toggle(
+  const pin = () => {
+    const was = pinned();
+    const is = document.body.classList.toggle(
       "pinned",
       holds.every((hold) => hold.offsetHeight <= innerHeight + 1),
     );
+    // a turned phone keeps its place
+    if (is !== was) stations[current]?.scrollIntoView({ behavior: "instant" });
+  };
   const fit = new ResizeObserver(pin);
   holds.forEach((hold) => fit.observe(hold));
+  // before the next frame takes the new size for a move of the reader
+  addEventListener("resize", pin);
   pin();
+  /** From one stop to the next, in pixels, while pinned. */
+  const stride = () => stations[2]!.offsetTop - stations[1]!.offsetTop;
+  stepByStep(pinned, stride);
 
-  const shot = (i: number, s: number): Shot => {
+  const shot = (i: number): Shot => {
     const scene = (scenes[i] ??=
       SCENES[stations[i]!.dataset.station as SceneName]());
-    return { scene, view: { progress: clamp(s - i), pointer: null } };
+    return { scene, view: { progress: told[i]!, pointer: null } };
   };
+
+  /** The stop the reader is at, or has just set off for. */
+  function where(): number {
+    if (!pinned())
+      return Math.max(
+        0,
+        stations.findLastIndex(
+          (station) => station.getBoundingClientRect().top <= innerHeight / 2,
+        ),
+      );
+    const x = scrollY / stride();
+    if (Math.abs(x - Math.round(x)) < 0.05) settled = Math.round(x);
+    // a move counts from its first bit, so the answer to a swipe is immediate
+    const away = x - settled;
+    return clamp(
+      Math.abs(away) < 0.15
+        ? settled
+        : away > 0
+          ? Math.ceil(x - 0.15)
+          : Math.floor(x + 0.15),
+      0,
+      last,
+    );
+  }
 
   /** Shows the words of stop `now`; .hold in site.css fades them out and in. */
   function change(now: number): void {
@@ -132,51 +173,125 @@ function followScroll(stations: HTMLElement[]): Direct {
   }
 
   return (dt) => {
-    const border = CHANGE * innerHeight,
-      // unpinned, the drawing changes as the next words come up
-      ahead = document.body.classList.contains("pinned") ? 0 : border;
-    const tops = stations.map(
-      (station, i) => station.getBoundingClientRect().top - (i && ahead),
-    );
-    let target = 0;
-    tops.forEach((top, i) => {
-      if (top > 0.5) return;
-      const last = i === tops.length - 1,
-        from = i ? HOLD : 0,
-        to = last ? 1 : 1 - HOLD,
-        start = i ? border : 0,
-        end =
-          (last
-            ? document.documentElement.scrollHeight - innerHeight - scrollY
-            : tops[i + 1]!) - top;
-      target =
-        i +
-        (-top < start
-          ? HOLD * ((-2 * top) / border - 1)
-          : from +
-            (to - from) * clamp((-top - start) / Math.max(1, end - start)));
-    });
-    at =
-      at === undefined || Math.abs(target - at) < 0.001
-        ? target
-        : at + (target - at) * (1 - Math.exp(-dt * 9));
-    const now = Math.min(stations.length - 1, Math.floor(at));
+    const now = where(),
+      paused = isMotionPaused();
+    if (current < 0) {
+      early = late = now;
+      if (paused) told[now] = REST;
+    }
     if (now !== current) change(now);
 
-    const next = Math.round(at);
-    const key = `${at.toFixed(3)} ${Math.round(scrollY)} ${looks.map((look) => look.opacity).join()}`;
-    if (next > 0 && next < stations.length && Math.abs(at - next) < HOLD) {
-      const mix = (at - next + HOLD) / (2 * HOLD),
-        to = shot(next, at);
-      // the building is raised from the ground; the other scenes grow out of the cell
-      if (stations[next]!.dataset.station === "institute") to.view.rise = mix;
-      return { key, from: shot(next - 1, at), to, mix };
+    const shown = mix === 1 ? late : mix === 0 ? early : undefined;
+    if (shown !== undefined && shown !== now) {
+      early = Math.min(shown, now);
+      late = Math.max(shown, now);
+      mix = now > shown ? 0 : 1;
+      // going on, a story starts anew; going back, it is found at its end
+      told[now] = now < shown ? 1 : paused ? REST : 0;
     }
-    return {
-      key,
-      from: shot(now, at),
-    };
+    if (early !== late) {
+      const on = now === early ? -1 : 1,
+        // a stop that is only passed is passed quickly
+        pace = now === early || now === late ? 1 : 2.5;
+      mix = clamp(mix + (on * pace * dt) / DISSOLVE);
+    }
+    told.forEach((share, i) => {
+      if (paused) return;
+      if (i === now)
+        told[i] =
+          share +
+          clamp(
+            (REST - share) * (1 - Math.exp(-3 * dt)),
+            -1,
+            (REST / STORY) * dt,
+          );
+      // the cell goes back to where the next scene grows from
+      else if (i === early && mix < 1)
+        told[i] = share + (1 - share) * (1 - Math.exp(-5 * dt));
+    });
+
+    const key = `${early} ${late} ${mix.toFixed(3)} ${told[now]!.toFixed(3)} ${Math.round(scrollY)} ${looks.map((look) => look.opacity).join()}`;
+    if (mix === 1 || mix === 0) return { key, from: shot(mix ? late : early) };
+    const k = mix * mix * (3 - 2 * mix),
+      to = shot(late);
+    // the building is raised from the ground; the other scenes grow out of the cell
+    if (stations[late]!.dataset.station === "institute") to.view.rise = k;
+    return { key, from: shot(early), to, mix: k };
   };
+}
+
+/**
+ * One wheel gesture or arrow key, one stop. Touch, Page Down, Space and links are
+ * left to the browser, whose scroll snapping does the same; after a wheel notch or
+ * an arrow key it only springs back.
+ */
+function stepByStep(pinned: () => boolean, stride: () => number): void {
+  let goal = 0,
+    stepped = -Infinity,
+    wheeled = -Infinity,
+    pushed = 0,
+    usual = 0,
+    spent = false;
+  const step = (way: number) => {
+    const height = stride(),
+      end = document.documentElement.scrollHeight - innerHeight,
+      foot = Math.ceil(end / height - 0.01),
+      moving = performance.now() - stepped < 800;
+    if (!moving) goal = scrollY > end - 2 ? foot : Math.round(scrollY / height);
+    // words and drawing make the change by themselves; only the footer scrolls into view
+    const seen = Math.max(goal, goal + way) >= foot && !isMotionPaused();
+    goal = clamp(goal + way, 0, foot);
+    stepped = performance.now();
+    scrollTo({
+      top: Math.min(end, goal * height),
+      behavior: seen ? "smooth" : "instant",
+    });
+  };
+  addEventListener(
+    "wheel",
+    (event) => {
+      // zooming and sideways gestures are not ours
+      if (
+        !pinned() ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+      )
+        return;
+      event.preventDefault();
+      const now = event.timeStamp,
+        push = event.deltaY * (event.deltaMode ? 30 : 1);
+      // the glide after a swipe only dies away: a pause or a stronger push is a new one
+      if (
+        now - wheeled > 200 ||
+        (now - stepped > 450 && Math.abs(push) > 1.5 * usual + 5)
+      ) {
+        spent = false;
+        pushed = usual = 0;
+      }
+      wheeled = now;
+      usual += (Math.abs(push) - usual) * 0.3;
+      pushed += push;
+      if (spent || Math.abs(pushed) < 20 || now - stepped < 450) return;
+      spent = true;
+      step(Math.sign(pushed));
+    },
+    { passive: false },
+  );
+  addEventListener("keydown", (event) => {
+    const way = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (
+      !way ||
+      !pinned() ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return;
+    event.preventDefault();
+    if (!event.repeat) step(way);
+  });
 }
 
 function play(host: HTMLElement, direct: Direct): void {
@@ -397,12 +512,11 @@ function play(host: HTMLElement, direct: Direct): void {
 
   function resize(): void {
     const dpr = Math.min(3, devicePixelRatio || 1);
-    // whole cells that cover the box, at most 320 x 120: on very large screens they grow
+    // whole cells that cover the box, about 18500 at most: on large screens they grow
     const width = Math.ceil(
       Math.max(
         Math.round(cellFor(host.clientWidth) * dpr),
-        (host.clientWidth * dpr) / 320,
-        (host.clientHeight * dpr) / 240,
+        dpr * Math.sqrt((host.clientWidth * host.clientHeight) / 37000),
       ),
     );
     const cols = Math.ceil((host.clientWidth * dpr) / width);
@@ -426,7 +540,7 @@ function play(host: HTMLElement, direct: Direct): void {
   function tick(now: number): void {
     frame = requestAnimationFrame(tick);
     // the scene and the words settle within a second of the last scroll
-    if (now - then < 1000 / (now - scrolled < 1000 ? 60 : 30) - 3) return;
+    if (now - then < 1000 / (now - scrolled < 1500 ? 60 : 30) - 3) return;
     const dt = Math.min(0.1, (now - then) / 1000);
     then = now;
     // paused and settled: no more frames until something happens
