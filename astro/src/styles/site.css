@@ -393,6 +393,12 @@ html:not(.js) .stop-lab .hold {
   font-size: clamp(1.0625rem, 2.1svh, 1.1875rem);
   line-height: 1.45;
 }
+/* a squarer window: keep the lines short of the cell in the drawing */
+@media (min-width: 860px) and (max-width: 1199px) and (min-aspect-ratio: 4/5) {
+  .stop .summary {
+    max-width: 25rem;
+  }
+}
 .caption {
   margin: var(--space-l) 0 0;
   font-size: 1.0625rem;

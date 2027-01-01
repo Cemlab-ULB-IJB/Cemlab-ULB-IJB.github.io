@@ -34,3 +34,39 @@ test("the cell stays on the anchor and changes shape without a jump", () => {
   }
   assert.ok(most > first.filter(Boolean).length * 0.4, "one shape only");
 });
+
+for (const [cols, rows, apart] of [
+  [206, 65, 36],
+  [58, 70, 4],
+] as const)
+  test(`four neighbours come, keep apart and leave, ${cols} wide`, () => {
+    const painter = createPainter(cols, rows),
+      scene = SCENES.plasticity();
+    /** Places of the solid characters of each ink; thin marks are matrix fibres. */
+    const inks = (t: number, progress: number) => {
+      painter.paint(false, t, { scene, view: { progress, pointer: null } });
+      const by = new Map<number, [number, number][]>();
+      painter.colors.forEach((colour, i) => {
+        const ink = Math.floor(colour / LEVELS),
+          char = String.fromCharCode(painter.chars[i]!);
+        if (ink === Hue.dim || " ._-'`\":,".includes(char)) return;
+        const at: [number, number] = [i % cols, Math.floor(i / cols) * 2];
+        by.set(ink, [...(by.get(ink) ?? []), at]);
+      });
+      return [...by.values()];
+    };
+    for (const progress of [0, 1]) assert.equal(inks(0, progress).length, 1);
+    for (let t = 0; t < 24; t += 0.5) {
+      const cells = inks(t, 0.8);
+      assert.equal(cells.length, 5, `${cells.length} cells at ${t} s`);
+      cells.forEach((a, i) => {
+        for (const b of cells.slice(i + 1))
+          assert.ok(
+            a.every(([x, y]) =>
+              b.every(([u, v]) => (x - u) ** 2 + (y - v) ** 2 > apart),
+            ),
+            `cells touch at ${t} s`,
+          );
+      });
+    }
+  });
