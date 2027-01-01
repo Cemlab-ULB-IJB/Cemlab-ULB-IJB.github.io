@@ -1,4 +1,4 @@
-/** A venule laid open from the side: blood streams through it, and the coral cell and its cluster are slowed against the wall. */
+/** A venule laid open from the side: the blood streams past the coral cell held at its centre, and immune cells come up to it. */
 import {
   body,
   clear,
@@ -10,9 +10,10 @@ import {
   type Frame,
 } from "../render.ts";
 import {
-  clamp,
   anchor,
+  clamp,
   ground,
+  hash,
   LX,
   LY,
   LZ,
@@ -117,6 +118,84 @@ function redCell(
     }
 }
 
+/**
+ * A white cell or stem cell: pale cytoplasm round a nucleus told by its shape.
+ * Drawn in light itself (id -1), so that the nucleus is the dense part on both themes.
+ */
+function leukocyte(
+  f: Frame,
+  ox: number,
+  oy: number,
+  depth: number,
+  R: number,
+  kind: Kind,
+  turn: number,
+  fade: number,
+): void {
+  const ca = Math.cos(turn),
+    sa = Math.sin(turn),
+    halo = 1 + 1.6 / R; // a dark gap that parts the cell from whatever lies behind
+  const x0 = Math.max(0, Math.floor((ox - R * halo) * SX)),
+    x1 = Math.min(f.w - 1, Math.ceil((ox + R * halo) * SX));
+  const y0 = Math.max(0, Math.floor(((oy - R * halo) * SY) / 2)),
+    y1 = Math.min(f.h - 1, Math.ceil(((oy + R * halo) * SY) / 2));
+  const stem = kind === "stem",
+    hue = stem ? H.amber : H.pale,
+    ink = stem ? H.amber : kind === "neutrophil" ? H.slate : H.teal;
+  for (let j = y0; j <= y1; j++)
+    for (let i = x0; i <= x1; i++) {
+      const X = ((i + 0.5) / SX - ox) / R,
+        Y = (((j + 0.5) * 2) / SY - oy) / R,
+        r2 = X * X + Y * Y;
+      if (r2 >= halo * halo) continue;
+      const at = j * f.w + i;
+      if (r2 >= 1) {
+        if (depth < f.z[at]!) put(f, at, 0, depth, H.dim, 0);
+        continue;
+      }
+      const nz = Math.sqrt(1 - r2),
+        z = depth - nz * 0.4;
+      if (z >= f.z[at]!) continue;
+      const u = X * ca + Y * sa,
+        v = Y * ca - X * sa,
+        dif = Math.max(0, X * LX + Y * LY - nz * LZ);
+      let n = 0; // light of the nucleus here, 0 in the cytoplasm
+      if (kind === "neutrophil") {
+        // four lobes on a horseshoe, strung on thin threads
+        for (const [a, b] of LOBES) {
+          const d = ((u - a) ** 2 + (v - b) ** 2) / 0.075;
+          if (d < 1) n = 0.7 + 0.3 * (1 - d) + 0.2 * dif;
+        }
+        if (!n && u < 0.3 && Math.abs(Math.hypot(u, v) - 0.47) < 0.06) n = 0.6;
+      } else if (kind === "monocyte") {
+        const notch = (u - 0.56) ** 2 + v * v;
+        if ((u + 0.02) ** 2 + v * v < 0.55 && notch > 0.25) n = 0.6 + 0.4 * dif;
+      } else {
+        const d = Math.hypot(u - 0.08, v) / (stem ? 0.68 : 0.76);
+        // the stem cell's nucleus is open, inside a bright rim; the lymphocyte's is dense
+        if (d < 1)
+          n = stem ? (d > 0.7 ? 1 : 0.2 + 0.14 * dif) : 0.72 + 0.28 * dif;
+      }
+      let lum = n;
+      if (!n) {
+        lum = 0.05 + 0.16 * dif + (r2 > 0.8 ? (stem ? 0.34 : 0.24) : 0);
+        if (kind === "neutrophil" && hash((u * 7) | 0, (v * 7) | 0) > 0.8)
+          lum += 0.25;
+      }
+      put(f, at, Math.min(1, lum) * fade, z, n ? ink : hue, fade);
+    }
+}
+type Kind = "neutrophil" | "lymphocyte" | "monocyte" | "stem";
+const LOBES = [0.75, 2.2, 3.75, 5.25].map(
+  (a) => [0.5 * Math.cos(a), 0.5 * Math.sin(a)] as const,
+);
+const SIZE = {
+  neutrophil: 0.62,
+  lymphocyte: 0.45,
+  monocyte: 0.7,
+  stem: 0.5,
+} as const;
+
 // the vessel's axis, running away to the upper right; U and V span its cross-section
 const unitOf = (v: number[]) =>
   v.map((x) => x / Math.hypot(...v)) as [number, number, number];
@@ -125,118 +204,117 @@ const cross = (a: number[], b: number[]) => [
   a[2]! * b[0]! - a[0]! * b[2]!,
   a[0]! * b[1]! - a[1]! * b[0]!,
 ];
-const AX = unitOf([0.84, -0.3, 0.42]),
+const AX = unitOf([0.88, -0.27, 0.34]),
   U = unitOf(cross(AX, [0, 0, 1])), // across the view: points down
   V = cross(AX, U) as [number, number, number]; // towards or away from the reader
 const DEEP = V[2] > 0 ? 1 : -1;
-const D = 12, // distance of the cell; its radius is 1
-  R = 3.5,
-  WALL = 0.42,
-  LEN = 46,
-  START = -12;
-const wrap = (x: number) => ((x % LEN) + LEN) % LEN;
+/** Depth of the tissue: behind every body, in front of the phones' ground. */
+const BEHIND = 2e6;
+const D = 12, // distance of the cell; its radius is about 1
+  R = 2.25,
+  WALL = 0.34,
+  LEN = 28, // the stretch of blood that goes round
+  START = -13;
+const wrap = (x: number) => (((x % LEN) + LEN) % LEN) + START;
+const ends = (z: number) =>
+  clamp((z - START) / 3) * clamp((START + LEN - z) / 5);
+/** Slow at the middle of each round, quick at its ends: how a cell comes by. */
+const linger = (u: number) =>
+  u - (0.8 * Math.sin(2 * Math.PI * u)) / (2 * Math.PI);
+
+// those that come up to the coral cell: kind, side (angle round the axis), place in the round
+const VISITORS: [Kind, number, number][] = [
+  ["neutrophil", 3.3, 0.5],
+  ["stem", 2.95, 0.83],
+  ["lymphocyte", 3.2, 0.17],
+  ["monocyte", 0.25, 0.4],
+  ["neutrophil", -0.1, 0.72],
+  ["stem", 0.15, 0.08],
+];
+// those that roll along the wall: kind, side, place along it
+const ROLLERS: [Kind, number, number][] = [
+  ["neutrophil", 0.55, 5],
+  ["lymphocyte", 2.4, 12],
+  ["monocyte", 2.5, -8],
+  ["neutrophil", 0.45, -6.5],
+];
 
 export function circulation(): Scene {
   const st = stage(),
     wall = createWall(),
     q = rng(21);
-  const reds = Array.from({ length: 120 }, (_, i) => ({
-    a: q() * 6.283,
-    d: Math.sqrt(q()) * (R - 0.55),
-    z: (i / 120) * LEN + q(),
-    r: 0.46 + q() * 0.05,
+  const reds = Array.from({ length: 34 }, (_, i) => ({
+    a: 0.15 + q() * 2.85, // behind the middle, so that they hide no nucleus
+    d: 0.35 + 0.65 * Math.sqrt(q()),
+    z: (i / 34) * LEN + q(),
+    r: 0.34 + q() * 0.04,
     w: q() * 6.28,
     tw: 0.3 + q() * 0.9,
     ti: q() * 3.14,
   }));
-  const whites = [1.9, 2.6, 0.7, 2.2].map((a, i) => ({
-    a,
-    z: 5 + i * 11.5,
-    s: 0.16 + q() * 0.08,
-    r: 0.66,
-    seed: q() * 9,
-  }));
-  const streaks = Array.from({ length: 60 }, () => ({
+  const streaks = Array.from({ length: 34 }, () => ({
     a: q() * 6.283,
     d: Math.sqrt(q()) * R * 0.95,
     z: q() * LEN,
-    l: 1.2 + q() * 2,
+    l: 0.8 + q() * 1.4,
   }));
-  // the cluster behind the coral cell: along, across, deep, radius, hue
-  const mates = [
-    [0.95, -0.85, 0.5, 0.8, H.teal],
-    [-0.35, -1.25, 0.7, 0.72, H.slate],
-    [1.55, 0.2, 0.9, 0.74, H.deep],
-    [0.3, -0.2, 1.5, 0.8, H.teal],
-  ] as const;
-  let flow: number | undefined,
-    last = 0;
 
   return (f, t, vw) => {
     clear(f);
     const s = st(f, vw),
-      k = sm(0.15, 0.85, s.k),
+      gather = sm(0, 0.8, s.k),
       A = anchor(s.W, s.H, s.band);
-    const speed = mix(1, 0.3, k),
-      dt = t - last;
-    // integrated, so that slowing down does not run the blood backwards
-    flow =
-      flow === undefined || dt < 0 || dt > 0.5 ? t * speed : flow + dt * speed;
-    last = t;
-    const fl = A.r * D,
+    // a little smaller than the anchor's own measure, for calm space around
+    const size = A.r * 0.88,
+      fl = size * D,
       vx = A.x - s.px * 5,
       vy = A.y - s.py * 5;
     const cam = { x: 0, y: 0, z: 0, f: fl, ox: vx - s.W / 2, oy: vy - s.H / 2 },
       v = view(cam);
-    // the cell keeps its place on the screen; the vessel shifts until its lower far wall carries it
-    const off = mix(-0.2, -(R - 1.0) * 0.8, k),
-      away = mix(0, 0.9, k) * DEEP;
-    const P = [0, 1, 2].map(
-      (i) => (i === 2 ? D : 0) + U[i]! * off + V[i]! * away,
-    );
+    // on wide windows the vessel dims where the words lie
+    const words = s.narrow || s.band ? 0 : s.W;
+    const shown = (x: number) =>
+      words ? 0.3 + 0.7 * sm(0.2 * words, 0.52 * words, x) : 1;
+    const P = [0, 0, D];
     const at3 = (z: number, a: number, d: number): [number, number, number] => {
       const c = Math.cos(a) * d,
         w = Math.sin(a) * d * DEEP;
       return [
-        P[0]! + AX[0] * z + U[0] * c + V[0] * w,
-        P[1]! + AX[1] * z + U[1] * c + V[1] * w,
-        P[2]! + AX[2] * z + U[2] * c + V[2] * w,
+        AX[0] * z + U[0] * c + V[0] * w,
+        AX[1] * z + U[1] * c + V[1] * w,
+        D + AX[2] * z + U[2] * c + V[2] * w,
       ];
     };
-    const pushed = (
+    /** Where a point shows, pushed aside by the pointer: x, y, columns per unit. */
+    const onScreen = (
       p: [number, number, number],
       reach: number,
       amount: number,
     ): [number, number, number] => {
-      const [dx, dy] = part(
-        s,
-        vx + (p[0] * fl) / p[2],
-        vy + (p[1] * fl) / p[2],
-        reach,
-        amount,
-      );
-      return [p[0] + (dx * p[2]) / fl, p[1] + (dy * p[2]) / fl, p[2]];
+      const k = fl / p[2],
+        x = vx + p[0] * k,
+        y = vy + p[1] * k,
+        [dx, dy] = part(s, x, y, reach, amount);
+      return [x + dx, y + dy, k];
     };
-    let id = 1;
-    const [px, py] = pushed(
-      [Math.sin(t * 1.1) * 0.08 * speed, Math.sin(t * 1.7) * 0.07 * speed, D],
+    const [hx, hy] = onScreen(
+      [Math.sin(t * 1.1) * 0.05, Math.sin(t * 1.7) * 0.05, D],
       A.r * 1.8,
-      A.r * 0.5,
+      A.r * 0.4,
     );
-    const lie = Math.atan2(AX[1], AX[0]);
     body(
       f,
       cam,
       v,
       {
-        i: id++,
-        p: [px, py, D - 0.6],
+        i: 1,
+        p: [((hx - vx) * D) / fl, ((hy - vy) * D) / fl, D],
         r: 0.95 * (1 + 0.035 * Math.sin(t * 1.9)),
-        long: 1.06 + 0.25 * k * (1 - sm(0.85, 1, s.k)),
-        ang: lie,
+        long: 1.06,
+        ang: Math.atan2(AX[1], AX[0]),
         hue: H.coral,
         seed: 2,
-        spin: t * 0.35 * speed,
+        spin: t * 0.12,
         wob: 0.05,
         bump: 0.28,
         freq: 4,
@@ -245,94 +323,72 @@ export function circulation(): Scene {
       },
       t,
     );
-    const lone = 1 - sm(0.8, 1, s.k); // the cluster is carried off before the cell settles alone
-    for (const [a, b, z, r, hue] of mates) {
-      const go = (1 - lone) * 9,
-        w = Math.sin(t * 0.5 + a * 3) * 0.06;
-      body(
-        f,
-        cam,
-        v,
-        {
-          i: id++,
-          p: [
-            px + AX[0] * (a + go) + U[0] * (b + w),
-            py + AX[1] * (a + go) + U[1] * (b + w),
-            D + z + AX[2] * go,
-          ],
-          r,
-          hue,
-          seed: r * 20 + z,
-          spin: t * 0.3 * speed,
-          wob: 0.06,
-          bump: 0.28,
-          freq: 4,
-          gain: 0.95,
-        },
-        t,
-      );
-    }
-    // red cells: fastest along the axis
-    for (const b of reds) {
-      const z0 = wrap(b.z + flow * 5.5 * (1 - 0.75 * (b.d / R) ** 2)) + START;
-      const p = pushed(
-        at3(z0, b.a + 0.15 * Math.sin(t * 0.5 + b.w), b.d),
-        A.r * 2,
-        A.r * 1.2,
-      );
-      const ox = vx + (p[0] * fl) / p[2],
-        oy = vy + (p[1] * fl) / p[2],
-        rad = (b.r * fl) / p[2];
-      if (p[2] < D + 2 && Math.hypot(ox - A.x, oy - A.y) < A.r * 1.25 + rad)
-        continue; // never hide the hero
-      const ends = clamp((z0 - START) / 3) * clamp((START + LEN - z0) / 6);
-      const fade = ends * Math.exp(-Math.max(0, p[2] - D - 1) / 9);
+    const white = (
+      kind: Kind,
+      z: number,
+      a: number,
+      d: number,
+      turn: number,
+      dim = 1,
+    ) => {
+      const p = at3(z, a, d),
+        [x, y, k] = onScreen(p, A.r * 1.6, A.r);
+      const fade =
+        dim * ends(z) * shown(x) * Math.exp(-Math.max(0, p[2] - D - 1) / 14);
       if (fade > 0.06)
-        redCell(f, ox, oy, p[2], rad, b.w, b.ti + t * b.tw * speed, id++, fade);
-    }
-    // white cells roll along the far wall
-    for (const b of whites) {
-      const z0 = wrap(b.z + flow * b.s * 6) + START;
-      const p = pushed(at3(z0, b.a * 0.55 + 0.5, R - b.r), A.r * 1.5, A.r);
-      body(
-        f,
-        cam,
-        v,
-        {
-          i: id++,
-          p,
-          r: b.r,
-          hue: H.pale,
-          seed: b.seed,
-          spin: -flow * 1.5,
-          wob: 0.05,
-          bump: 0.6,
-          freq: 6,
-          gain: 1.05,
-          fade: clamp((z0 - START) / 3) * clamp((START + LEN - z0) / 6),
-        },
-        t,
-        [D + 2, 12],
+        leukocyte(f, x, y, p[2], SIZE[kind] * k, kind, turn, fade);
+    };
+    // those that come by: down the stream, against the coral cell, and on
+    VISITORS.forEach(([kind, side, phase], n) => {
+      const u = ((((t / 27 + phase) % 1) + 1) % 1) - 0.5,
+        way = linger(u) * 20,
+        // on arrival they are still upstream
+        z = way - (1 - gather) * (5 + (n % 3) * 2),
+        near = 1 - sm(0.8, 3.5, Math.abs(z));
+      white(
+        kind,
+        z,
+        side,
+        mix(R - SIZE[kind] - 0.05, 0.9 + SIZE[kind] * 0.9, near),
+        n * 2 + z * 0.5,
+        clamp((10 - Math.abs(way)) / 3), // gone before its round starts again
       );
+    });
+    ROLLERS.forEach(([kind, side, z0], n) => {
+      const z = wrap(z0 + t * 0.32);
+      white(kind, z, side, R - SIZE[kind] * 0.8, n + (z * 0.8) / SIZE[kind]);
+    });
+    // red cells: fastest along the axis
+    let id = 2;
+    for (const b of reds) {
+      const z = wrap(b.z + t * 3.2 * (1 - 0.6 * b.d ** 2));
+      const p = at3(z, b.a + 0.15 * Math.sin(t * 0.5 + b.w), b.d * (R - 0.45)),
+        [ox, oy, k] = onScreen(p, A.r * 2, A.r * 1.2),
+        rad = b.r * k;
+      if (p[2] < D + 2 && Math.hypot(ox - A.x, oy - A.y) < size * 1.25 + rad)
+        continue; // never hide the hero
+      const fade =
+        ends(z) * shown(ox) * Math.exp(-Math.max(0, p[2] - D - 1) / 9);
+      if (fade > 0.06)
+        redCell(f, ox, oy, p[2], rad, b.w, b.ti + t * b.tw, id++, fade * 0.7);
     }
     for (const b of streaks) {
-      const z0 = wrap(b.z + flow * 8 * (1 - 0.7 * (b.d / R) ** 2)) + START;
+      const z = wrap(b.z + t * 5 * (1 - 0.6 * (b.d / R) ** 2));
       fibre(
         f,
         cam,
         v,
-        [at3(z0, b.a, b.d), at3(z0 + b.l * speed, b.a, b.d)],
-        0.02,
+        [at3(z, b.a, b.d), at3(z + b.l, b.a, b.d)],
+        0.015,
         H.slate,
-        0.5,
+        0.4 * ends(z),
         [D, 9],
       );
     }
-    wall(f, vx, vy, fl, P);
+    wall(f, vx, vy, fl, P, shown);
     ground(f, s, t, 0.64);
   };
 }
-
 /**
  * The vessel wall does not move with the clock: once the view has stood for a
  * frame, each sample is worked out once and kept until the view changes. While
@@ -340,7 +396,7 @@ export function circulation(): Scene {
  */
 function createWall() {
   const out = (R + WALL) * (R + WALL),
-    N = 9;
+    N = 7;
   let key = "",
     kept = false,
     // 0: not looked at yet; 1: the wall is not there; 2: depth known; 3: shaded
@@ -348,8 +404,15 @@ function createWall() {
     Z = new Float64Array(0),
     lum = new Float32Array(0),
     hue = new Uint8Array(0);
-  return (f: Frame, vx: number, vy: number, fl: number, P: number[]): void => {
-    const now = `${f.w} ${f.h} ${vx} ${vy} ${fl} ${P}`,
+  return (
+    f: Frame,
+    vx: number,
+    vy: number,
+    fl: number,
+    P: number[],
+    shown: (x: number) => number,
+  ): void => {
+    const now = `${f.w} ${f.h} ${vx} ${vy} ${fl} ${shown(0)}`,
       keep = now === key;
     key = now;
     if (!keep) kept = false;
@@ -393,7 +456,26 @@ function createWall() {
           near = bb - (b * b) / a; // squared distance of the line of sight from the axis
         const inside = near < R * R;
         if (keep) state[at] = 1;
-        if (near > out) continue;
+        if (near > out) {
+          // the tissue round the vessel: a few wavy collagen strands, far behind everything
+          const x = (dx * fl) / 9,
+            y = (dy * fl) / 9,
+            strand = y + 0.35 * x + 0.9 * Math.sin(x * 0.55 + Math.floor(y));
+          if (
+            Math.abs(strand - Math.round(strand / 2.3) * 2.3) < 0.07 &&
+            Math.sin(x * 0.9 + Math.round(strand / 2.3) * 2.4) > 0.35
+          ) {
+            const l = 0.2 * shown((i + 0.5) / SX);
+            if (keep) {
+              state[at] = 3;
+              Z[at] = BEHIND;
+              lum[at] = l;
+              hue[at] = H.dim;
+            }
+            if (BEHIND < limit) put(f, at, l, BEHIND, H.dim, 1);
+          }
+          continue;
+        }
         // the far wall inside; the cut edge of the wall, level with the axis, outside
         const z = inside
           ? (b + Math.sqrt(b * b - a * (bb - R * R))) / a
@@ -414,7 +496,7 @@ function createWall() {
         if (!inside) {
           // endothelium seen edge on: a bright line with nuclei in it
           const w = (Math.sqrt(near) - R) / WALL,
-            fu = along / 3.1 - Math.floor(along / 3.1),
+            fu = along / 2.3 - Math.floor(along / 2.3),
             nuc = ((fu - 0.5) / 0.2) ** 2 + ((w - 0.45) / 0.4) ** 2 < 1;
           light = (nuc ? 0.95 : fu < 0.05 ? 0.1 : 0.5 - 0.25 * w) * far;
           tint = nuc ? H.teal : H.deep;
@@ -428,7 +510,7 @@ function createWall() {
               N,
             row = Math.floor(turn),
             fv = turn - row,
-            u = along / 5.2 + (row & 1) * 0.5 + 0.17 * Math.sin(row * 2.1),
+            u = along / 3.6 + (row & 1) * 0.5 + 0.17 * Math.sin(row * 2.1),
             fu = u - Math.floor(u);
           const e =
               0.5 * Math.sqrt(Math.sin(Math.PI * fu)) - Math.abs(fv - 0.5),
@@ -437,11 +519,12 @@ function createWall() {
           // inward normal to the light: the lower wall catches it, the upper lies in shade
           const lit = 0.25 + 0.75 * Math.max(0, -(nx * LX + ny * LY + nz * LZ));
           light =
-            (0.08 + 0.62 * ridge + (nd < 1 ? 0.45 * (1 - nd) + 0.15 : 0)) *
+            (0.04 + 0.4 * ridge + (nd < 1 ? 0.38 * (1 - nd) + 0.14 : 0)) *
             lit *
             far;
           tint = ridge > 0.5 || nd < 1 ? H.deep : H.dim;
         }
+        light *= shown((i + 0.5) / SX);
         if (keep) {
           state[at] = 3;
           lum[at] = light;
