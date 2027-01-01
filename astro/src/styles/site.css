@@ -418,10 +418,10 @@ html:not(.js) .hold {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: min(12.5rem, 30vw);
+  max-height: min(11.25rem, 27vw);
 }
 .hold .team-logo {
-  max-height: min(12.5rem, 22.5svh);
+  max-height: min(11.25rem, 20.25svh);
 }
 :is(.hold, .band) h2:has(.team-logo) {
   max-width: 100%;
@@ -1142,7 +1142,7 @@ html:not(.js) :is(.band, .scene-head)::before {
     height: min(2.25rem, 11vw); /* large text must leave the menu its room */
   }
   .hold .team-logo {
-    max-height: min(9rem, 23.5vw);
+    max-height: min(8.1rem, 21vw);
   }
   .hub {
     width: 13rem;
