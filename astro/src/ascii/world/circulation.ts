@@ -366,7 +366,7 @@ function createWall() {
       bz = P[2]! - pd * az,
       bb = bx * bx + by * by + bz * bz;
     /** Where this sample's line of sight meets the wall, and its light there. */
-    function look(at: number, shade: boolean): void {
+    function look(at: number, limit: number): void {
       const i = at % f.w,
         j = (at - i) / f.w,
         dy = (((j + 0.5) * 2) / SY - vy) / fl,
@@ -390,7 +390,7 @@ function createWall() {
       if (along > 40) return;
       state[at] = 2;
       Z[at] = z;
-      if (!shade) return;
+      if (z >= limit) return; // hidden: leave its light until it shows
       state[at] = 3;
       const nx = (qx * z - bx) / R,
         ny = (qy * z - by) / R,
@@ -428,9 +428,9 @@ function createWall() {
       hue[at] = ridge > 0.5 || nd < 1 ? H.deep : H.dim;
     }
     for (let at = 0; at < state.length; at++) {
-      if (!state[at]) look(at, false);
-      if (state[at] === 1 || Z[at]! >= f.z[at]!) continue;
-      if (state[at] === 2) look(at, true);
+      const limit = f.z[at]!;
+      if (!state[at] || (state[at] === 2 && Z[at]! < limit)) look(at, limit);
+      if (state[at] === 1 || Z[at]! >= limit) continue;
       put(f, at, lum[at]!, Z[at]!, hue[at]!, 1);
     }
   };
