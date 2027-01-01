@@ -85,21 +85,29 @@ export function createPainter(cols: number, rows: number) {
   /** Copies `next` into `frame` inside a soft-edged, living outline. */
   function engulf(time: number, k: number): void {
     const R = far * k ** 1.5,
-      rim = 0.8 + 0.008 * R;
+      rim = 0.8 + 0.008 * R,
+      // the outline stays within 14% of R: only samples near it need their angle
+      inner = R * 0.85,
+      outer = R * 1.15 + rim;
     for (let j = 0, at = 0; j < frame.h; j++) {
       const y = ((j + 0.5) * 2) / SY - mid.y;
       for (let i = 0; i < frame.w; i++, at++) {
         const x = (i + 0.5) / SX - mid.x,
-          a = Math.atan2(y, x);
-        const r =
-          R *
-          (1 +
-            0.07 * Math.sin(3 * a + time * 0.6) +
-            0.05 * Math.sin(5 * a - time * 0.9) +
-            0.02 * Math.sin(11 * a + time));
-        const d = Math.sqrt(x * x + y * y) - r,
-          cell = Math.floor(j / SY) * cols + Math.floor(i / SX);
-        if (d > rim) continue;
+          dist = Math.sqrt(x * x + y * y);
+        if (dist > outer) continue;
+        let d = -1;
+        if (dist >= inner) {
+          const a = Math.atan2(y, x);
+          d =
+            dist -
+            R *
+              (1 +
+                0.07 * Math.sin(3 * a + time * 0.6) +
+                0.05 * Math.sin(5 * a - time * 0.9) +
+                0.02 * Math.sin(11 * a + time));
+          if (d > rim) continue;
+        }
+        const cell = Math.floor(j / SY) * cols + Math.floor(i / SX);
         if (d > 0) {
           // a dark gap, as between any two bodies; the travelling cell runs across it
           if (frame.hue[at] !== Hue.coral) frame.cov[at] = 0;
