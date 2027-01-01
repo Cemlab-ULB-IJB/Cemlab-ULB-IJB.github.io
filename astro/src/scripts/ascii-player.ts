@@ -221,9 +221,10 @@ function followScroll(stations: HTMLElement[]): Direct {
 }
 
 /**
- * One wheel gesture or arrow key, one stop. Touch, Page Down, Space and links are
- * left to the browser, whose scroll snapping does the same; after a wheel notch or
- * an arrow key it only springs back.
+ * One wheel gesture or arrow key, one stop; Home and End jump to either end.
+ * Page Down, Space, links and touch, but for
+ * a swipe back from the footer, are left to the browser, whose scroll snapping
+ * does the same; after a wheel notch or an arrow key it only springs back.
  */
 function stepByStep(pinned: () => boolean, stride: () => number): void {
   let goal = 0,
@@ -239,7 +240,10 @@ function stepByStep(pinned: () => boolean, stride: () => number): void {
       moving = performance.now() - stepped < 800;
     if (!moving) goal = scrollY > end - 2 ? foot : Math.round(scrollY / height);
     // words and drawing make the change by themselves; only the footer scrolls into view
-    const seen = Math.max(goal, goal + way) >= foot && !isMotionPaused();
+    const seen =
+      Math.abs(way) === 1 &&
+      Math.max(goal, goal + way) >= foot &&
+      !isMotionPaused();
     goal = clamp(goal + way, 0, foot);
     stepped = performance.now();
     scrollTo({
@@ -278,8 +282,42 @@ function stepByStep(pinned: () => boolean, stride: () => number): void {
     },
     { passive: false },
   );
+  // the footer is shorter than a swipe, which would carry on past the last stop
+  let from: number | null = null,
+    taken = false;
+  addEventListener(
+    "touchstart",
+    (event) => {
+      const end = document.documentElement.scrollHeight - innerHeight;
+      taken = false;
+      from =
+        pinned() && event.touches.length === 1 && scrollY > end - 2
+          ? event.touches[0]!.clientY
+          : null;
+    },
+    { passive: true },
+  );
+  addEventListener(
+    "touchmove",
+    (event) => {
+      if (from === null) return;
+      const pull = event.touches[0]!.clientY - from;
+      if (pull <= 0 && !taken) return;
+      event.preventDefault();
+      if (taken || pull < 20) return;
+      taken = true;
+      step(-1);
+    },
+    { passive: false },
+  );
   addEventListener("keydown", (event) => {
-    const way = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    // Home and End too: the browser would glide over every stop on the way
+    const way = {
+      ArrowDown: 1,
+      ArrowUp: -1,
+      Home: -Infinity,
+      End: Infinity,
+    }[event.key];
     if (
       !way ||
       !pinned() ||

@@ -2,6 +2,7 @@
 import { body, clear, fibre, Hue as H, view } from "../render.ts";
 import {
   anchor,
+  clamp,
   ground,
   mix,
   pack,
@@ -48,7 +49,9 @@ export function tumour(): Scene {
       rad = (n ? s.W * 0.56 : s.H * 0.56) * mix(1, 1.22, k),
       fl = (rad * D) / R;
     // the view follows the cell out: the mass slides off to the right
-    const cx = (n ? mix(0.66, 0.98, k) : mix(0.81, 1.0, k)) * s.W,
+    // wider than a laptop's window the mass comes inwards, or most of it lies past the edge
+    const wide = clamp((s.W / s.H - 1.8) / 0.5);
+    const cx = (n ? mix(0.66, 0.98, k) : mix(0.81, 1.0, k) - 0.1 * wide) * s.W,
       cy = (n ? 0.21 : mix(0.47, 0.42, k)) * s.H;
     const cam = {
       x: s.px * 0.7,

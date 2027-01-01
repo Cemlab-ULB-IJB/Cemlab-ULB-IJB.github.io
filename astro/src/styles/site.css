@@ -1011,13 +1011,17 @@ html:not(.js) :is(.band, .scene-head)::before {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .leader li {
-    grid-template: auto 1fr / repeat(2, minmax(0, 1fr));
+    /* a very wide window is not a tall one: the picture stops at its height */
+    grid-template: auto 1fr / minmax(0, min(50%, 26rem, 46svh)) minmax(0, 1fr);
   }
   .leader li > :first-child {
     grid-row: span 2;
   }
   .leader .portrait {
     max-width: none;
+  }
+  .team:not(.leader) .portrait {
+    max-width: min(17rem, 32svh);
   }
   .leader .row {
     padding-top: 0;
@@ -1156,7 +1160,7 @@ html:not(.js) :is(.band, .scene-head)::before {
     font-size: 1rem;
   }
   .brand img {
-    height: 2.25rem;
+    height: min(2.25rem, 11vw); /* large text must leave the menu its room */
   }
   .stop-circulation .hold h2 {
     width: min(68%, 24rem);
