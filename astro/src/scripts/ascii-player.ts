@@ -207,12 +207,14 @@ function play(host: HTMLElement, direct: Direct): void {
         color = p.colors[i]!;
       if (char === chars[i] && color === colors[i] && shade[i] === shown[i])
         continue;
+      // most cells that change held nothing: there is nothing to clear
+      const inked = chars[i] !== 32 && shown[i];
       chars[i] = char;
       colors[i] = color;
       shown[i] = shade[i]!;
       const x = (i % p.cols) * gw,
         y = Math.floor(i / p.cols) * gh;
-      ctx.clearRect(x, y, gw, gh);
+      if (inked) ctx.clearRect(x, y, gw, gh);
       if (char === 32 || !shade[i]) continue;
       const glyph = char - 32,
         slot = color * 95 + glyph;
