@@ -1,6 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 
+import Ascii from "../components/Ascii.astro";
 import Base from "../layouts/Base.astro";
 
 const publications = await getCollection("publications");
@@ -10,16 +11,19 @@ const years = [...new Set(publications.map(({ data }) => data.year))].sort(
 ---
 
 <Base title="Publications">
-  <div class="wrap page-head">
-    <h1>Publications</h1>
+  <div class={`scene-head ${years.length ? "" : "scene-full"}`}>
+    <Ascii scene="colony" />
+    <div class="wrap" data-words>
+      <h1>Publications</h1>
+      {years.length === 0 && (
+        <p class="statement">
+          The CEMLab bibliography is being prepared. Verified publications will
+          be listed here.
+        </p>
+      )}
+    </div>
   </div>
-  <div class="wrap section prose">
-    {years.length === 0 && (
-      <p>
-        The CEMLab bibliography is being prepared. Verified publications will be
-        listed here.
-      </p>
-    )}
+  <div class="wrap">
     {years.map((year) => (
       <section>
         <h2>{year}</h2>

@@ -27,8 +27,8 @@ const groups = [...new Set(people.map(({ data }) => data.position))]
   <div class="wrap page-head">
     <h1>People</h1>
   </div>
-  <section class="wrap section">
-    <h2>{LEAD}</h2>
+  <section class="wrap pi-block">
+    <h2 class="muted">{LEAD}</h2>
     {leads.map(({ data }) => (
       <article class="pi">
         <h3>{data.name}</h3>
@@ -38,12 +38,10 @@ const groups = [...new Set(people.map(({ data }) => data.position))]
           ))}
         </p>
         {data.research.length > 0 && (
-          <ul class="plain">
+          <ul class="plain large">
             {data.research.map((slug) => (
               <li>
-                <a class="row" href={`/research/${slug}/`}>
-                  {titles.get(slug)}
-                </a>
+                <a href={`/research/${slug}/`}>{titles.get(slug)}</a>
               </li>
             ))}
           </ul>
@@ -57,16 +55,16 @@ const groups = [...new Set(people.map(({ data }) => data.position))]
       </article>
     ))}
   </section>
-  <section class="wrap section">
+  <section class="wrap lab">
     <h2>Lab</h2>
     {groups.map((position) => (
-      <div class="group">
+      <div class="split group">
         <h3>{position}</h3>
-        <ul class="plain">
+        <ul class="plain large">
           {people
             .filter(({ data }) => data.position === position)
             .map(({ data }) => (
-              <li>
+              <li class:list={{ muted: data.name.includes("(placeholder)") }}>
                 {data.name}
                 {data.links.map((link) => (
                   <a class="row" href={link.url}>

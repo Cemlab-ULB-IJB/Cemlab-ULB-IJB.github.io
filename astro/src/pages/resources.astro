@@ -13,23 +13,21 @@ const categories = [
   <div class="wrap page-head">
     <h1>Resources</h1>
   </div>
-  <div class="wrap section prose">
-    {categories.map((category) => (
-      <section>
-        <h2>{category}</h2>
+  {categories.map((category) => (
+    <section class="wrap split resource">
+      <h2>{category}</h2>
+      <div>
         {resources
           .filter(({ data }) => data.category === category)
           .map(({ data }) => (
             <>
               <h3>
-                <a class="row" href={data.url}>
-                  {data.name}
-                </a>
+                <a href={data.url}>{data.name}</a>
               </h3>
               <p>{data.description}</p>
             </>
           ))}
-      </section>
-    ))}
-  </div>
+      </div>
+    </section>
+  ))}
 </Base>

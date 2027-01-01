@@ -1,15 +1,19 @@
 ---
+import Ascii from "../components/Ascii.astro";
 import Base from "../layouts/Base.astro";
 ---
 
 <Base title="Page not found">
-  <div class="wrap page-head">
-    <h1>Page not found</h1>
-    <p>There is no page at this address.</p>
-    <p class="actions">
-      <a class="button" href="/">
-        Go to the home page
-      </a>
-    </p>
+  <div class="scene-head scene-full">
+    <Ascii scene="circulation" />
+    <div class="wrap" data-words>
+      <h1>Page not found</h1>
+      <p class="statement">There is no page at this address.</p>
+      <p class="actions">
+        <a class="button" href="/">
+          Go to the home page
+        </a>
+      </p>
+    </div>
   </div>
 </Base>

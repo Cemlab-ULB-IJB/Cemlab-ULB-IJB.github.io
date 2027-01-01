@@ -1,7 +1,6 @@
 ---
 /** The frame of every page: head, navigation, footer and the browser scripts. */
 import "@fontsource-variable/schibsted-grotesk";
-import "@fontsource/jetbrains-mono/400.css";
 import "../styles/site.css";
 
 import icon from "../../../assets/img/favicon.svg";
@@ -13,10 +12,13 @@ interface Props {
   title?: string;
   /** For search engines and link previews. */
   description?: string;
+  /** The home page: one drawing behind everything. */
+  home?: boolean;
 }
 
 const {
   title,
+  home,
   description = "Cancer Ecosystems and Metastasis Lab, Institut Jules Bordet and Université libre de Bruxelles.",
 } = Astro.props;
 const fullTitle = title
@@ -56,6 +58,7 @@ const current = (href: string) =>
     <link rel="icon" href={icon.src} type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Page frame, theme and motion scripts adapted from bixverse, (c) 2026 Gregor Lueg, Thomas Sirchi, MIT licence: https://github.com/bixverse/bixverse.github.io -->
     <!-- Dark unless the visitor picked light; set before paint to avoid a flash. -->
     <script is:inline>
       {
@@ -80,77 +83,79 @@ const current = (href: string) =>
       }
     </script>
   </head>
-  <body>
+  <body class:list={{ home }}>
     <a class="skip" href="#main">
       Skip to content
     </a>
-    <header class="nav wrap">
-      <a class="brand" href="/" aria-label="CEMLab, home">
-        <img
-          class="on-dark"
-          src={logoDark.src}
-          alt=""
-          width="146"
-          height="64"
-        />
-        <img
-          class="on-light"
-          src={logoLight.src}
-          alt=""
-          width="146"
-          height="64"
-        />
-      </a>
-      <nav class="nav-links" aria-label="Site">
-        {pages.map(({ href, label }) => (
-          <a href={href} aria-current={current(href)}>
-            {label}
-          </a>
-        ))}
-      </nav>
-      <details class="nav-menu">
-        <summary>Menu</summary>
-        <nav aria-label="Site, small screens">
+    <header class="nav">
+      <div class="wrap nav-row">
+        <a class="brand" href="/" aria-label="CEMLab, home">
+          <img
+            class="on-dark"
+            src={logoDark.src}
+            alt=""
+            width="146"
+            height="64"
+          />
+          <img
+            class="on-light"
+            src={logoLight.src}
+            alt=""
+            width="146"
+            height="64"
+          />
+        </a>
+        <nav class="nav-links" aria-label="Site">
           {pages.map(({ href, label }) => (
             <a href={href} aria-current={current(href)}>
               {label}
             </a>
           ))}
         </nav>
-      </details>
-      <div class="nav-tools">
-        <button
-          class="tool"
-          type="button"
-          aria-pressed="false"
-          data-motion-toggle
-        >
-          <svg
-            viewBox="0 0 20 20"
-            width="18"
-            height="18"
-            aria-hidden="true"
-            fill="currentColor"
+        <details class="nav-menu">
+          <summary>Menu</summary>
+          <nav aria-label="Site, small screens">
+            {pages.map(({ href, label }) => (
+              <a href={href} aria-current={current(href)}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        </details>
+        <div class="nav-tools">
+          <button
+            class="tool"
+            type="button"
+            aria-pressed="false"
+            data-motion-toggle
           >
-            <path class="i-pause" d="M6 4.5h3v11H6zM11 4.5h3v11h-3z"></path>
-            <path class="i-play" d="M7 4.5l8.5 5.5L7 15.5z"></path>
-          </svg>
-          <span class="sr">Pause motion</span>
-        </button>
-        <button class="tool" type="button" data-theme-toggle>
-          <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
-            <circle
-              cx="10"
-              cy="10"
-              r="6.5"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-            ></circle>
-            <path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path>
-          </svg>
-          <span class="sr">Switch between dark and light</span>
-        </button>
+            <svg
+              viewBox="0 0 20 20"
+              width="18"
+              height="18"
+              aria-hidden="true"
+              fill="currentColor"
+            >
+              <path class="i-pause" d="M6 4.5h3v11H6zM11 4.5h3v11h-3z"></path>
+              <path class="i-play" d="M7 4.5l8.5 5.5L7 15.5z"></path>
+            </svg>
+            <span class="sr">Pause motion</span>
+          </button>
+          <button class="tool" type="button" data-theme-toggle>
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <circle
+                cx="10"
+                cy="10"
+                r="6.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              ></circle>
+              <path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path>
+            </svg>
+            <span class="sr">Switch between dark and light</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -158,7 +163,7 @@ const current = (href: string) =>
       <slot />
     </main>
 
-    <footer class="foot wrap">
+    <footer class="foot wrap" data-words>
       <nav aria-label="Footer">
         {pages.map(({ href, label }) => (
           <a href={href}>{label}</a>
@@ -166,11 +171,6 @@ const current = (href: string) =>
         <a href="https://github.com/Cemlab-ULB-IJB">GitHub</a>
       </nav>
       <p>© {new Date().getFullYear()} CEMLab</p>
-      <p>
-        ASCII engine adapted from{" "}
-        <a href="https://github.com/bixverse/bixverse.github.io">bixverse</a>{" "}
-        (MIT)
-      </p>
     </footer>
 
     <script>
@@ -183,6 +183,9 @@ const current = (href: string) =>
       initMotionToggle();
 
       const menu = document.querySelector<HTMLDetailsElement>(".nav-menu")!;
+      document.addEventListener("click", (event) => {
+        if (!menu.contains(event.target as Node)) menu.open = false;
+      });
       document.addEventListener("keydown", (event) => {
         if (event.key !== "Escape" || !menu.open) return;
         menu.open = false;

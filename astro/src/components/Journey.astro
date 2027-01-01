@@ -1,0 +1,28 @@
+---
+/**
+ * The full-screen canvas behind the home page. The page holds one
+ * <section data-station="name"> per stop, in order; src/scripts/ascii-player.ts
+ * draws the stop that is scrolled to.
+ */
+---
+
+<div class="journey" data-journey aria-hidden="true">
+  <canvas></canvas>
+</div>
+
+<style is:global>
+  .journey {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .journey canvas {
+    display: block;
+  }
+</style>
