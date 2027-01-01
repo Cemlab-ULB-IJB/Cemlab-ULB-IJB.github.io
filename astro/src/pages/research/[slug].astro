@@ -1,0 +1,108 @@
+---
+import { getCollection } from "astro:content";
+
+import Ascii from "../../components/Ascii.astro";
+import DirectionTitle from "../../components/DirectionTitle.astro";
+import { getDirections, joinCell, sceneOf } from "../../directions.ts";
+import Base from "../../layouts/Base.astro";
+
+export async function getStaticPaths() {
+  const directions = await getDirections();
+  return directions.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: directions[(i + 1) % directions.length]! },
+  }));
+}
+
+const { entry, next } = Astro.props;
+// the bodies carry Hugo shortcodes, which only Hugo can run
+const body = joinCell(entry.rendered!.html).replace(
+  /<p>\{\{.*?\}\}<\/p>/gs,
+  "",
+);
+
+const related = ({ data }: { data: { research: string[] } }) =>
+  data.research.includes(entry.id);
+const people = await getCollection("people", related);
+const projects = await getCollection("projects", related);
+const publications = await getCollection("publications", related);
+const resources = await getCollection("resources", related);
+---
+
+<Base title={entry.data.title} description={entry.data.summary}>
+  <div class="scene-head">
+    <Ascii scene={sceneOf(entry.id)} />
+    <div class="wrap" data-words>
+      <h1>
+        <DirectionTitle entry={entry} />
+      </h1>
+    </div>
+  </div>
+  <article>
+    <div class="wrap body" set:html={body} />
+
+    <section class="wrap split">
+      <h2>Members</h2>
+      {people.length ? (
+        <ul class="plain large">
+          {people.map(({ data }) => (
+            <li>
+              <a href="/people/">{data.name}</a>
+              <span class="muted">{data.position}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="muted">Team members will be listed here.</p>
+      )}
+    </section>
+
+    {projects.length > 0 && (
+      <section class="wrap split">
+        <h2>Projects</h2>
+        <div>
+          {projects.map(({ data }) => (
+            <>
+              <h3>
+                {data.url ? <a href={data.url}>{data.title}</a> : data.title}
+              </h3>
+              {data.description && <p>{data.description}</p>}
+            </>
+          ))}
+        </div>
+      </section>
+    )}
+    {publications.length > 0 && (
+      <section class="wrap split">
+        <h2>Relevant publications</h2>
+        <div>
+          {publications.map(({ data }) => (
+            <p>
+              {data.title} ({data.year})
+            </p>
+          ))}
+        </div>
+      </section>
+    )}
+    {resources.length > 0 && (
+      <section class="wrap split">
+        <h2>Relevant resources</h2>
+        <div>
+          {resources.map(({ data }) => (
+            <p>
+              <a href={data.url}>{data.name}</a>
+            </p>
+          ))}
+        </div>
+      </section>
+    )}
+  </article>
+
+  <nav class="wrap next" aria-label="Next research direction">
+    <p class="muted">Next direction</p>
+    <a href={`/research/${next.id}/`}>
+      <DirectionTitle entry={next} />
+    </a>
+    <p class="muted">{next.data.summary}</p>
+  </nav>
+</Base>

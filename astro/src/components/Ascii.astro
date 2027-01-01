@@ -1,0 +1,75 @@
+---
+/**
+ * An ASCII scene, decoration only, filling its parent (which sets the height).
+ * src/scripts/ascii-player.ts plays it on the canvas; the stills drawn here, one
+ * wide and one for phones, are only shown without scripting. Inside a
+ * [data-station] of a page with a <Journey />, only the still is used.
+ */
+import { stillHtml, type SceneName } from "../ascii/piece.ts";
+
+interface Props {
+  scene: SceneName;
+  /** How far through its stop the scene is drawn, 0 to 1. */
+  progress?: number;
+}
+
+const { scene, progress = 0.5 } = Astro.props;
+const stills = [
+  { name: "wide", cols: 150, rows: 47 },
+  { name: "narrow", cols: 56, rows: 58 },
+];
+---
+
+<div
+  class="ascii"
+  data-scene={scene}
+  data-progress={progress}
+  aria-hidden="true"
+>
+  <canvas></canvas>
+  {stills.map(({ name, cols, rows }) => (
+    <pre
+      class={`ascii-still ascii-${name}`}
+      style={`--cols:${cols}`}
+      set:html={stillHtml(scene, cols, rows, progress)}
+    />
+  ))}
+</div>
+
+<style is:global>
+  .ascii {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .ascii canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  .ascii pre.ascii-still {
+    margin: 0;
+    font:
+      calc(100cqw / var(--cols) / 0.6) / calc(200cqw / var(--cols))
+        "JetBrains Mono",
+      monospace;
+    font-variant-ligatures: none;
+  }
+  .ascii-still b {
+    font-weight: 700;
+  }
+  .ascii pre.ascii-narrow,
+  .js .ascii pre.ascii-still {
+    display: none;
+  }
+  @media (max-width: 700px) {
+    .ascii pre.ascii-wide {
+      display: none;
+    }
+    .ascii pre.ascii-narrow {
+      display: block;
+    }
+  }
+</style>

@@ -1,0 +1,52 @@
+---
+import { getCollection } from "astro:content";
+
+import Ascii from "../components/Ascii.astro";
+import Base from "../layouts/Base.astro";
+
+const publications = await getCollection("publications");
+const years = [...new Set(publications.map(({ data }) => data.year))].sort(
+  (a, b) => b - a,
+);
+---
+
+<Base title="Publications">
+  <div class={`scene-head ${years.length ? "" : "scene-full"}`}>
+    <Ascii scene="colony" />
+    <div class="wrap" data-words>
+      <h1>Publications</h1>
+      {years.length === 0 && (
+        <p class="statement">
+          The CEMLab bibliography is being prepared. Verified publications will
+          be listed here.
+        </p>
+      )}
+    </div>
+  </div>
+  <div class="wrap">
+    {years.map((year) => (
+      <section>
+        <h2>{year}</h2>
+        {publications
+          .filter(({ data }) => data.year === year)
+          .map(({ data }) => (
+            <>
+              <h3>{data.title}</h3>
+              <p>{data.authors}</p>
+              <p class="muted">{data.venue}</p>
+              {data.doi && (
+                <p>
+                  <a href={`https://doi.org/${data.doi}`}>doi:{data.doi}</a>
+                </p>
+              )}
+              {data.links.map((link) => (
+                <p>
+                  <a href={link.url}>{link.label}</a>
+                </p>
+              ))}
+            </>
+          ))}
+      </section>
+    ))}
+  </div>
+</Base>

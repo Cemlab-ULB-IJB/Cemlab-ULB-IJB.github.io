@@ -1,0 +1,24 @@
+---
+/** The research index: one wide band for each direction, its drawing behind it. */
+import { getDirections, sceneOf } from "../directions.ts";
+import Ascii from "./Ascii.astro";
+import DirectionTitle from "./DirectionTitle.astro";
+
+const directions = await getDirections();
+---
+
+{directions.map((entry) => (
+  <article class="band">
+    <div class="band-art">
+      <Ascii scene={sceneOf(entry.id)} />
+    </div>
+    <div class="wrap band-text" data-words>
+      <h2>
+        <a href={`/research/${entry.id}/`}>
+          <DirectionTitle entry={entry} />
+        </a>
+      </h2>
+      <p>{entry.data.summary}</p>
+    </div>
+  </article>
+))}

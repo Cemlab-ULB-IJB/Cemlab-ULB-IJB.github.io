@@ -1,0 +1,80 @@
+---
+import { getCollection } from "astro:content";
+
+import { getDirections } from "../directions.ts";
+import Base from "../layouts/Base.astro";
+
+const people = await getCollection("people");
+const titles = new Map(
+  (await getDirections()).map(({ id, data }) => [id, data.title]),
+);
+
+const LEAD = "Principal Investigator";
+const leads = people.filter(({ data }) => data.position === LEAD);
+// postdoctoral researchers first, technical staff last, the rest by name
+const rank = (position: string) =>
+  position === "Postdoctoral researchers"
+    ? 0
+    : position === "Technical staff"
+      ? 2
+      : 1;
+const groups = [...new Set(people.map(({ data }) => data.position))]
+  .filter((position) => position !== LEAD)
+  .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+---
+
+<Base title="People">
+  <div class="wrap page-head">
+    <h1>People</h1>
+  </div>
+  <section class="wrap pi-block">
+    <h2 class="muted">{LEAD}</h2>
+    {leads.map(({ data }) => (
+      <article class="pi">
+        <h3>{data.name}</h3>
+        <p class="muted">
+          {[...data.affiliations, data.location].map((line) => (
+            <span class="line">{line}</span>
+          ))}
+        </p>
+        {data.research.length > 0 && (
+          <ul class="plain large">
+            {data.research.map((slug) => (
+              <li>
+                <a href={`/research/${slug}/`}>{titles.get(slug)}</a>
+              </li>
+            ))}
+          </ul>
+        )}
+        {data.interests.length > 0 && <p>{data.interests.join(", ")}</p>}
+        {data.links.map((link) => (
+          <a class="row" href={link.url}>
+            {link.label}
+          </a>
+        ))}
+      </article>
+    ))}
+  </section>
+  <section class="wrap lab">
+    <h2>Lab</h2>
+    {groups.map((position) => (
+      <div class="split group">
+        <h3>{position}</h3>
+        <ul class="plain large">
+          {people
+            .filter(({ data }) => data.position === position)
+            .map(({ data }) => (
+              <li class:list={{ muted: data.name.includes("(placeholder)") }}>
+                {data.name}
+                {data.links.map((link) => (
+                  <a class="row" href={link.url}>
+                    {link.label}
+                  </a>
+                ))}
+              </li>
+            ))}
+        </ul>
+      </div>
+    ))}
+  </section>
+</Base>

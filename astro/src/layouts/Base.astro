@@ -1,0 +1,196 @@
+---
+/** The frame of every page: head, navigation, footer and the browser scripts. */
+import "@fontsource-variable/schibsted-grotesk";
+import "../styles/site.css";
+
+import icon from "../../../assets/img/favicon.svg";
+import logoDark from "../../../assets/img/logo-dark.svg";
+import logoLight from "../../../assets/img/logo-light.svg";
+
+interface Props {
+  /** Page name; the home page leaves it out. */
+  title?: string;
+  /** For search engines and link previews. */
+  description?: string;
+  /** The home page: one drawing behind everything. */
+  home?: boolean;
+}
+
+const {
+  title,
+  home,
+  description = "Cancer Ecosystems and Metastasis Lab, Institut Jules Bordet and Université libre de Bruxelles.",
+} = Astro.props;
+const fullTitle = title
+  ? `${title} | CEMLab`
+  : "Cancer Ecosystems and Metastasis Lab";
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const pages = [
+  { href: "/research/", label: "Research" },
+  { href: "/people/", label: "People" },
+  { href: "/publications/", label: "Publications" },
+  { href: "/resources/", label: "Resources" },
+  { href: "/contact/", label: "Contact" },
+];
+const here = Astro.url.pathname;
+const current = (href: string) =>
+  here === href ? "page" : here.startsWith(href) ? "true" : undefined;
+---
+
+<!doctype html>
+<html lang="en-GB" data-theme="dark" data-motion="playing">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta
+      property="og:image"
+      content={new URL("/social-preview.png", Astro.site)}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#061417" />
+    <link rel="icon" href={icon.src} type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Page frame, theme and motion scripts adapted from bixverse, (c) 2026 Gregor Lueg, Thomas Sirchi, MIT licence: https://github.com/bixverse/bixverse.github.io -->
+    <!-- Dark unless the visitor picked light; set before paint to avoid a flash. -->
+    <script is:inline>
+      {
+        const root = document.documentElement;
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        let theme = new URLSearchParams(location.search).get("theme");
+        // reduced motion starts paused; the button in the nav still plays it
+        let motion = reducedMotion.matches ? "paused" : "playing";
+        try {
+          theme ||= localStorage.getItem("theme");
+          motion = localStorage.getItem("motion") || motion;
+        } catch {
+          // storage can be blocked; the defaults hold
+        }
+        const isLight = theme === "light";
+        root.dataset.theme = isLight ? "light" : "dark";
+        root.dataset.motion = motion === "paused" ? "paused" : "playing";
+        root.classList.add("js");
+        document.querySelector("meta[name=theme-color]").content = isLight
+          ? "#f3f8f8"
+          : "#061417";
+      }
+    </script>
+  </head>
+  <body class:list={{ home }}>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header class="nav">
+      <div class="wrap nav-row">
+        <a class="brand" href="/" aria-label="CEMLab, home">
+          <img
+            class="on-dark"
+            src={logoDark.src}
+            alt=""
+            width="146"
+            height="64"
+          />
+          <img
+            class="on-light"
+            src={logoLight.src}
+            alt=""
+            width="146"
+            height="64"
+          />
+        </a>
+        <nav class="nav-links" aria-label="Site">
+          {pages.map(({ href, label }) => (
+            <a href={href} aria-current={current(href)}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <details class="nav-menu">
+          <summary>Menu</summary>
+          <nav aria-label="Site, small screens">
+            {pages.map(({ href, label }) => (
+              <a href={href} aria-current={current(href)}>
+                {label}
+              </a>
+            ))}
+          </nav>
+        </details>
+        <div class="nav-tools">
+          <button
+            class="tool"
+            type="button"
+            aria-pressed="false"
+            data-motion-toggle
+          >
+            <svg
+              viewBox="0 0 20 20"
+              width="18"
+              height="18"
+              aria-hidden="true"
+              fill="currentColor"
+            >
+              <path class="i-pause" d="M6 4.5h3v11H6zM11 4.5h3v11h-3z"></path>
+              <path class="i-play" d="M7 4.5l8.5 5.5L7 15.5z"></path>
+            </svg>
+            <span class="sr">Pause motion</span>
+          </button>
+          <button class="tool" type="button" data-theme-toggle>
+            <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <circle
+                cx="10"
+                cy="10"
+                r="6.5"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+              ></circle>
+              <path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"></path>
+            </svg>
+            <span class="sr">Switch between dark and light</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="foot wrap" data-words>
+      <nav aria-label="Footer">
+        {pages.map(({ href, label }) => (
+          <a href={href}>{label}</a>
+        ))}
+        <a href="https://github.com/Cemlab-ULB-IJB">GitHub</a>
+      </nav>
+      <p>© {new Date().getFullYear()} CEMLab</p>
+    </footer>
+
+    <script>
+      import { initScenes } from "../scripts/ascii-player.ts";
+      import { initMotionToggle } from "../scripts/motion.ts";
+      import { initThemeToggle } from "../scripts/theme.ts";
+
+      initScenes();
+      initThemeToggle();
+      initMotionToggle();
+
+      const menu = document.querySelector<HTMLDetailsElement>(".nav-menu")!;
+      document.addEventListener("click", (event) => {
+        if (!menu.contains(event.target as Node)) menu.open = false;
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape" || !menu.open) return;
+        menu.open = false;
+        menu.querySelector("summary")!.focus();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,124 @@
+---
+import { getCollection, getEntry } from "astro:content";
+
+import hub from "../../../assets/images/H-U-B_logo.svg";
+import Ascii from "../components/Ascii.astro";
+import DirectionTitle from "../components/DirectionTitle.astro";
+import Journey from "../components/Journey.astro";
+import { getDirections, questionsOf, sceneOf } from "../directions.ts";
+import Base from "../layouts/Base.astro";
+
+const home = (await getEntry("pages", "_index"))!.data;
+const affiliations = await getCollection("affiliations");
+const directions = await getDirections();
+const stops = [
+  { id: "lab", name: "The lab" },
+  ...directions.map(({ id, data }) => ({ id, name: data.title })),
+  { id: "affiliations", name: "Affiliations" },
+];
+---
+
+<Base description={home.description} home>
+  <Journey />
+
+  <nav class="progress" aria-label="Sections of this page">
+    {stops.map(({ id, name }, i) => (
+      <a href={`#${id}`} aria-current={i ? undefined : "location"}>
+        <span>{name}</span>
+      </a>
+    ))}
+  </nav>
+
+  <section class="stop stop-lab" id="lab" data-station="tumour">
+    <div class="still">
+      <Ascii scene="tumour" />
+    </div>
+    <div class="hold wrap" data-words>
+      <h1>{home.title}</h1>
+      <p class="lead">{home.heroLead}</p>
+      <p class="actions">
+        {home.heroButtons.map(({ label, url }, i) => (
+          <a class={i ? "quiet-action" : "button"} href={url}>
+            {label}
+          </a>
+        ))}
+      </p>
+      <p class="caption">{home.heroCaption}</p>
+    </div>
+  </section>
+
+  {directions.map((entry) => {
+    const scene = sceneOf(entry.id);
+    const questions = questionsOf(entry.body);
+    return (
+      <section class={`stop stop-${scene}`} id={entry.id} data-station={scene}>
+        <div class="still">
+          <Ascii scene={scene} />
+        </div>
+        <div class="hold wrap" data-words>
+          <h2>
+            <a href={`/research/${entry.id}/`}>
+              <DirectionTitle entry={entry} />
+            </a>
+          </h2>
+          <p class="summary">{entry.data.summary}</p>
+          {scene === "plasticity" && <p class="question">{questions[0]}</p>}
+          {scene === "ecosystem" && (
+            <ul class="questions">
+              {questions.map((question) => (
+                <li>{question}</li>
+              ))}
+            </ul>
+          )}
+          {scene === "circulation" && <p class="question">{questions[1]}</p>}
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="stop stop-colony" id="affiliations" data-station="colony">
+    <div class="still">
+      <Ascii scene="colony" />
+    </div>
+    <div class="hold wrap" data-words>
+      <h2>Affiliations</h2>
+      <ul class="institutes">
+        {affiliations.map(({ data }) => (
+          <li>
+            <a href={data.url}>{data.name}</a>
+          </li>
+        ))}
+      </ul>
+      <img
+        class="hub"
+        src={hub.src}
+        alt="H-U-B, Hôpital Universitaire de Bruxelles"
+        width="260"
+        height="75"
+        loading="lazy"
+      />
+      <a class="button" href="/contact/">
+        Contact
+      </a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // the progress mark follows whichever stop crosses the middle of the screen
+  const links = document.querySelectorAll<HTMLAnchorElement>(".progress a");
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting) continue;
+        for (const link of links) {
+          if (link.hash === `#${target.id}`)
+            link.setAttribute("aria-current", "location");
+          else link.removeAttribute("aria-current");
+        }
+      }
+    },
+    { rootMargin: "-50% 0px -50% 0px" },
+  );
+  document.querySelectorAll(".stop").forEach((stop) => observer.observe(stop));
+</script>
