@@ -196,22 +196,28 @@ function play(host: HTMLElement, direct: Direct): void {
   const range = document.createRange();
   const eased = { x: 0, y: 0 };
   let painter: ReturnType<typeof createPainter> | undefined;
-  let chars = new Uint8Array(0),
-    colors = new Uint8Array(0),
-    // how strongly each cell is drawn, in eighths: less near words
-    shade = new Uint8Array(0),
-    shown = new Uint8Array(0),
+  // how strongly each cell is drawn, in eighths: less near words, the coral cell less so
+  let shade = new Uint8Array(0),
+    coralShade = new Uint8Array(0),
+    // cells that words leave unseen, their neighbours too: nothing is painted there
+    hidden: Uint8Array | undefined,
+    // what the canvas holds in each cell: shade, colour and character; 0 for nothing
+    shown = new Uint32Array(0),
     made = new Uint8Array(0);
+  // the lines of words the shades were worked out for: five numbers each
+  let cleared: number[] | undefined;
   let cellWidth = 0,
     light = false,
     palette = PALETTES.dark;
   let time = 0,
     then = 0,
     frame = 0,
-    seen = false;
+    seen = false,
+    woke = 0;
   let drawn: string | undefined;
 
-  function draw(dt: number): void {
+  /** Draws one frame; false if, with motion paused, nothing had changed. */
+  function draw(dt: number): boolean {
     const paused = isMotionPaused();
     if (!paused) time += dt;
     const { key, from, to, mix } = direct(dt);
@@ -234,27 +240,28 @@ function play(host: HTMLElement, direct: Direct): void {
     from.view.pointer = at;
     if (to) to.view.pointer = at;
 
-    if (paused && key === drawn) return;
+    if (paused && key === drawn) return false;
     drawn = key;
     const p = painter!;
-    p.paint(light, time, from, to, mix);
-    hush(p);
+    hush(p.cols, p.rows);
+    p.paint(light, time, from, to, mix, hidden);
     const gw = cellWidth,
       gh = 2 * gw;
+    let alpha = 0;
     for (let i = 0; i < p.chars.length; i++) {
-      const char = p.chars[i]!,
-        color = p.colors[i]!;
-      if (char === chars[i] && color === colors[i] && shade[i] === shown[i])
-        continue;
-      // most cells that change held nothing: there is nothing to clear
-      const inked = chars[i] !== 32 && shown[i];
-      chars[i] = char;
-      colors[i] = color;
-      shown[i] = shade[i]!;
+      const color = p.colors[i]!,
+        strength =
+          Math.floor(color / LEVELS) === Hue.coral ? coralShade[i]! : shade[i]!,
+        char = p.chars[i]!,
+        cell =
+          char === 32 || !strength ? 0 : (strength << 16) | (color << 8) | char;
+      if (cell === shown[i]) continue;
       const x = (i % p.cols) * gw,
         y = Math.floor(i / p.cols) * gh;
-      if (inked) ctx.clearRect(x, y, gw, gh);
-      if (char === 32 || !shade[i]) continue;
+      // most cells that change held nothing: there is nothing to clear
+      if (shown[i]) ctx.clearRect(x, y, gw, gh);
+      shown[i] = cell;
+      if (!cell) continue;
       const glyph = char - 32,
         slot = color * 95 + glyph;
       if (!made[slot]) {
@@ -271,24 +278,17 @@ function play(host: HTMLElement, direct: Direct): void {
         );
         ink.restore();
       }
-      ctx.globalAlpha = shade[i]! / 8;
+      if (strength !== alpha) ctx.globalAlpha = (alpha = strength) / 8;
       ctx.drawImage(atlas, glyph * gw, color * gh, gw, gh, x, y, gw, gh);
     }
+    return true;
   }
 
-  /**
-   * Clears the cells behind every line of words and fades the drawing back in
-   * around them. The coral cell the story follows does not fade.
-   */
-  function hush({
-    cols,
-    rows,
-    colors,
-  }: ReturnType<typeof createPainter>): void {
-    shade.fill(8);
+  /** Where the lines of words lie, in cells, and how far each block has faded in. */
+  function lines(cols: number): number[] {
     const box = canvas.getBoundingClientRect(),
       cell = box.width / cols,
-      reach = QUIET + FADE;
+      found: number[] = [];
     for (const { look, nodes } of words) {
       const there = Number(look.opacity);
       if (!there) continue;
@@ -298,41 +298,80 @@ function play(host: HTMLElement, direct: Direct): void {
         for (const line of range.getClientRects()) {
           if (!line.width || line.bottom < box.top || line.top > box.bottom)
             continue;
-          const l = (line.left - box.left) / cell,
-            r = (line.right - box.left) / cell;
-          const t = (line.top - box.top) / cell,
-            b = (line.bottom - box.top) / cell;
-          for (
-            let y = Math.max(0, Math.floor((t - reach) / 2));
-            y < Math.min(rows, (b + reach) / 2);
-            y++
-          )
-            for (
-              let x = Math.max(0, Math.floor(l - reach));
-              x < Math.min(cols, r + reach);
-              x++
-            ) {
-              const near =
-                (Math.hypot(
-                  Math.max(l - x - 1, 0, x - r),
-                  Math.max(t - 2 * y - 2, 0, 2 * y - b),
-                ) -
-                  QUIET) /
-                FADE;
-              if (near >= 1) continue;
-              const i = y * cols + x;
-              const coral = Math.floor(colors[i]! / LEVELS) === Hue.coral;
-              const most =
-                near < 0.15
-                  ? 0
-                  : coral
-                    ? 8
-                    : Math.round(8 * ((near - 0.15) / 0.85) ** 1.3);
-              const left = Math.round(8 - (8 - most) * there);
-              if (left < shade[i]!) shade[i] = left;
-            }
+          found.push(
+            (line.left - box.left) / cell,
+            (line.right - box.left) / cell,
+            (line.top - box.top) / cell,
+            (line.bottom - box.top) / cell,
+            there,
+          );
         }
       }
+    }
+    return found;
+  }
+
+  /**
+   * Clears the cells behind every line of words and fades the drawing back in
+   * around them. The coral cell the story follows does not fade. The words
+   * mostly stand still, so this is worked out anew only when a line has moved.
+   */
+  function hush(cols: number, rows: number): void {
+    const found = lines(cols);
+    if (
+      cleared?.length === found.length &&
+      found.every((value, i) => value === cleared![i])
+    )
+      return;
+    cleared = found;
+    shade.fill(8);
+    coralShade.fill(8);
+    const reach = QUIET + FADE;
+    for (let n = 0; n < found.length; n += 5) {
+      const [l, r, t, b, there] = found.slice(n, n + 5) as [
+        number,
+        number,
+        number,
+        number,
+        number,
+      ];
+      for (
+        let y = Math.max(0, Math.floor((t - reach) / 2));
+        y < Math.min(rows, (b + reach) / 2);
+        y++
+      )
+        for (
+          let x = Math.max(0, Math.floor(l - reach));
+          x < Math.min(cols, r + reach);
+          x++
+        ) {
+          const near =
+            (Math.hypot(
+              Math.max(l - x - 1, 0, x - r),
+              Math.max(t - 2 * y - 2, 0, 2 * y - b),
+            ) -
+              QUIET) /
+            FADE;
+          if (near >= 1) continue;
+          const i = y * cols + x;
+          const most =
+            near < 0.15 ? 0 : Math.round(8 * ((near - 0.15) / 0.85) ** 1.3);
+          const left = Math.round(8 - (8 - most) * there);
+          if (left < shade[i]!) shade[i] = left;
+          const coral = near < 0.15 ? Math.round(8 - 8 * there) : 8; // not faded
+          if (coral < coralShade[i]!) coralShade[i] = coral;
+        }
+    }
+    hidden = undefined;
+    for (let i = 0; i < coralShade.length; i++) {
+      if (coralShade[i]) continue;
+      // two cells to each side and one above and below: shapes take their edges from there
+      const x = i % cols;
+      let unseen = true;
+      for (let v = i - cols; v <= i + cols && unseen; v += cols)
+        for (let u = Math.max(0, x - 2); u <= Math.min(cols - 1, x + 2); u++)
+          if (coralShade[v - x + u]) unseen = false;
+      if (unseen) (hidden ??= new Uint8Array(coralShade.length))[i] = 1;
     }
   }
 
@@ -346,10 +385,11 @@ function play(host: HTMLElement, direct: Direct): void {
     ink.font = `700 ${cellWidth * 1.62}px "JetBrains Mono", monospace`;
     ink.textAlign = "center";
     made = new Uint8Array(95 * palette.length);
-    chars = new Uint8Array(painter.cols * painter.rows).fill(32);
-    colors = new Uint8Array(chars.length);
-    shade = new Uint8Array(chars.length).fill(8);
-    shown = shade.slice();
+    const cells = painter.cols * painter.rows;
+    shade = new Uint8Array(cells);
+    coralShade = new Uint8Array(cells);
+    shown = new Uint32Array(cells);
+    cleared = undefined;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawn = undefined;
     draw(0.033);
@@ -389,18 +429,30 @@ function play(host: HTMLElement, direct: Direct): void {
     if (now - then < 1000 / (now - scrolled < 1000 ? 60 : 30) - 3) return;
     const dt = Math.min(0.1, (now - then) / 1000);
     then = now;
-    draw(dt);
+    // paused and settled: no more frames until something happens
+    if (!draw(dt) && now - woke > 1500) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    }
   }
 
   function run(): void {
     const go = painter !== undefined && seen && !document.hidden;
     if (go && !frame) {
-      then = performance.now();
+      then = woke = performance.now();
       frame = requestAnimationFrame(tick);
     } else if (!go && frame) {
       cancelAnimationFrame(frame);
       frame = 0;
     }
+  }
+
+  function wake(): void {
+    woke = performance.now();
+    if (frame) return;
+    run();
+    // from rest the first frame is due at once
+    then = woke - 1000 / 60;
   }
 
   // glyphs drawn before the font arrived are in the fallback, and the words would still move
@@ -414,6 +466,15 @@ function play(host: HTMLElement, direct: Direct): void {
         run();
       }).observe(canvas);
       document.addEventListener("visibilitychange", run);
+      addEventListener("scroll", wake, { passive: true });
+      // words can wrap anew while the grid of cells stays the same
+      addEventListener("resize", () => {
+        drawn = undefined;
+        wake();
+      });
+      new MutationObserver(wake).observe(document.documentElement, {
+        attributeFilter: ["data-motion"],
+      });
       new MutationObserver(reset).observe(document.documentElement, {
         attributeFilter: ["data-theme"],
       });
