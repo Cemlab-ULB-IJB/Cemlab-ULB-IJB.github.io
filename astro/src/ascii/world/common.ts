@@ -14,6 +14,8 @@ export interface View {
   pointer: { x: number; y: number } | null;
   /** A band at the head of a page rather than the whole window. */
   band?: boolean;
+  /** Share of the building that is up, while it is being raised. */
+  rise?: number;
 }
 export type Scene = (frame: Frame, time: number, view: View) => void;
 

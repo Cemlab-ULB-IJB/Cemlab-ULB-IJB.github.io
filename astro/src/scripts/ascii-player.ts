@@ -1,6 +1,7 @@
 /**
- * Plays the ASCII scenes on canvases: 30 frames a second, only while the canvas
- * is on screen and the tab is visible, redrawing only the cells that changed.
+ * Plays the ASCII scenes on canvases: 30 frames a second, 60 while the page
+ * scrolls, only while the canvas is on screen and the tab is visible, redrawing
+ * only the cells that changed.
  * While motion is paused the scene's clock stands still, so a frame changes only
  * when the reader scrolls.
  * Glyphs are the bold JetBrains Mono that the shape table was measured from.
@@ -28,12 +29,13 @@ const HOLD = 0.15;
 const QUIET = 1.5,
   FADE = 9;
 
-/** Share of the window's height over which the words of a stop fade as they scroll away. */
-const LEAVE = 0.22;
+/** Share of the window's height over which one scene dissolves into the next: --change in site.css. */
+const CHANGE = 0.6;
 
 const clamp = (x: number, low = 0, high = 1) =>
   Math.min(high, Math.max(low, x));
 const pointer = { x: 0, y: 0, at: -Infinity };
+let scrolled = -Infinity;
 
 /** What one canvas shows: the shots of this frame, and a key that changes when they do. */
 type Direct = (dt: number) => {
@@ -51,6 +53,9 @@ export function initScenes(): void {
   };
   addEventListener("pointermove", track, { passive: true });
   addEventListener("pointerdown", track, { passive: true });
+  addEventListener("scroll", () => (scrolled = performance.now()), {
+    passive: true,
+  });
 
   const journey = document.querySelector<HTMLElement>("[data-journey]");
   const stations = [
@@ -81,12 +86,33 @@ function collect(element: Node, into: Node[]): void {
   } else element.childNodes.forEach((child) => collect(child, into));
 }
 
-/** The stop and the progress through it, from the scroll position, smoothed. */
+/**
+ * The stop and the progress through it, from the scroll position, smoothed.
+ * Each stop lies under the end of the one before it (.pinned in site.css), so the
+ * words stand still while the drawing dissolves, and change places halfway.
+ */
 function followScroll(stations: HTMLElement[]): Direct {
   const scenes = stations.map(
     () => undefined as ReturnType<(typeof SCENES)[SceneName]> | undefined,
   );
-  let at: number | undefined;
+  const holds = stations.map((station) =>
+    station.querySelector<HTMLElement>("[data-words]")!,
+  );
+  const marks = document.querySelectorAll(".progress a");
+  const looks = holds.map((hold) => getComputedStyle(hold));
+  let at: number | undefined,
+    current = -1;
+
+  // words taller than the window have to scroll: then, and without this script,
+  // the stops simply follow each other
+  const pin = () =>
+    document.body.classList.toggle(
+      "pinned",
+      holds.every((hold) => hold.offsetHeight <= innerHeight + 1),
+    );
+  const fit = new ResizeObserver(pin);
+  holds.forEach((hold) => fit.observe(hold));
+  pin();
 
   const shot = (i: number, s: number): Shot => {
     const scene = (scenes[i] ??=
@@ -94,48 +120,61 @@ function followScroll(stations: HTMLElement[]): Direct {
     return { scene, view: { progress: clamp(s - i), pointer: null } };
   };
 
+  /** Shows the words of stop `now`; .hold in site.css fades them out and in. */
+  function change(now: number): void {
+    holds.forEach((hold, i) => {
+      if (i === now) delete hold.dataset.away;
+      else hold.dataset.away = i < now ? "before" : "after";
+      if (i === now) marks[i]?.setAttribute("aria-current", "location");
+      else marks[i]?.removeAttribute("aria-current");
+    });
+    current = now;
+  }
+
   return (dt) => {
-    // the words stand still from HOLD to 1 - HOLD; the scenes change while they scroll by
+    const border = CHANGE * innerHeight,
+      // unpinned, the drawing changes as the next words come up
+      ahead = document.body.classList.contains("pinned") ? 0 : border;
+    const tops = stations.map(
+      (station, i) => station.getBoundingClientRect().top - (i && ahead),
+    );
     let target = 0;
-    stations.forEach((station, i) => {
-      const box = station.getBoundingClientRect(),
-        last = i === stations.length - 1;
-      if (box.top > 0.5) return;
-      const still = Math.max(
-        1,
-        last
-          ? document.documentElement.scrollHeight -
-              innerHeight -
-              scrollY -
-              box.top
-          : box.height - innerHeight,
-      );
-      const first = i ? HOLD : 0,
-        end = last ? 1 : 1 - HOLD;
+    tops.forEach((top, i) => {
+      if (top > 0.5) return;
+      const last = i === tops.length - 1,
+        from = i ? HOLD : 0,
+        to = last ? 1 : 1 - HOLD,
+        start = i ? border : 0,
+        end =
+          (last
+            ? document.documentElement.scrollHeight - innerHeight - scrollY
+            : tops[i + 1]!) - top;
       target =
         i +
-        (-box.top <= still
-          ? first + (end - first) * (-box.top / still)
-          : end + 2 * HOLD * clamp((-box.top - still) / innerHeight));
+        (-top < start
+          ? HOLD * ((-2 * top) / border - 1)
+          : from +
+            (to - from) * clamp((-top - start) / Math.max(1, end - start)));
     });
     at =
       at === undefined || Math.abs(target - at) < 0.001
         ? target
         : at + (target - at) * (1 - Math.exp(-dt * 9));
+    const now = Math.min(stations.length - 1, Math.floor(at));
+    if (now !== current) change(now);
 
-    const border = Math.round(at);
-    // the words move with the page, so their clearing does too
-    const key = `${at.toFixed(3)} ${Math.round(scrollY)}`;
-    if (border > 0 && border < stations.length && Math.abs(at - border) < HOLD)
-      return {
-        key,
-        from: shot(border - 1, at),
-        to: shot(border, at),
-        mix: (at - border + HOLD) / (2 * HOLD),
-      };
+    const next = Math.round(at);
+    const key = `${at.toFixed(3)} ${Math.round(scrollY)} ${looks.map((look) => look.opacity).join()}`;
+    if (next > 0 && next < stations.length && Math.abs(at - next) < HOLD) {
+      const mix = (at - next + HOLD) / (2 * HOLD),
+        to = shot(next, at);
+      // the building is raised from the ground; the other scenes grow out of the cell
+      if (stations[next]!.dataset.station === "institute") to.view.rise = mix;
+      return { key, from: shot(next - 1, at), to, mix };
+    }
     return {
       key,
-      from: shot(Math.min(stations.length - 1, Math.floor(at)), at),
+      from: shot(now, at),
     };
   };
 }
@@ -151,7 +190,7 @@ function play(host: HTMLElement, direct: Direct): void {
     (block) => {
       const nodes: Node[] = [];
       collect(block, nodes);
-      return { block, nodes };
+      return { look: getComputedStyle(block), nodes };
     },
   );
   const range = document.createRange();
@@ -250,19 +289,8 @@ function play(host: HTMLElement, direct: Direct): void {
     const box = canvas.getBoundingClientRect(),
       cell = box.width / cols,
       reach = QUIET + FADE;
-    for (const { block, nodes } of words) {
-      // on the home page the words leave before the drawing changes behind them
-      let there = 1;
-      if (block.matches(".stop:not(:last-of-type) > .hold")) {
-        // words taller than the window leave later, so that their end can be read
-        const edge = block.offsetHeight > innerHeight + 1 ? 0.6 : 1,
-          gone = edge * innerHeight - block.getBoundingClientRect().bottom;
-        // a link reached with the keyboard keeps its words
-        if (!block.querySelector(":focus-visible"))
-          there = 1 - clamp(gone / (LEAVE * innerHeight));
-        block.style.pointerEvents = there ? "" : "none";
-        block.style.opacity = there < 1 ? there.toFixed(2) : "";
-      }
+    for (const { look, nodes } of words) {
+      const there = Number(look.opacity);
       if (!there) continue;
       for (const node of nodes) {
         // text is measured by its lines, so the clearing follows their ragged ends
@@ -357,7 +385,8 @@ function play(host: HTMLElement, direct: Direct): void {
 
   function tick(now: number): void {
     frame = requestAnimationFrame(tick);
-    if (now - then < 1000 / 30 - 2) return;
+    // the scene and the words settle within a second of the last scroll
+    if (now - then < 1000 / (now - scrolled < 1000 ? 60 : 30) - 3) return;
     const dt = Math.min(0.1, (now - then) / 1000);
     then = now;
     draw(dt);

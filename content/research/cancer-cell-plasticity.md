@@ -6,9 +6,9 @@ summary: >-
   transition, and how this affects progression and response to treatment.
 ---
 
-Cancer cells differ from one another, and they can change state, which is called plasticity. We study how these differences and this ability to change affect tumour progression, metastatic spread and response to treatment.
+Cancer cells within a tumour are heterogeneous and can switch between cellular states, a property known as plasticity. We study how heterogeneity and plasticity shape tumour progression, metastatic spread and response to treatment.
 
-One such change is epithelial–mesenchymal transition: cells that were tightly joined to their neighbours loosen these ties and become more mobile.
+One example is epithelial–mesenchymal transition, in which cancer cells loosen their contacts with neighbouring cells and become more motile.
 
 ## Research questions
 

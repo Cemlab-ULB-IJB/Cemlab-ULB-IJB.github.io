@@ -8,7 +8,7 @@ import {
   SY,
   type Frame,
 } from "./render.ts";
-import { anchor } from "./world/common.ts";
+import { anchor, sm } from "./world/common.ts";
 import { SCENES, type Scene, type View } from "./world/index.ts";
 
 export type SceneName = keyof typeof SCENES;
@@ -75,8 +75,8 @@ export interface Shot {
 }
 
 /**
- * Draws one scene, or two with the second growing out of the travelling cell,
- * into a character code and a palette index per cell.
+ * Draws one scene, or two with the second growing out of the travelling cell or
+ * raised from the ground, into a character code and a palette index per cell.
  */
 export function createPainter(cols: number, rows: number) {
   const n = cols * rows,
@@ -131,6 +131,22 @@ export function createPainter(cols: number, rows: number) {
       }
     }
   }
+
+  /** Puts `next` in front of `frame`, which thins out around it. */
+  function raise(light: boolean, k: number): void {
+    const left = 1 - sm(0, 0.75, k);
+    for (let at = 0; at < frame.lum.length; at++) {
+      if (next.z[at]! < 1e8) {
+        frame.lum[at] = next.lum[at]!;
+        frame.cov[at] = next.cov[at]!;
+        frame.hue[at] = next.hue[at]!;
+        frame.id[at] = next.id[at]!;
+      } else if (light && frame.id[at]! >= 0) frame.cov[at]! *= left;
+      else frame.lum[at]! *= left;
+    }
+    for (let cell = 0; cell < n; cell++)
+      if (next.stamp[cell]) frame.stamp[cell] = next.stamp[cell]!;
+  }
   return {
     cols,
     rows,
@@ -140,7 +156,8 @@ export function createPainter(cols: number, rows: number) {
       from.scene(frame, time, from.view);
       if (to && k > 0) {
         to.scene((next ??= createFrame(cols, rows)), time, to.view);
-        engulf(time, k);
+        if (to.view.rise === undefined) engulf(time, k);
+        else raise(light, k);
       }
       resolve(frame, light, chars, colors);
     },

@@ -20,7 +20,8 @@
   --text-h2: clamp(1.5rem, 2.4vw, 2rem);
   --text-h1: clamp(min(3rem, 13vw), 8vw, 6.5rem);
   --text-question: clamp(1.75rem, min(4vw, 6.4svh), 3.5rem);
-  --nav: 72px;
+  --nav: 4.5rem;
+  --change: 60svh; /* scroll between two stops of the home page */
   --space-s: 0.75rem;
   --space-m: 1.5rem;
   --space-l: 2.5rem;
@@ -49,6 +50,8 @@ body {
 html {
   background: var(--paper);
   color: var(--ink);
+  /* everything grows a little on screens wider than a laptop's */
+  font-size: max(100%, calc(100% + (min(100vw, 2560px) - 1440px) * 0.008));
 }
 body {
   margin: 0;
@@ -110,7 +113,7 @@ a[href^="mailto:"] {
   overflow-wrap: anywhere;
 }
 .wrap {
-  width: min(100% - 2 * var(--gutter), 1280px);
+  width: min(100% - 2 * var(--gutter), 80rem);
   margin-inline: auto;
 }
 .row {
@@ -168,7 +171,7 @@ a[href^="mailto:"] {
 }
 .brand img {
   width: auto;
-  height: 48px;
+  height: 3rem;
 }
 :root[data-theme="dark"] .on-light,
 :root[data-theme="light"] .on-dark {
@@ -237,6 +240,10 @@ body:not(:has(canvas)) [data-motion-toggle] {
   color: var(--ink-2);
   cursor: pointer;
 }
+.tool svg {
+  width: 1.125rem;
+  height: auto;
+}
 .tool:hover {
   color: var(--accent);
 }
@@ -263,6 +270,21 @@ html:not(.js) .progress,
   position: relative;
   min-height: 165svh;
 }
+/* each stop lies under the end of the one before, so the words stand still while
+   the drawing changes: the window, the stop, and the changes before and after it */
+.pinned .stop {
+  min-height: calc(185svh + 2 * var(--change));
+}
+.pinned .stop-lab {
+  min-height: calc(165svh + var(--change));
+}
+.pinned .stop-institute {
+  min-height: calc(140svh + var(--change));
+}
+.pinned .stop + .stop {
+  margin-top: calc(-100svh - var(--change));
+  scroll-margin-top: calc(-1 * var(--change));
+}
 .hold {
   position: sticky;
   top: 0;
@@ -272,6 +294,30 @@ html:not(.js) .progress,
   align-items: flex-start;
   min-height: 100svh;
   padding-block: calc(var(--nav) + var(--space-m)) var(--space-l);
+}
+/* the words of one stop go, then those of the next come, with the drawing already changing */
+.pinned .hold {
+  transition:
+    opacity 0.4s 0.15s ease-out,
+    translate 0.5s 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pinned .hold[data-away] {
+  --side: 1;
+  opacity: 0;
+  translate: 0 calc(var(--side) * 20px);
+  /* hidden words wait where a search or the Tab key scrolls into their own stop */
+  transform: translateY(calc(var(--side) * 90svh));
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    translate 0.2s,
+    transform 0s 0.2s;
+}
+.pinned .hold[data-away="before"] {
+  --side: -1;
+}
+:root[data-motion="paused"] .pinned .hold {
+  translate: none;
 }
 html:not(.js) .stop {
   min-height: 0;
@@ -306,12 +352,13 @@ html:not(.js) .hold {
 }
 .lead,
 .summary {
-  font-size: var(--text-lead);
+  max-width: min(38rem, 100%);
+  font-size: clamp(1.1875rem, 2.9svh, 1.375rem);
   line-height: 1.5;
 }
 .caption {
   margin: var(--space-l) 0 0;
-  font-size: var(--text-small);
+  font-size: var(--text);
 }
 .actions {
   display: flex;
@@ -324,7 +371,7 @@ html:not(.js) .hold {
 .quiet-action {
   display: inline-flex;
   align-items: center;
-  min-height: 48px;
+  min-height: 3rem;
 }
 .button {
   padding-inline: var(--space-m);
@@ -349,12 +396,12 @@ html:not(.js) .hold {
 /* its own rule, or the minifier folds it into a shorthand no browser reads */
 .stop-plasticity.stop .hold h2 {
   animation-timeline: --plasticity;
-  animation-range: contain;
+  animation-range: contain 30% contain 70%;
 }
 @keyframes harden {
   from {
-    font-weight: 200;
-    letter-spacing: -0.01em;
+    font-weight: 400;
+    letter-spacing: -0.02em;
   }
   to {
     font-weight: 900;
@@ -363,7 +410,7 @@ html:not(.js) .hold {
 }
 .hold .question {
   max-width: 14em;
-  margin: var(--space-xl) 0 0;
+  margin: min(var(--space-xl), 9svh) 0 0;
   font-size: var(--text-question);
   font-weight: 500;
   line-height: 1.08;
@@ -394,7 +441,7 @@ html:not(.js) .hold {
 }
 .stop-circulation .hold h2 {
   max-width: 100%;
-  width: 34rem;
+  width: min(34rem, 60svh);
 }
 
 /* institute: where the lab is */
@@ -441,7 +488,7 @@ html:not(.js) .hold {
 .hub {
   display: block;
   margin-bottom: var(--space-l);
-  width: min(100%, 260px);
+  width: min(100%, 20rem);
   height: auto;
 }
 /* the logo's dark lettering needs its own white ground */
@@ -726,11 +773,12 @@ article > .split {
   list-style: none;
 }
 .papers li + li {
-  margin-top: var(--space-l);
+  margin-top: var(--space-m);
 }
 .papers h3 {
-  max-width: 30em;
-  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  max-width: 36em;
+  margin: 0 0 0.25em;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
   line-height: 1.2;
   letter-spacing: -0.015em;
 }
@@ -755,12 +803,15 @@ article > .split {
   overflow-wrap: anywhere;
 }
 .year {
-  margin-top: var(--space-l);
-  padding-top: var(--space-l);
+  margin-top: var(--space-m);
+  padding-top: var(--space-m);
   border-top: 1px solid var(--rule);
 }
-.body + .year {
-  margin-top: var(--space-xl);
+.more {
+  margin-top: var(--space-m);
+}
+.more > * {
+  grid-column: 2;
 }
 :target {
   scroll-margin-top: calc(var(--nav) + var(--space-m));
@@ -925,7 +976,7 @@ article > .split {
 /* keep the progress mark clear of the text */
 @media (min-width: 720px) and (max-width: 1439px) {
   .home .wrap {
-    width: min(100% - 2 * 56px, 1280px);
+    width: min(100% - 2 * 56px, 80rem);
   }
 }
 @media (max-width: 859px) {

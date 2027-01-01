@@ -27,6 +27,23 @@ test("every scene draws at time 0, wide and narrow, dark and light", () => {
   }
 });
 
+test("the building rises from the ground in front of a fading scene", () => {
+  const painter = createPainter(206, 65);
+  const top = (rise: number) => {
+    painter.paint(
+      false,
+      0,
+      { scene: SCENES.circulation(), view: { progress: 1, pointer: null } },
+      { scene: SCENES.institute(), view: { progress: 0, pointer: null, rise } },
+      rise,
+    );
+    return Math.floor(painter.chars.findIndex((c) => c !== 32) / 206);
+  };
+  // from 0.75 on nothing is left of the scene before
+  const rows = [0.75, 0.85, 1].map(top);
+  assert.ok(rows[0]! > rows[1]! && rows[1]! > rows[2]!, `tops at ${rows}`);
+});
+
 test("full cells get heavy glyphs, half cells edge glyphs", () => {
   const glyph = (...s: number[]) => String.fromCharCode(match(s));
   assert.match(glyph(1, 1, 1, 1, 1, 1), /[#@$MW8%&B]/);

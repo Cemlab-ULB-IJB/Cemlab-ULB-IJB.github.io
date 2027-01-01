@@ -3,9 +3,12 @@
 - id: cytokine-mrna-lymphoid-organs
   title: Delivering cytokine mRNA to secondary lymphoid organs for robust cancer immunotherapy
   summary: >-
-    Nanoparticles bring mRNA, a genetic instruction, to immune cells in the spleen and
-    lymph nodes. The cells then make interleukin-2, a signalling protein of the immune
-    system. In mice, this slowed the growth of melanoma and colon tumours.
+    Apolipoprotein nanoparticles deliver mRNA encoding cytokines, such as
+    interleukin-2 (IL-2), to monocytes in secondary lymphoid organs. In mice, this led
+    to sustained IL-2 production in the spleen and lymph nodes and significantly
+    inhibited tumour growth in melanoma and colon cancer models. Results in non-human
+    primates and in immune cells from cancer patients support its translational
+    potential.
   authors: Anbergen T, van Elsas Y, Hofstraat SRJ, …, Karras P, …, van der Meel R, Mulder WJM (44 authors)
   venue: Research Square
   year: 2026
@@ -24,8 +27,10 @@
 - id: genetic-non-genetic-drivers
   title: Decoding the interplay between genetic and non-genetic drivers of metastasis
   summary: >-
-    To reach a distant organ, a cancer cell needs several abilities. This review looks at
-    how genetic and non-genetic changes act together to provide them.
+    Disseminating tumour cells acquire multiple competencies on their way to distant
+    organs. This review discusses how genetic and non-genetic processes act in concert
+    to confer them, and how single-cell multi-omics and barcoding can inform
+    innovative paths for the early detection and interception of metastasis.
   authors: Karras P, Black JRM, McGranahan N, Marine JC
   venue: Nature
   year: 2024
@@ -37,9 +42,11 @@
 - id: perivascular-niches
   title: "Perivascular niches: critical hubs in cancer evolution"
   summary: >-
-    The perivascular niche is the space around a tumour’s blood vessels. This review
-    describes how cells that meet there help cancer to evade the immune system, to lie
-    dormant and to spread.
+    Tumours are heterogeneous ecosystems in which malignant, stromal and immune cells
+    communicate. This review presents the perivascular niche as a cellular hub, where
+    dynamic interactions promote cancer stemness, immune evasion, dormancy and
+    metastatic spread, and discusses how these findings may be exploited
+    therapeutically.
   authors: Nowosad A, Marine JC, Karras P
   venue: Trends in Cancer
   year: 2023
@@ -51,9 +58,11 @@
 - id: melanoma-hierarchy
   title: A cellular hierarchy in melanoma uncouples growth and metastasis
   summary: >-
-    This study in a mouse model of melanoma suggests that the cells that feed a
-    tumour’s growth and the cells that start metastases are two different groups.
-    Those that spread change their identity on the way to other organs.
+    Mouse genetics, single-cell and spatial transcriptomics, lineage tracing and
+    quantitative modelling provide evidence of a hierarchical model of melanoma
+    growth. Tumorigenic competence is associated with a perivascular niche, while a
+    distinct pool of mesenchymal-like cells initiates metastasis and switches identity
+    while disseminating to secondary organs.
   authors: Karras P, Bordeu I, Pozniak J, …, Rambow F, Marine JC (32 authors)
   venue: Nature
   year: 2022
@@ -65,9 +74,11 @@
 - id: melanoma-endothelial-transdifferentiation
   title: Disseminated Melanoma Cells Transdifferentiate into Endothelial Cells in Intravascular Niches at Metastatic Sites
   summary: >-
-    Some melanoma cells that reach another organ stay inside its blood vessels, stop
-    dividing and take on features of the cells that line the vessels. The evidence comes
-    from mice and from patient biopsies.
+    Lineage tracing, advanced imaging and single-cell RNA sequencing in a mouse model
+    of metastatic melanoma identify quiescent melanoma cells in intravascular niches
+    that acquire endothelial cell features. Biopsies of human metastases provide
+    further evidence of this transdifferentiation, which may contribute to dormancy
+    and represents a putative target for therapies.
   authors: Li X, Karras P, Torres R, Rambow F, van den Oord J, Marine JC, Kos L
   venue: Cell Reports
   year: 2020
@@ -78,8 +89,11 @@
 - id: p62-melanoma
   title: p62/SQSTM1 Fuels Melanoma Progression by Opposing mRNA Decay of a Selective Set of Pro-metastatic Factors
   summary: >-
-    In melanoma, the protein p62 slows the breakdown of certain mRNAs. These
-    mRNAs carry the instructions for factors that promote metastasis.
+    In melanoma, p62/SQSTM1 extends the mRNA half-life of a spectrum of pro-metastatic
+    factors, including FERMT2. It recruits a selected set of RNA-binding proteins,
+    with IGF2BP1 as a key partner. Validation in clinical biopsies and mouse models
+    supports these findings, and patient data identify p62 and FERMT2 as adverse
+    determinants of disease-free survival.
   authors: Karras P, Riveiro-Falkenbach E, Cañón E, …, Rodríguez-Peralto JL, Soengas MS (18 authors)
   venue: Cancer Cell
   year: 2019

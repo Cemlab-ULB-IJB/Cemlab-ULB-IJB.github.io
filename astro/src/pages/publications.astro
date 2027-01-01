@@ -1,7 +1,6 @@
 ---
 import { getCollection, getEntry, render } from "astro:content";
 
-import Ascii from "../components/Ascii.astro";
 import Papers from "../components/Papers.astro";
 import Base from "../layouts/Base.astro";
 
@@ -15,14 +14,8 @@ const resources = await getCollection("resources");
 ---
 
 <Base title={page.data.title} description={page.data.description}>
-  <div class="scene-head">
-    <Ascii scene="colony" />
-    <div class="wrap" data-words>
-      <h1>{page.data.title}</h1>
-    </div>
-  </div>
-  <div class="wrap body">
-    <Content />
+  <div class="wrap page-head">
+    <h1>{page.data.title}</h1>
   </div>
   {years.map((year) => (
     <section class="wrap split year">
@@ -30,6 +23,11 @@ const resources = await getCollection("resources");
       <Papers papers={publications.filter(({ data }) => data.year === year)} />
     </section>
   ))}
+  <div class="wrap split more">
+    <div>
+      <Content />
+    </div>
+  </div>
   <section class="wrap split year" id="resources">
     <h2>Software</h2>
     <ul class="papers">
