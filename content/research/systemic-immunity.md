@@ -7,9 +7,9 @@ summary: >-
 logo: systemic-immunity-logo
 ---
 
-We study immune responses beyond the tumour, including how immune cells move between tissues, for example from the blood to the lymph nodes, and what underlies resistance to immunotherapy in metastatic cancer.
+We study immune responses beyond the tumour: how circulating immune cells change, how they move between the blood, lymphoid organs and tumour sites, and how these responses relate to immunotherapy in metastatic cancer.
 
-Immunotherapy helps the immune system to act against cancer. Immune checkpoint blockade, one form of it, releases a brake on immune cells. Some cancers never respond to it (primary resistance). Others respond at first and then stop responding (acquired resistance).
+Immune checkpoint blockade lifts inhibitory signals that restrain T cells. By studying primary and acquired resistance, we aim to understand what allows immunotherapy to work.
 
 ## Research questions
 

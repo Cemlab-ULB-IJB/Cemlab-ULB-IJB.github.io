@@ -6,9 +6,9 @@ summary: >-
   extracellular matrix.
 ---
 
-Tumour cells share their surroundings with immune cells and with stromal cells, which form an organ’s supporting tissue. Between them lies the extracellular matrix, a mesh of proteins that holds tissue together. We study how tumour cells and this local environment influence one another.
+Tumour cells share their microenvironment with stromal and immune cells, embedded in the extracellular matrix. We study how tumour cells and this local environment shape one another, from interactions with stromal and immune cells to remodelling of the matrix.
 
-We also ask what this means for the spread of cancer: how cells leave the tumour (dissemination) and how they settle in another organ (colonisation).
+These interactions also influence metastasis: how cells disseminate from the primary tumour and how they colonise distant organs.
 
 ## Research questions
 
