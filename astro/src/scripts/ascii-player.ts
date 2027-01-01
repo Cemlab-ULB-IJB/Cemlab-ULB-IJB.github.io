@@ -19,7 +19,7 @@ import {
 import { isMotionPaused } from "./motion.ts";
 
 /** Width of a cell in CSS pixels, finer on phones and tablets; it is twice as tall. */
-const cellFor = (width: number) => (width < 720 ? 4 : width < 1000 ? 5 : 7);
+const cellFor = (width: number) => (width < 720 ? 4 : width < 1000 ? 5 : 6);
 /** Seconds without movement until the pointer counts as gone. */
 const IDLE = 3000;
 /** Where the story of a scene rests until the reader moves on. */
@@ -356,6 +356,8 @@ function play(host: HTMLElement, direct: Direct): void {
     hidden: Uint8Array | undefined,
     // what the canvas holds in each cell: shade, colour and character; 0 for nothing
     shown = new Uint32Array(0),
+    // the cells that change in this frame
+    changed = new Uint8Array(0),
     made = new Uint8Array(0);
   // the lines of words the shades were worked out for: five numbers each
   let cleared: number[] | undefined;
@@ -400,7 +402,9 @@ function play(host: HTMLElement, direct: Direct): void {
     p.paint(light, time, from, to, mix, hidden);
     const gw = cellWidth,
       gh = 2 * gw;
-    let alpha = 0;
+    let alpha = 0,
+      wiped = 0;
+    // what goes is cleared first, neighbours in one stroke: a stroke costs more than its width
     for (let i = 0; i < p.chars.length; i++) {
       const color = p.colors[i]!,
         strength =
@@ -408,13 +412,30 @@ function play(host: HTMLElement, direct: Direct): void {
         char = p.chars[i]!,
         cell =
           char === 32 || !strength ? 0 : (strength << 16) | (color << 8) | char;
-      if (cell === shown[i]) continue;
-      const x = (i % p.cols) * gw,
-        y = Math.floor(i / p.cols) * gh;
+      changed[i] = cell === shown[i] ? 0 : 1;
       // most cells that change held nothing: there is nothing to clear
-      if (shown[i]) ctx.clearRect(x, y, gw, gh);
+      if (changed[i] && shown[i]) wiped++;
+      const x = i % p.cols;
+      if (wiped && (!changed[i] || !shown[i] || x === p.cols - 1)) {
+        const end = changed[i] && shown[i] ? x + 1 : x;
+        ctx.clearRect(
+          (end - wiped) * gw,
+          Math.floor(i / p.cols) * gh,
+          wiped * gw,
+          gh,
+        );
+        wiped = 0;
+      }
       shown[i] = cell;
-      if (!cell) continue;
+    }
+    for (let i = 0; i < shown.length; i++) {
+      const cell = shown[i]!;
+      if (!changed[i] || !cell) continue;
+      const strength = cell >> 16,
+        color = (cell >> 8) & 255,
+        char = cell & 255,
+        x = (i % p.cols) * gw,
+        y = Math.floor(i / p.cols) * gh;
       const glyph = char - 32,
         slot = color * 95 + glyph;
       if (!made[slot]) {
@@ -542,6 +563,7 @@ function play(host: HTMLElement, direct: Direct): void {
     shade = new Uint8Array(cells);
     coralShade = new Uint8Array(cells);
     shown = new Uint32Array(cells);
+    changed = new Uint8Array(cells);
     cleared = undefined;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawn = undefined;
@@ -550,11 +572,11 @@ function play(host: HTMLElement, direct: Direct): void {
 
   function resize(): void {
     const dpr = Math.min(3, devicePixelRatio || 1);
-    // whole cells that cover the box, about 18500 at most: on large screens they grow
+    // whole cells that cover the box, about 26000 at most: on large screens they grow
     const width = Math.ceil(
       Math.max(
         Math.round(cellFor(host.clientWidth) * dpr),
-        dpr * Math.sqrt((host.clientWidth * host.clientHeight) / 37000),
+        dpr * Math.sqrt((host.clientWidth * host.clientHeight) / 52000),
       ),
     );
     const cols = Math.ceil((host.clientWidth * dpr) / width);
