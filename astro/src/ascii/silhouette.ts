@@ -27,7 +27,7 @@ export function silhouette(n: number, light = false): Frame {
     hue = [Hue.slate, Hue.deep, Hue.teal][n % 3]!;
   const skull = (x: number, y: number) => {
     x -= COLS / 2 + turn * 0.8;
-    y -= 15;
+    y -= 16.5;
     let d = join(
       oval(x + turn * 0.5, y + 1.2, 8.6 + hair * 0.3, 8.6 + hair),
       oval(x - turn * 0.5, y - 3, 6.6, 7.4),
@@ -45,15 +45,15 @@ export function silhouette(n: number, light = false): Frame {
     const X = x - COLS / 2 - turn * 3;
     m.h = 20 + puff(d, 7);
     // the hair is darker than the face
-    m.a = 0.45 + 0.55 * sm(-0.7, 0.7, y - 12 + 0.07 * X * X);
+    m.a = 0.45 + 0.55 * sm(-0.7, 0.7, y - 13.5 + 0.07 * X * X);
     m.hue = hue;
     m.cov = 1;
   });
   relief(f, (x, y, m) => {
     const X = Math.abs(x - COLS / 2),
-      neck = Math.hypot(Math.max(0, X - 3.6), Math.max(0, y - 29)) - 1.8,
-      chest = oval(X, y - 44.5 - drop, 19, 15.5);
-    const d = join(y > 18 ? neck : 9, chest, 6);
+      neck = Math.hypot(Math.max(0, X - 3.8), Math.max(0, y - 29)) - 1.8,
+      chest = oval(X, y - 44 - drop, 19, 15.5);
+    const d = join(y > 19 ? neck : 9, chest, 6);
     if (d >= 0) return;
     m.h = puff(d, 13);
     // under the chin lies the head's shadow
