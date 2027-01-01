@@ -19,10 +19,21 @@ const papers = Astro.props.papers.toSorted((a, b) => b.data.year - a.data.year);
           data.title
         )}
       </h3>
-      {data.summary && <p>{data.summary}</p>}
+      {data.summary && (
+        // joiners keep "interleukin-2" and "pro-metastatic" on one line
+        <p>
+          {data.summary.replace(
+            /\b(interleukin|IL|pro|non|disease)-(?=\w)/g,
+            "$1-\u2060",
+          )}
+        </p>
+      )}
       <p
         class="muted small"
-        set:html={data.authors.replace("Karras P", "<strong>$&</strong>")}
+        // initials stay with their name
+        set:html={data.authors
+          .replace(/ (?=[A-Z]{1,3}(?:,|$| \())/g, "\u00a0")
+          .replace(/Karras\sP/, "<strong>$&</strong>")}
       />
       <p class="muted small">
         <cite>{data.venue}</cite>, {data.year}.{data.type && ` ${data.type}.`}{" "}

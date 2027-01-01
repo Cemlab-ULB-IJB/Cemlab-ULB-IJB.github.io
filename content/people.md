@@ -1,4 +1,4 @@
 ---
 title: "People"
-description: "Panagiotis Karras leads the Cancer Ecosystems and Metastasis Lab in Brussels. Meet the group leader."
+description: "The people of the Cancer Ecosystems and Metastasis Lab in Brussels, led by Panagiotis Karras."
 ---

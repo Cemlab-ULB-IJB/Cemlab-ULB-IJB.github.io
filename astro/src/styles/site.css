@@ -172,6 +172,7 @@ a[href^="mailto:"] {
 .brand img {
   width: auto;
   height: 3rem;
+  margin-left: -0.27rem; /* the drawing inside has its own margin */
 }
 :root[data-theme="dark"] .on-light,
 :root[data-theme="light"] .on-dark {
@@ -198,6 +199,9 @@ a[href^="mailto:"] {
 }
 .nav a[aria-current] {
   color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
 }
 .nav-menu {
   display: none;
@@ -346,6 +350,15 @@ html:not(.js) .hold {
   min-height: 0;
   padding-block: var(--space-l);
 }
+/* without scripting the name comes before its drawing */
+html:not(.js) .stop-lab {
+  display: flex;
+  flex-direction: column-reverse;
+}
+html:not(.js) .stop-lab .hold {
+  width: min(100% - 2 * var(--gutter), max(80rem, 76vw));
+  padding-top: calc(var(--nav) + var(--space-l));
+}
 .hold > * {
   max-width: min(41.5rem, 100%);
 }
@@ -368,6 +381,11 @@ html:not(.js) .hold {
 }
 .hold h2 a:hover {
   color: var(--accent);
+}
+/* a joined word wider than the screen, with large text, may still break */
+.summary,
+.band p {
+  overflow-wrap: break-word;
 }
 .lead,
 .summary {
@@ -404,6 +422,7 @@ html:not(.js) .hold {
 }
 
 .hold .question {
+  text-wrap: balance;
   max-width: 17em;
   margin: min(var(--space-xl), 9svh) 0 0;
   font-size: clamp(1.375rem, min(2.7vw, 4.3svh), 2.5rem);
@@ -422,6 +441,17 @@ html:not(.js) .hold {
 }
 .hold .team-logo {
   max-height: min(11.25rem, 20.25svh);
+}
+/* a block around the picture, or the focus ring has nothing to draw on */
+:is(.hold, .band) h2 a:has(.team-logo) {
+  display: block;
+  width: fit-content;
+}
+:is(.hold, .band) h2 a:hover .team-logo {
+  opacity: 0.8;
+}
+:is(.hold, .band) h2 a:active .team-logo {
+  transform: translateY(1px);
 }
 :is(.hold, .band) h2:has(.team-logo) {
   max-width: 100%;
@@ -508,6 +538,9 @@ html:not(.js) .hold {
   content: "";
   width: 8px;
   height: 8px;
+  /* a small clearing, or the mark is lost among the characters */
+  background: var(--paper);
+  outline: 3px solid var(--paper);
   border: 1px solid var(--ink);
   border-radius: 50%;
 }
@@ -693,7 +726,7 @@ html:not(.js) :is(.band, .scene-head)::before {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   column-gap: var(--space-l);
-  align-items: start;
+  align-items: baseline;
   margin-top: var(--space-l);
 }
 .body > :is(p, ul) {
@@ -757,6 +790,7 @@ html:not(.js) :is(.band, .scene-head)::before {
 }
 /* each section: a rule across the page, then its name beside its content */
 .direction > .split {
+  align-items: baseline;
   margin-top: var(--space-xl);
   padding-top: var(--space-l);
   border-top: 1px solid var(--rule);
@@ -853,18 +887,12 @@ html:not(.js) :is(.band, .scene-head)::before {
 }
 
 /* people */
-/* the vw caps keep a long position whole when the reader's text is larger */
 .group > h2 {
   color: var(--ink);
-  font-size: min(clamp(2rem, 3.4vw, 3rem), 9vw);
+  font-size: var(--text-h2);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.035em;
-}
-@media (min-width: 860px) {
-  .group > h2 {
-    font-size: min(clamp(2rem, 3.4vw, 3rem), 4.4vw);
-  }
 }
 
 /* publications: year, paper, and on wide screens its summary beside it */
@@ -877,7 +905,6 @@ html:not(.js) :is(.band, .scene-head)::before {
 }
 .pub > h2 {
   margin: 0;
-  font-size: var(--text-h2);
 }
 .pub p:last-child {
   margin: 0;
@@ -1031,6 +1058,13 @@ html:not(.js) :is(.band, .scene-head)::before {
   margin: 0;
   padding-block: 0 var(--space-l);
 }
+.rows > h2 {
+  color: var(--ink);
+  font-size: var(--text-h2);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
 .places {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -1113,7 +1147,7 @@ html:not(.js) :is(.band, .scene-head)::before {
     margin-top: var(--space-m);
   }
   .rows > h2 {
-    padding: 0;
+    padding: 0 0 var(--space-s);
   }
 }
 /* phones and upright tablets: words at the bottom, drawing above */
@@ -1140,6 +1174,7 @@ html:not(.js) :is(.band, .scene-head)::before {
   }
   .brand img {
     height: min(2.25rem, 11vw); /* large text must leave the menu its room */
+    margin-left: -0.2rem;
   }
   .hold .team-logo {
     max-height: min(8.1rem, 21vw);

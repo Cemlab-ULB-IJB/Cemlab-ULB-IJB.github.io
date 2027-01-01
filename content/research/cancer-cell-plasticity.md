@@ -2,7 +2,7 @@
 title: "Cancer Cell Plasticity"
 weight: 10
 summary: >-
-  How cancer cells switch states, including through epithelial–mesenchymal
+  How cancer cells switch states, including through epithelial–⁠mesenchymal
   transition, and how this affects progression and response to treatment.
 logo: cancer-cell-plasticity-logo
 ---
