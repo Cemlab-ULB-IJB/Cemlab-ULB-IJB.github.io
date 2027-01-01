@@ -1,0 +1,21 @@
+---
+import { getEntry, render } from "astro:content";
+
+import Directions from "../../components/Directions.astro";
+import Base from "../../layouts/Base.astro";
+
+const page = (await getEntry("pages", "research/_index"))!;
+const { Content } = await render(page);
+---
+
+<Base title={page.data.title}>
+  <div class="wrap page-head">
+    <h1>{page.data.title}</h1>
+    <div class="prose intro">
+      <Content />
+    </div>
+  </div>
+  <div class="wrap section">
+    <Directions level="h2" />
+  </div>
+</Base>

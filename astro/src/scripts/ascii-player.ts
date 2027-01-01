@@ -18,6 +18,8 @@ export function initScenes(): void {
 }
 
 function initScene(band: HTMLElement): void {
+  // the phone still is for before this script runs, and for without it
+  band.querySelector(".ascii-phone")?.remove();
   const screen = requireElement(band, ".ascii-screen");
   const layers = [...screen.querySelectorAll("pre")];
   const first = requireElement<HTMLPreElement>(screen, "pre");

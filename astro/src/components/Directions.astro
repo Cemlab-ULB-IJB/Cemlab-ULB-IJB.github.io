@@ -1,0 +1,32 @@
+---
+/** One row for each research direction; the drawing grows with its subject. */
+import { getDirections, SCENE_OF } from "../directions.ts";
+import Ascii from "./Ascii.astro";
+
+interface Props {
+  level: "h2" | "h3";
+}
+
+const Heading = Astro.props.level;
+const directions = await getDirections();
+/** Size of each still: a cell, its surroundings, the whole body. */
+const sizes = [
+  { columns: 76, rows: 25, phone: { columns: 72, rows: 26 } },
+  { columns: 108, rows: 33, phone: { columns: 72, rows: 26 } },
+  { columns: 192, rows: 38, phone: { columns: 72, rows: 38 } },
+];
+---
+
+<div class="directions">
+  {directions.map(({ id, data }, i) => (
+    <article class="direction">
+      <Ascii scene={SCENE_OF[id]!} {...sizes[i]!} />
+      <div class="direction-text">
+        <Heading>
+          <a href={`/research/${id}/`}>{data.title}</a>
+        </Heading>
+        <p>{data.summary}</p>
+      </div>
+    </article>
+  ))}
+</div>

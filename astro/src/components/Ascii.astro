@@ -2,7 +2,8 @@
 /**
  * An ASCII scene, decoration only. One still is drawn at build time, so it
  * shows without scripting; src/scripts/ascii-player.ts then plays it at the
- * size of the band. The page sets the band's height and character size.
+ * size of the band. A second, narrower still serves phones. The page sets the
+ * band's height and character size.
  */
 import { snapshot } from "ascii.rest/kit";
 
@@ -14,15 +15,21 @@ interface Props {
   /** Size of the still, in characters. */
   columns: number;
   rows: number;
+  /** Size of the still on a phone. */
+  phone: { columns: number; rows: number };
 }
 
-const { scene, columns, rows } = Astro.props;
-const still = snapshot(createScene(scene, columns, rows).piece, 0);
-const texts = splitByInk(still.text, still.color ?? []);
+const { scene, columns, rows, phone } = Astro.props;
+const stills = [{ columns, rows }, phone].map((size) => {
+  const still = snapshot(createScene(scene, size.columns, size.rows).piece, 0);
+  return splitByInk(still.text, still.color ?? []);
+});
 ---
 
 <div class="ascii" data-scene={scene} aria-hidden="true">
-  <div class="ascii-screen">
-    {texts.map((text, i) => <pre class={`a-${INKS[i]}`}>{text}</pre>)}
-  </div>
+  {stills.map((texts, i) => (
+    <div class:list={["ascii-screen", { "ascii-phone": i }]}>
+      {texts.map((text, ink) => <pre class={`a-${INKS[ink]}`}>{text}</pre>)}
+    </div>
+  ))}
 </div>

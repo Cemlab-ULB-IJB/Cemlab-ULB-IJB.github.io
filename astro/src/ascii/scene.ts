@@ -1,5 +1,6 @@
 import { piece, type KitPiece } from "ascii.rest/kit";
 
+import { PALETTE } from "./inks.ts";
 import { cascade } from "./scenes/cascade.ts";
 import { ecosystem } from "./scenes/ecosystem.ts";
 import { immunity } from "./scenes/immunity.ts";
@@ -36,13 +37,16 @@ export function createScene(
   let last = 0;
   const player: Player = {
     pointer: null,
-    piece: piece({ name, cols: columns, rows, fps: 30 }, (time, surface) => {
-      // the clock starts over after a pause
-      const dt = clamp(time - last, 0, 0.05);
-      last = time;
-      const stage = clipStage(surface, columns, rows);
-      scene.frame(stage, time, dt, player.pointer);
-    }),
+    piece: piece(
+      { name, cols: columns, rows, fps: 30, palette: PALETTE },
+      (time, surface) => {
+        // the clock starts over after a pause
+        const dt = clamp(time - last, 0, 0.05);
+        last = time;
+        const stage = clipStage(surface, columns, rows);
+        scene.frame(stage, time, dt, player.pointer);
+      },
+    ),
   };
   return player;
 }

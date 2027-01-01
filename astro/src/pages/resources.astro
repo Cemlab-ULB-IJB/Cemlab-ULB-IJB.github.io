@@ -1,0 +1,35 @@
+---
+import { getCollection } from "astro:content";
+
+import Base from "../layouts/Base.astro";
+
+const resources = await getCollection("resources");
+const categories = [
+  ...new Set(resources.map(({ data }) => data.category)),
+].sort();
+---
+
+<Base title="Resources">
+  <div class="wrap page-head">
+    <h1>Resources</h1>
+  </div>
+  <div class="wrap section prose">
+    {categories.map((category) => (
+      <section>
+        <h2>{category}</h2>
+        {resources
+          .filter(({ data }) => data.category === category)
+          .map(({ data }) => (
+            <>
+              <h3>
+                <a class="row" href={data.url}>
+                  {data.name}
+                </a>
+              </h3>
+              <p>{data.description}</p>
+            </>
+          ))}
+      </section>
+    ))}
+  </div>
+</Base>

@@ -1,0 +1,128 @@
+---
+import { getCollection } from "astro:content";
+
+import Ascii from "../../components/Ascii.astro";
+import { getDirections, SCENE_OF } from "../../directions.ts";
+import Base from "../../layouts/Base.astro";
+
+export async function getStaticPaths() {
+  const directions = await getDirections();
+  return directions.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, next: directions[(i + 1) % directions.length]! },
+  }));
+}
+
+const { entry, next } = Astro.props;
+// the bodies carry Hugo shortcodes, which only Hugo can run
+const body = entry.rendered!.html.replace(/<p>\{\{.*?\}\}<\/p>/gs, "");
+// except the team logo, which stands in for the title as on the Hugo site
+const logos = import.meta.glob<ImageMetadata>(
+  "../../../../assets/images/*-logo*.svg",
+  { eager: true, import: "default" },
+);
+const name = entry.body?.match(/team-logo "images\/([\w-]+)"/)?.[1];
+const logo = (suffix: string) =>
+  logos[`../../../../assets/images/${name}${suffix}.svg`]!.src;
+
+const related = ({ data }: { data: { research: string[] } }) =>
+  data.research.includes(entry.id);
+const people = await getCollection("people", related);
+const projects = await getCollection("projects", related);
+const publications = await getCollection("publications", related);
+const resources = await getCollection("resources", related);
+---
+
+<Base title={entry.data.title} description={entry.data.summary}>
+  <div class="scene-band">
+    <Ascii
+      scene={SCENE_OF[entry.id]!}
+      columns={240}
+      rows={30}
+      phone={{ columns: 81, rows: 37 }}
+    />
+  </div>
+  <article class="wrap research">
+    <h1>
+      {name ? (
+        <>
+          <img
+            class="team-logo on-dark"
+            src={logo("-dark")}
+            alt={entry.data.title}
+            width="1554"
+            height="648"
+          />
+          <img
+            class="team-logo on-light"
+            src={logo("")}
+            alt={entry.data.title}
+            width="1554"
+            height="648"
+          />
+        </>
+      ) : (
+        entry.data.title
+      )}
+    </h1>
+    <div class="prose body" set:html={body} />
+
+    <section class="prose">
+      <h2>Members</h2>
+      {people.length ? (
+        <ul class="plain">
+          {people.map(({ data }) => (
+            <li>
+              <a class="row" href="/people/">
+                {data.name}
+              </a>
+              <span class="muted">{data.position}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="muted">Team members will be listed here.</p>
+      )}
+    </section>
+
+    {projects.length > 0 && (
+      <section class="prose">
+        <h2>Projects</h2>
+        {projects.map(({ data }) => (
+          <>
+            <h3>
+              {data.url ? <a href={data.url}>{data.title}</a> : data.title}
+            </h3>
+            {data.description && <p>{data.description}</p>}
+          </>
+        ))}
+      </section>
+    )}
+    {publications.length > 0 && (
+      <section class="prose">
+        <h2>Relevant publications</h2>
+        {publications.map(({ data }) => (
+          <p>
+            {data.title} ({data.year})
+          </p>
+        ))}
+      </section>
+    )}
+    {resources.length > 0 && (
+      <section class="prose">
+        <h2>Relevant resources</h2>
+        {resources.map(({ data }) => (
+          <p>
+            <a href={data.url}>{data.name}</a>
+          </p>
+        ))}
+      </section>
+    )}
+  </article>
+
+  <nav class="wrap next" aria-label="Next research direction">
+    <p class="muted">Next direction</p>
+    <a href={`/research/${next.id}/`}>{next.data.title}</a>
+    <p class="muted">{next.data.summary}</p>
+  </nav>
+</Base>

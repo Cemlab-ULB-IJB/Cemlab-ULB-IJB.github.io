@@ -3,27 +3,15 @@
 import { requireElement, storePreference } from "./dom.ts";
 
 /** Colour of the browser's own frame around the page, by theme. */
-const FRAME_COLOURS = { dark: "#02080e", light: "#eef2f6" } as const;
+const FRAME_COLOURS = { dark: "#061417", light: "#f3f8f8" } as const;
 
 /**
  * Tells whether the light theme is on.
  *
  * @returns True if it is.
  */
-export function isLightTheme(): boolean {
+function isLightTheme(): boolean {
   return document.documentElement.dataset.theme === "light";
-}
-
-/**
- * Calls back whenever the theme changes.
- *
- * @param callback - Called after the change.
- */
-export function onThemeChange(callback: () => void): void {
-  new MutationObserver(callback).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-theme"],
-  });
 }
 
 /** Makes the theme button in the navigation work. */

@@ -1,33 +1,61 @@
 ---
+import { getCollection, getEntry } from "astro:content";
+
+import hub from "../../../assets/images/H-U-B_logo.svg";
 import Ascii from "../components/Ascii.astro";
+import Directions from "../components/Directions.astro";
+import Base from "../layouts/Base.astro";
+
+const home = (await getEntry("pages", "_index"))!.data;
+const affiliations = await getCollection("affiliations");
 ---
 
-<html data-theme="dark" data-motion="playing">
-  <body style="margin:0;background:#04141a">
-    <style is:global>
-      .ascii {
-        height: 360px;
-        overflow: hidden;
-      }
-      .ascii-screen {
-        position: relative;
-        width: max-content;
-        margin: auto;
-      }
-      .ascii pre {
-        margin: 0;
-        font: 11px/12px monospace;
-        color: #2aa;
-      }
-      .ascii pre + pre {
-        position: absolute;
-        inset: 0;
-      }
-    </style>
-    <Ascii scene="cascade" columns={160} rows={30} />
-    <script>
-      import { initScenes } from "../scripts/ascii-player.ts";
-      initScenes();
-    </script>
-  </body>
-</html>
+<Base description={home.description}>
+  <div class="hero-band">
+    <Ascii
+      scene="cascade"
+      columns={240}
+      rows={34}
+      phone={{ columns: 81, rows: 32 }}
+    />
+  </div>
+  <div class="hero wrap">
+    <div>
+      <h1>{home.title}</h1>
+      <p class="caption">{home.heroCaption}</p>
+    </div>
+    <div>
+      <p class="lead">{home.heroLead}</p>
+      <p class="actions">
+        {home.heroButtons.map(({ label, url }, i) => (
+          <a class={i ? "quiet-action" : "button"} href={url}>
+            {label}
+          </a>
+        ))}
+      </p>
+    </div>
+  </div>
+
+  <section class="wrap section">
+    <h2>Research directions</h2>
+    <Directions level="h3" />
+  </section>
+
+  <section class="wrap section affiliations">
+    <h2>Affiliations</h2>
+    <ul>
+      {affiliations.map(({ data }) => (
+        <li>
+          <a href={data.url}>{data.name}</a>
+        </li>
+      ))}
+    </ul>
+    <img
+      src={hub.src}
+      alt="H-U-B, Hôpital Universitaire de Bruxelles"
+      width="260"
+      height="75"
+      loading="lazy"
+    />
+  </section>
+</Base>

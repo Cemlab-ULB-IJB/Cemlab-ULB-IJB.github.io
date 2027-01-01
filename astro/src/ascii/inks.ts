@@ -13,6 +13,16 @@ export const Ink = {
   pale: 5,
 } as const;
 
+/** One colour per ink: the kit drops inks past the palette's length. CSS colours the page. */
+export const PALETTE = [
+  "#35606c",
+  "#17879b",
+  "#35b3a8",
+  "#6f97b3",
+  "#ef7f7d",
+  "#f2ead9",
+];
+
 /** Splits a frame into one text per ink, so CSS can colour each by theme. */
 export function splitByInk(text: string, colours: ArrayLike<number>): string[] {
   const layers = INKS.map(() => "");
