@@ -1,10 +1,17 @@
 ---
-/** The research index: one wide band for each direction, its drawing behind it. */
-import { getDirections, sceneOf } from "../directions.ts";
+/** One wide band for each direction, its drawing behind it. */
+import type { CollectionEntry } from "astro:content";
+
+import { sceneOf } from "../directions.ts";
 import Ascii from "./Ascii.astro";
 import DirectionTitle from "./DirectionTitle.astro";
 
-const directions = await getDirections();
+interface Props {
+  directions: CollectionEntry<"research">[];
+  label?: string;
+}
+
+const { directions, label } = Astro.props;
 ---
 
 {directions.map((entry) => (
@@ -13,6 +20,7 @@ const directions = await getDirections();
       <Ascii scene={sceneOf(entry.id)} />
     </div>
     <div class="wrap band-text" data-words>
+      {label && <p class="muted">{label}</p>}
       <h2>
         <a href={`/research/${entry.id}/`}>
           <DirectionTitle entry={entry} />

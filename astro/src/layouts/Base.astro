@@ -166,25 +166,27 @@ const current = (href: string) =>
       <slot />
     </main>
 
-    <footer class="foot wrap" data-words>
-      {!home && (
-        <p>
-          <span class="line">Cancer Ecosystems and Metastasis Lab</span>
+    <footer class="foot wrap split" data-words>
+      <p>
+        <span class="line">
+          © {new Date().getFullYear()} Cancer Ecosystems and Metastasis Lab
+        </span>
+        {!home && (
           <span class="line">
             Institut Jules Bordet and Université libre de Bruxelles
           </span>
+        )}
+      </p>
+      <p>
+        {!home && here !== "/contact/" && (
           <a class="row" href={`mailto:${email}`}>
             {email}
           </a>
-        </p>
-      )}
-      <nav aria-label="Footer">
-        {pages.map(({ href, label }) => (
-          <a href={href}>{label}</a>
-        ))}
-        <a href="https://github.com/Cemlab-ULB-IJB">GitHub</a>
-      </nav>
-      <p>© {new Date().getFullYear()} CEMLab</p>
+        )}
+        <a class="row" href="https://github.com/Cemlab-ULB-IJB">
+          GitHub
+        </a>
+      </p>
     </footer>
 
     <script>

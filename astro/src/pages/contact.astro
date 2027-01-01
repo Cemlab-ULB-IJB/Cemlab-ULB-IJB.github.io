@@ -12,9 +12,10 @@ const affiliations = await getCollection("affiliations");
 <Base title={page.data.title} description={page.data.description}>
   <div class="wrap page-head">
     <h1>{page.data.title}</h1>
-  </div>
-  <div class="wrap">
-    <p class="muted">Panagiotis Karras, Principal Investigator</p>
+    <p class="muted">
+      For collaboration and press, write to Panagiotis Karras, Principal
+      Investigator
+    </p>
     <p class="address">
       <a href={`mailto:${email}`}>{email}</a>
     </p>
@@ -28,8 +29,16 @@ const affiliations = await getCollection("affiliations");
         <h2>
           <a href={data.url}>{data.name}</a>
         </h2>
-        <p>{data.address}</p>
         <p class="muted">{data.note}</p>
+        <p>
+          <a
+            href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.address)}`}
+          >
+            {data.address.split(/, (.*)/, 2).map((part) => (
+              <span class="line">{part}</span>
+            ))}
+          </a>
+        </p>
       </div>
     ))}
   </section>

@@ -2,9 +2,15 @@
 import { getCollection } from "astro:content";
 
 import Ascii from "../../components/Ascii.astro";
+import Directions from "../../components/Directions.astro";
 import DirectionTitle from "../../components/DirectionTitle.astro";
 import Papers from "../../components/Papers.astro";
-import { getDirections, joinCell, sceneOf } from "../../directions.ts";
+import {
+  byPosition,
+  getDirections,
+  joinCell,
+  sceneOf,
+} from "../../directions.ts";
 import Base from "../../layouts/Base.astro";
 
 export async function getStaticPaths() {
@@ -20,7 +26,7 @@ const body = joinCell(entry.rendered!.html);
 
 const related = ({ data }: { data: { research: string[] } }) =>
   data.research.includes(entry.id);
-const people = await getCollection("people", related);
+const people = (await getCollection("people", related)).sort(byPosition);
 const projects = await getCollection("projects", related);
 const publications = await getCollection("publications", related);
 const resources = await getCollection("resources", related);
@@ -35,8 +41,8 @@ const resources = await getCollection("resources", related);
       </h1>
     </div>
   </div>
-  <article>
-    <div class="wrap body" set:html={body} />
+  <article class="direction">
+    <div class="wrap body opening" set:html={body} />
 
     {projects.length > 0 && (
       <section class="wrap split">
@@ -57,9 +63,9 @@ const resources = await getCollection("resources", related);
       <section class="wrap split">
         <div>
           <h2>Related papers</h2>
-          <p class="small">
-            <a href="/publications/">Publications</a>
-          </p>
+          <a class="row" href="/publications/">
+            All publications
+          </a>
         </div>
         <Papers papers={publications} />
       </section>
@@ -68,9 +74,12 @@ const resources = await getCollection("resources", related);
       <section class="wrap split">
         <h2>People</h2>
         <ul class="plain large">
-          {people.map(({ data }) => (
+          {people.map(({ id, data }) => (
             <li>
-              {data.name} <span class="muted">{data.position}</span>
+              <a class="row" href={`/people/${id}/`}>
+                {data.name}
+              </a>
+              <span class="muted">{data.position}</span>
             </li>
           ))}
         </ul>
@@ -90,11 +99,7 @@ const resources = await getCollection("resources", related);
     )}
   </article>
 
-  <nav class="wrap next" aria-label="Next research direction">
-    <p class="muted">Next direction</p>
-    <a href={`/research/${next.id}/`}>
-      <DirectionTitle entry={next} />
-    </a>
-    <p class="muted">{next.data.summary}</p>
+  <nav class="next" aria-label="Next research direction">
+    <Directions directions={[next]} label="Next direction" />
   </nav>
 </Base>

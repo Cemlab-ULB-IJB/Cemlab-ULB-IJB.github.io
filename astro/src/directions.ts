@@ -1,4 +1,4 @@
-import { getCollection, getEntry } from "astro:content";
+import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 
 /** The drawing of each research direction, by slug. */
 export const SCENE_OF = {
@@ -15,9 +15,11 @@ export async function getDirections() {
   return entries.sort((a, b) => a.data.weight - b.data.weight);
 }
 
-/** Keeps "T-cell" and "single-cell" on one line: a word joiner after the hyphen. */
+/** Keeps "T-cell", "single-cell" and "T cell" on one line. */
 export const joinCell = (text: string) =>
-  text.replace(/-(?=cell\b(?!-))/g, "-\u2060");
+  text
+    .replace(/-(?=cell\b(?!-))/g, "-\u2060")
+    .replace(/\bT (?=cells?\b)/g, "T\u00a0");
 
 /** The research questions: the bulleted lines of the content file. */
 export const questionsOf = (body = "") =>
@@ -26,3 +28,22 @@ export const questionsOf = (body = "") =>
 /** The address for every enquiry: the group leader's. */
 export const email = (await getEntry("people", "panagiotis-karras"))!.data
   .email!;
+
+// the first three, then any other position (""), then technical staff
+export const POSITIONS = [
+  "Principal Investigator",
+  "Postdoctoral researcher",
+  "PhD student",
+  "",
+  "Technical staff",
+];
+const rank = (position: string) =>
+  POSITIONS.includes(position)
+    ? POSITIONS.indexOf(position)
+    : POSITIONS.indexOf("");
+
+/** People in the order every list shows them: position, then name. */
+export const byPosition = (
+  { data: a }: CollectionEntry<"people">,
+  { data: b }: CollectionEntry<"people">,
+) => rank(a.position) - rank(b.position) || a.name.localeCompare(b.name);

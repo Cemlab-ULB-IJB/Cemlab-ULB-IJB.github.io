@@ -2,6 +2,7 @@
 import { getEntry, render } from "astro:content";
 
 import Directions from "../../components/Directions.astro";
+import { getDirections } from "../../directions.ts";
 import Base from "../../layouts/Base.astro";
 
 const page = (await getEntry("pages", "research/_index"))!;
@@ -12,8 +13,8 @@ const { Content } = await render(page);
   <div class="wrap page-head">
     <h1>{page.data.title}</h1>
   </div>
-  <div class="wrap body">
+  <div class="wrap body opening">
     <Content />
   </div>
-  <Directions />
+  <Directions directions={await getDirections()} />
 </Base>

@@ -3,10 +3,6 @@ title: "Contact"
 description: "Email and addresses of the Cancer Ecosystems and Metastasis Lab at the Institut Jules Bordet and the Université libre de Bruxelles."
 ---
 
-## Collaboration and press
-
-Write to Panagiotis Karras at the address above.
-
 ## Patients
 
-CEMLab is a research laboratory. For questions about your own care, please ask your doctor or contact the [Institut Jules Bordet](https://www.bordet.be/).
+CEMLab is a research laboratory. For questions about your own care, please ask your doctor or contact the [Institut Jules Bordet](https://www.bordet.be/en/contact).

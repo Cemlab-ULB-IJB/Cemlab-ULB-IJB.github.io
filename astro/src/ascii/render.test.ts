@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { match } from "./glyphs.ts";
 import { createPainter, SCENES, stillHtml, type SceneName } from "./piece.ts";
+import { silhouette } from "./silhouette.ts";
 
 test("every scene draws at time 0, wide and narrow, dark and light", () => {
   for (const name of Object.keys(SCENES) as SceneName[]) {
@@ -52,4 +53,21 @@ test("full cells get heavy glyphs, half cells edge glyphs", () => {
   assert.match(glyph(1, 1, 0, 0, 0, 0), /["'^`*~T]/);
   assert.match(glyph(0, 1, 0, 0, 1, 0), /\//);
   assert.match(glyph(1, 0, 0, 0, 0, 1), /\\/);
+});
+
+test("a silhouette is a head on a neck on wider shoulders, clear of the sides", () => {
+  for (let n = 0; n < 60; n++) {
+    const { cov, w, h } = silhouette(n);
+    const width = (row: number) =>
+      cov.subarray(row * w, (row + 1) * w).filter((c) => c > 0).length;
+    const rows = Array.from({ length: h }, (_, row) => width(row));
+    const head = Math.max(...rows.slice(0, h * 0.45)),
+      neck = Math.min(...rows.slice(h * 0.45, h * 0.7)),
+      shoulders = rows[h - 1]!;
+    assert.equal(rows[0], 0);
+    assert.ok(
+      neck > 4 && neck < head * 0.8 && head < shoulders * 0.6 && shoulders < w,
+      `${n}: head ${head}, neck ${neck}, shoulders ${shoulders}`,
+    );
+  }
 });

@@ -13,7 +13,9 @@ A night microscope: one drawing made of characters, very large type, no cards or
 
 - Home is one scroll story in five stops: tumour, plasticity, ecosystem, circulation, and the Institut Jules Bordet building, over a single fixed canvas, with a progress mark on wide screens
 - The words of a stop stand still; between two stops they fade out, then the next fade in, while the drawing dissolves. The building rises from the ground. If any words are taller than the window, the stops scroll one after the other instead.
-- Research pages open on their own drawing. A direction with `logo:` in its front matter shows that logo as its title.
+- Publications has no drawing. From 1240 px up each paper is one row: year, then title, authors and journal, then the summary. The title is the link; the DOI beside the journal is plain text.
+- People has one ruled section for each position, the Principal Investigator's larger. Without a photo, a person is a drawn head and shoulders with no face (`src/ascii/silhouette.ts`).
+- Research pages open on their own drawing and close on the next direction, over its drawing. Each section between has a rule across the page and its name at the left. A direction with `logo:` in its front matter shows that logo as its title.
 - Phones and upright tablets put the words at the bottom and the drawing above
 
 ## ASCII engine

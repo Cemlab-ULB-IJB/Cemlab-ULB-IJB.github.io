@@ -219,9 +219,40 @@ export function createPainter(cols: number, rows: number) {
 }
 
 /**
- * A scene at time 0 as the inside of a <pre>, dark theme (the only one without
- * scripting). Runs of one colour share an element; three light levels are enough.
+ * Drawn cells as the inside of a <pre>. Runs of one colour share an element;
+ * three light levels are enough.
  */
+export function toHtml(
+  { chars, colors }: { chars: Uint8Array; colors: Uint8Array },
+  cols: number,
+  palette: string[],
+): string {
+  let html = "",
+    open = -1;
+  for (let from = 0; from < chars.length; from += cols) {
+    const line = String.fromCharCode(
+      ...chars.subarray(from, from + cols),
+    ).trimEnd();
+    for (let x = 0; x < line.length; x++) {
+      const c = line[x]!;
+      if (c !== " ") {
+        const colour = colors[from + x]!;
+        const level = colour % LEVELS;
+        const short = colour - level + (level < 2 ? 1 : level < 5 ? 4 : 7);
+        if (short !== open) {
+          html +=
+            (open < 0 ? "" : "</b>") + `<b style="color:${palette[short]}">`;
+          open = short;
+        }
+      }
+      html += c === "<" ? "&lt;" : c === "&" ? "&amp;" : c;
+    }
+    html += "\n";
+  }
+  return html + (open < 0 ? "" : "</b>");
+}
+
+/** A scene at time 0, dark theme (the only one without scripting). */
 export function stillHtml(
   name: SceneName,
   cols: number,
@@ -233,28 +264,5 @@ export function stillHtml(
     scene: SCENES[name](),
     view: { progress, pointer: null },
   });
-  let html = "",
-    open = -1;
-  for (let y = 0; y < rows; y++) {
-    const line = String.fromCharCode(
-      ...painter.chars.subarray(y * cols, (y + 1) * cols),
-    ).trimEnd();
-    for (let x = 0; x < line.length; x++) {
-      const c = line[x]!;
-      if (c !== " ") {
-        const colour = painter.colors[y * cols + x]!;
-        const level = colour % LEVELS;
-        const short = colour - level + (level < 2 ? 1 : level < 5 ? 4 : 7);
-        if (short !== open) {
-          html +=
-            (open < 0 ? "" : "</b>") +
-            `<b style="color:${PALETTES.dark[short]}">`;
-          open = short;
-        }
-      }
-      html += c === "<" ? "&lt;" : c === "&" ? "&amp;" : c;
-    }
-    html += "\n";
-  }
-  return html + (open < 0 ? "" : "</b>");
+  return toHtml(painter, cols, PALETTES.dark);
 }

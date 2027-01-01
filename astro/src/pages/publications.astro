@@ -18,17 +18,17 @@ const resources = await getCollection("resources");
     <h1>{page.data.title}</h1>
   </div>
   {years.map((year) => (
-    <section class="wrap split year">
+    <section class="wrap split group pub">
       <h2>{year}</h2>
       <Papers papers={publications.filter(({ data }) => data.year === year)} />
     </section>
   ))}
-  <div class="wrap split more">
+  <div class="wrap split group pub more">
     <div>
       <Content />
     </div>
   </div>
-  <section class="wrap split year" id="resources">
+  <section class="wrap split group pub" id="resources">
     <h2>Software</h2>
     <ul class="papers">
       {resources.map(({ data }) => (

@@ -12,7 +12,13 @@ const papers = Astro.props.papers.toSorted((a, b) => b.data.year - a.data.year);
 <ul class="papers">
   {papers.map(({ data }) => (
     <li>
-      <h3>{data.title}</h3>
+      <h3>
+        {data.doi ? (
+          <a href={`https://doi.org/${data.doi}`}>{data.title}</a>
+        ) : (
+          data.title
+        )}
+      </h3>
       {data.summary && <p>{data.summary}</p>}
       <p
         class="muted small"
@@ -20,7 +26,7 @@ const papers = Astro.props.papers.toSorted((a, b) => b.data.year - a.data.year);
       />
       <p class="muted small">
         <cite>{data.venue}</cite>, {data.year}.{data.type && ` ${data.type}.`}{" "}
-        {data.doi && <a href={`https://doi.org/${data.doi}`}>doi:{data.doi}</a>}
+        {data.doi && <span>doi:{data.doi}</span>}
         {data.links.map((link) => (
           <a href={link.url}>{link.label}</a>
         ))}

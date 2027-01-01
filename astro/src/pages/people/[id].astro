@@ -30,7 +30,7 @@ const empty = ![
 ---
 
 <Base title={data.name} noindex>
-  <article class="wrap split profile">
+  <article class:list={["wrap split profile", { empty }]}>
     <Portrait photo={data.photo} id={id} />
     <div>
       <h1>{data.name}</h1>

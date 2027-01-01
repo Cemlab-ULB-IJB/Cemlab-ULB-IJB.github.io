@@ -2,39 +2,42 @@
 import { getCollection, getEntry } from "astro:content";
 
 import Portrait from "../components/Portrait.astro";
+import { byPosition, POSITIONS } from "../directions.ts";
 import Base from "../layouts/Base.astro";
 
 const page = (await getEntry("pages", "people"))!;
-// group leader, postdoctoral researchers, everyone else, technical staff; by name within each
-const RANK: Record<string, number> = {
-  "Principal Investigator": 0,
-  "Postdoctoral researcher": 1,
-  "Technical staff": 3,
+const PLURAL: Record<string, string> = {
+  "Postdoctoral researcher": "Postdoctoral researchers",
+  "PhD student": "PhD students",
 };
-const people = (await getCollection("people")).sort(
-  ({ data: a }, { data: b }) =>
-    (RANK[a.position] ?? 2) - (RANK[b.position] ?? 2) ||
-    a.name.localeCompare(b.name),
-);
+const people = (await getCollection("people")).sort(byPosition);
+const positions = [...new Set(people.map(({ data }) => data.position))];
 ---
 
 <Base title={page.data.title} description={page.data.description}>
   <div class="wrap page-head">
     <h1>{page.data.title}</h1>
   </div>
-  <div class="wrap">
-    <ul class="plain team">
-      {people.map(({ id, data }) => (
-        <li>
-          <Portrait photo={data.photo} id={id} />
-          <h2>
-            <a class="row" href={`/people/${id}/`}>
-              {data.name}
-            </a>
-          </h2>
-          <p class="muted small">{data.position}</p>
-        </li>
-      ))}
-    </ul>
-  </div>
+  {positions.map((position) => (
+    <section class="wrap split group">
+      <h2>{PLURAL[position] ?? position}</h2>
+      <ul class:list={["plain team", { leader: position === POSITIONS[0] }]}>
+        {people
+          .filter(({ data }) => data.position === position)
+          .map(({ id, data }) => (
+            <li>
+              <a href={`/people/${id}/`} tabindex="-1" aria-hidden="true">
+                <Portrait photo={data.photo} id={id} />
+              </a>
+              <h3>
+                <a class="row" href={`/people/${id}/`}>
+                  {data.name}
+                </a>
+              </h3>
+              {position === POSITIONS[0] && data.bio && <p>{data.bio}</p>}
+            </li>
+          ))}
+      </ul>
+    </section>
+  ))}
 </Base>

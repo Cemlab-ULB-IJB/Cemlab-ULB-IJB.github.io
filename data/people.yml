@@ -1,5 +1,5 @@
-# One entry for each member. People lists them by position, then name; the research
-# pages list them under each direction named in `research`.
+# One entry for each member. People shows one section for each position; the
+# research pages list them under each direction named in `research`.
 # - id: first-last
 #   name: First Last
 #   position: PhD student
@@ -34,19 +34,19 @@
 # assets/images/people, cropped to a square) if there is one.
 - id: team-member-1
   name: Team member 1
-  position: Lab member
+  position: Postdoctoral researcher
 - id: team-member-2
   name: Team member 2
-  position: Lab member
+  position: Postdoctoral researcher
 - id: team-member-3
   name: Team member 3
-  position: Lab member
+  position: PhD student
 - id: team-member-4
   name: Team member 4
-  position: Lab member
+  position: PhD student
 - id: team-member-5
   name: Team member 5
-  position: Lab member
+  position: Technical staff
 - id: team-member-6
   name: Team member 6
-  position: Lab member
+  position: Technical staff
