@@ -92,6 +92,8 @@ export function institute(): Scene {
       ez = EZ - s.px * 1.5 * SIN,
       ey = EYE - s.py * 0.5;
     const px = 1 / (F * S * SX); // one sample, per unit of depth
+    // how high it stands so far, as the scene arrives
+    const front = (vw.rise ?? 1) * ROOF;
     const lamp = 0.86 + 0.1 * Math.sin(t * 0.9);
 
     function set(
@@ -130,7 +132,9 @@ export function institute(): Scene {
     }
 
     for (let b = 0; b < BOXES.length; b++) {
-      const [kind, x0, x1, y0, y1, z0, z1] = BOXES[b]!;
+      const [kind, x0, x1, y0, full, z0, z1] = BOXES[b]!,
+        y1 = Math.min(full, front);
+      if (y1 <= y0) continue;
       // the samples the box can cover
       let l = 1e9,
         r = -1e9,
@@ -193,7 +197,7 @@ export function institute(): Scene {
             if (roof || a - a0 < line * 0.6) set(at, d, 1, H.pale, -1);
             else {
               // storeys counted from the roof: a pale band over a ribbon of dark glass
-              const down = (y1 - y) / STOREY,
+              const down = (full - y) / STOREY,
                 v = frac(down);
               // the lowest band is thin: dark glass sets the canopy off as one slab
               if (v < (down < 3 ? 0.5 : 0.1)) {
@@ -257,6 +261,7 @@ export function institute(): Scene {
           z = ez + (COS - side * SIN) * d,
           far =
             clamp(1.6 - d / 55) *
+            (vw.rise ?? 1) *
             (n
               ? 1 - sm(0.52, 0.72, (j * 2) / SY / s.H)
               : sm(0.3, 0.55, (i + 0.5) / SX / s.W));
@@ -273,6 +278,7 @@ export function institute(): Scene {
 
     /** Writes one row of letters, with bare cells around it, centred on a building point. */
     function write(text: string, x: number, y: number, z: number) {
+      if (y + 1 > front) return;
       const [u, v] = project(x, y, z, ex, ey, ez),
         col = Math.round(ox + u * S - text.length / 2),
         row = Math.floor((oy + v * S) / 2);

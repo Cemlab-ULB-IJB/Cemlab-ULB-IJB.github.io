@@ -6,11 +6,13 @@ A night microscope: one drawing made of characters, very large type, no cards or
 
 - Schibsted Grotesk for all text; JetBrains Mono 700 for the drawings only
 - Colours, sizes and spacing are the tokens at the top of `astro/src/styles/site.css`. The paper colour equals the drawing's background in `src/ascii/piece.ts`: change both together.
-- Text measure stays narrow; the page is at most 1280 px wide, with gutters of 20 px (phones) and 32 px
+- Text measure stays narrow; the page is at most 80rem wide, with gutters of 20 px (phones) and 32 px
+- From 1440 px up the root size grows with the window, to 25 px at 2560, so sizes are in rem
 
 ## Pages
 
 - Home is one scroll story in five stops: tumour, plasticity, ecosystem, circulation, and the Institut Jules Bordet building, over a single fixed canvas, with a progress mark on wide screens
+- The words of a stop stand still; between two stops they fade out, then the next fade in, while the drawing dissolves. The building rises from the ground. If any words are taller than the window, the stops scroll one after the other instead.
 - Research pages open on their own drawing. A direction with `logo:` in its front matter shows that logo as its title.
 - Phones and upright tablets put the words at the bottom and the drawing above
 
@@ -18,7 +20,7 @@ A night microscope: one drawing made of characters, very large type, no cards or
 
 - `src/ascii/render.ts` renders lit shapes into six samples per character; `glyphs.ts` picks the glyph by shape
 - `src/ascii/world/` holds one file per scene; `piece.ts` holds the palettes, the dissolve between scenes and the still shown without JavaScript
-- `src/scripts/ascii-player.ts` draws at up to 30 frames a second, only while visible
+- `src/scripts/ascii-player.ts` draws 30 frames a second, 60 while the page scrolls, only while visible
 - Words stay readable because the player clears the cells behind each line of text inside `[data-words]` and dims those around it. Do not add a veil or text boxes over the drawing.
 - Coral marks the cell the story follows; it is never dimmed
 - The pointer moves the scene; with reduced motion or the pause button nothing moves by itself, and scrolling still changes the scene
