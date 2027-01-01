@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { match } from "./glyphs.ts";
+import { CHARS, match } from "./glyphs.ts";
 import { createPainter, SCENES, stillHtml, type SceneName } from "./piece.ts";
 import { silhouette } from "./silhouette.ts";
+import { createFrame } from "./render.ts";
+import { anchor } from "./world/common.ts";
 
 test("every scene draws at time 0, wide and narrow, dark and light", () => {
   for (const name of Object.keys(SCENES) as SceneName[]) {
@@ -25,6 +27,22 @@ test("every scene draws at time 0, wide and narrow, dark and light", () => {
     }
     const still = stillHtml(name, 150, 47);
     assert.ok(still.length < 60_000, `${name} still weighs ${still.length}`);
+  }
+});
+
+test("the ecosystem starts and ends as the lone coral cell", () => {
+  const painter = createPainter(206, 65),
+    scene = SCENES.ecosystem(),
+    { x, y, r } = anchor(206, 130);
+  for (const progress of [0, 1]) {
+    painter.paint(false, 0, { scene, view: { progress, pointer: null } });
+    painter.chars.forEach((c, i) => {
+      const d = Math.hypot(
+        (i % 206) + 0.5 - x,
+        Math.floor(i / 206) * 2 + 1 - y,
+      );
+      assert.ok(c === 32 || d < r + 3, `${progress}: ink ${d} from the cell`);
+    });
   }
 });
 
@@ -69,5 +87,23 @@ test("a silhouette is a head on a neck on wider shoulders, clear of the sides", 
       neck > 4 && neck < head * 0.8 && head < shoulders * 0.6 && shoulders < w,
       `${n}: head ${head}, neck ${neck}, shoulders ${shoulders}`,
     );
+  }
+});
+
+test("the ecosystem stamps only characters the player can draw", () => {
+  for (const [cols, rows] of [
+    [206, 65],
+    [65, 70],
+  ] as const) {
+    const frame = createFrame(cols, rows),
+      scene = SCENES.ecosystem();
+    const seen = new Set<string>();
+    // five exchanges, three seconds each
+    for (let t = 0; t < 15; t += 0.1) {
+      scene(frame, t, { progress: 0.8, pointer: null });
+      for (const c of frame.stamp) if (c) seen.add(String.fromCharCode(c));
+    }
+    assert.ok(seen.size > 0);
+    for (const c of seen) assert.ok(CHARS.includes(c), `stamped ${c}`);
   }
 });
