@@ -34,6 +34,8 @@ export interface Frame {
   hue: Uint8Array;
   /** One per cell: a character written over the drawing, for lettering; 0 for none. */
   stamp: Uint8Array;
+  /** One per sample: 1 where nothing will be seen, so that nothing need be drawn. */
+  skip?: Uint8Array;
 }
 
 export function createFrame(cols: number, rows: number): Frame {
@@ -63,6 +65,10 @@ export function clear(f: Frame): void {
   f.id.fill(-1);
   f.hue.fill(0);
   f.stamp.fill(0);
+  const { skip } = f;
+  // nearer than anything: every drawing routine leaves such a sample alone
+  if (skip)
+    for (let at = 0; at < skip.length; at++) if (skip[at]) f.z[at] = -1e9;
 }
 
 export type Vec = [number, number, number];

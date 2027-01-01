@@ -85,19 +85,53 @@ export function createPainter(cols: number, rows: number) {
   const frame = createFrame(cols, rows);
   // only a dissolve needs a second frame
   let next: Frame;
+  // one mask for each frame, made when first needed
+  const masks: Uint8Array[] = [];
   const chars = new Uint8Array(n),
     colors = new Uint8Array(n);
   const mid = anchor(W, H);
   const far =
     Math.hypot(Math.max(mid.x, W - mid.x), Math.max(mid.y, H - mid.y)) * 1.15;
 
+  /** Radius of the dissolve's outline, which wavers by up to 14% of it. */
+  const outline = (k: number) => {
+    const R = far * k ** 1.5,
+      rim = 0.8 + 0.008 * R;
+    return { R, rim, inner: R * 0.85, outer: R * 1.15 + rim };
+  };
+
+  /**
+   * Marks the samples of `f` that cannot show: those of `hidden` cells, and those
+   * nearer than `from` or farther than `to` from the heart of the dissolve.
+   */
+  function mask(
+    f: Frame,
+    hidden: Uint8Array | undefined,
+    from: number,
+    to: number,
+  ): void {
+    const i0 = f === frame ? 0 : 1,
+      skip = (f.skip = masks[i0] ??= new Uint8Array(f.w * f.h));
+    for (let j = 0, at = 0; j < f.h; j++) {
+      const cell = Math.floor(j / SY) * cols,
+        y = ((j + 0.5) * 2) / SY - mid.y;
+      for (let i = 0; i < f.w; i++, at++) {
+        const x = (i + 0.5) / SX - mid.x,
+          d = x * x + y * y;
+        skip[at] =
+          hidden?.[cell + Math.floor(i / SX)] ||
+          (from > 0 && d < from * from) ||
+          d > to * to
+            ? 1
+            : 0;
+      }
+    }
+  }
+
   /** Copies `next` into `frame` inside a soft-edged, living outline. */
   function engulf(time: number, k: number): void {
-    const R = far * k ** 1.5,
-      rim = 0.8 + 0.008 * R,
-      // the outline stays within 14% of R: only samples near it need their angle
-      inner = R * 0.85,
-      outer = R * 1.15 + rim;
+    // only samples near the outline need their angle
+    const { R, rim, inner, outer } = outline(k);
     for (let j = 0, at = 0; j < frame.h; j++) {
       const y = ((j + 0.5) * 2) / SY - mid.y;
       for (let i = 0; i < frame.w; i++, at++) {
@@ -152,11 +186,32 @@ export function createPainter(cols: number, rows: number) {
     rows,
     chars,
     colors,
-    paint(light: boolean, time: number, from: Shot, to?: Shot, k = 0): void {
+    paint(
+      light: boolean,
+      time: number,
+      from: Shot,
+      to?: Shot,
+      k = 0,
+      /** One per cell: 1 where words leave nothing to see. */
+      hidden?: Uint8Array,
+    ): void {
+      const dissolve = to && k > 0 ? to : undefined,
+        grows = dissolve && dissolve.view.rise === undefined;
+      if (dissolve) next ??= createFrame(cols, rows);
+      // a margin of 3: a lit surface takes its slope from the samples around
+      const edge = grows ? outline(k) : undefined;
+      if (hidden || edge) {
+        mask(frame, hidden, edge ? edge.inner - 3 : 0, Infinity);
+        if (dissolve)
+          mask(next, hidden, 0, edge ? edge.outer + 3 : Infinity);
+      } else {
+        frame.skip = undefined;
+        if (dissolve) next.skip = undefined;
+      }
       from.scene(frame, time, from.view);
-      if (to && k > 0) {
-        to.scene((next ??= createFrame(cols, rows)), time, to.view);
-        if (to.view.rise === undefined) engulf(time, k);
+      if (dissolve) {
+        dissolve.scene(next, time, dissolve.view);
+        if (grows) engulf(time, k);
         else raise(light, k);
       }
       resolve(frame, light, chars, colors);
