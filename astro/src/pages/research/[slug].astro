@@ -57,9 +57,8 @@ const resources = await getCollection("resources", related);
       <section class="wrap split">
         <div>
           <h2>Related papers</h2>
-          <p class="muted small">
-            From the <a href="/publications/">selected publications</a> of
-            Panagiotis Karras, most of which date from before CEMLab.
+          <p class="small">
+            <a href="/publications/">Publications</a>
           </p>
         </div>
         <Papers papers={publications} />
@@ -71,8 +70,7 @@ const resources = await getCollection("resources", related);
         <ul class="plain large">
           {people.map(({ data }) => (
             <li>
-              {data.name}
-              <span class="muted">{data.position}</span>
+              {data.name} <span class="muted">{data.position}</span>
             </li>
           ))}
         </ul>

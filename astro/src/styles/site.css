@@ -726,11 +726,12 @@ article > .split {
   list-style: none;
 }
 .papers li + li {
-  margin-top: var(--space-l);
+  margin-top: var(--space-m);
 }
 .papers h3 {
-  max-width: 30em;
-  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  max-width: 36em;
+  margin: 0 0 0.25em;
+  font-size: clamp(1.125rem, 1.5vw, 1.375rem);
   line-height: 1.2;
   letter-spacing: -0.015em;
 }
@@ -755,12 +756,15 @@ article > .split {
   overflow-wrap: anywhere;
 }
 .year {
-  margin-top: var(--space-l);
-  padding-top: var(--space-l);
+  margin-top: var(--space-m);
+  padding-top: var(--space-m);
   border-top: 1px solid var(--rule);
 }
-.body + .year {
-  margin-top: var(--space-xl);
+.more {
+  margin-top: var(--space-m);
+}
+.more > * {
+  grid-column: 2;
 }
 :target {
   scroll-margin-top: calc(var(--nav) + var(--space-m));
