@@ -1,4 +1,4 @@
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 
 /** The drawing of each research direction, by slug. */
 export const SCENE_OF = {
@@ -17,8 +17,12 @@ export async function getDirections() {
 
 /** Keeps "T-cell" and "single-cell" on one line: a word joiner after the hyphen. */
 export const joinCell = (text: string) =>
-  text.replace(/-(?=cell\b)/g, "-\u2060");
+  text.replace(/-(?=cell\b(?!-))/g, "-\u2060");
 
 /** The research questions: the bulleted lines of the content file. */
 export const questionsOf = (body = "") =>
   [...body.matchAll(/^- (.+)$/gm)].map((match) => joinCell(match[1]!));
+
+/** The address for every enquiry: the group leader's. */
+export const email = (await getEntry("people", "panagiotis-karras"))!.data
+  .email!;

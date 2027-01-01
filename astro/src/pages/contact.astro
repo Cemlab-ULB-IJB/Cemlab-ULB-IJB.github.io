@@ -1,17 +1,36 @@
 ---
-import { getEntry, render } from "astro:content";
+import { getCollection, getEntry, render } from "astro:content";
 
+import { email } from "../directions.ts";
 import Base from "../layouts/Base.astro";
 
 const page = (await getEntry("pages", "contact"))!;
 const { Content } = await render(page);
+const affiliations = await getCollection("affiliations");
 ---
 
-<Base title={page.data.title}>
+<Base title={page.data.title} description={page.data.description}>
   <div class="wrap page-head">
     <h1>{page.data.title}</h1>
   </div>
-  <div class="wrap contact">
+  <div class="wrap">
+    <p class="muted">Panagiotis Karras, Principal Investigator</p>
+    <p class="address">
+      <a href={`mailto:${email}`}>{email}</a>
+    </p>
+  </div>
+  <div class="wrap body rows">
     <Content />
   </div>
+  <section class="wrap places">
+    {affiliations.map(({ data }) => (
+      <div>
+        <h2>
+          <a href={data.url}>{data.name}</a>
+        </h2>
+        <p>{data.address}</p>
+        <p class="muted">{data.note}</p>
+      </div>
+    ))}
+  </section>
 </Base>

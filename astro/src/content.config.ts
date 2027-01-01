@@ -1,4 +1,4 @@
-/** The content is the Hugo site's own files, read in place. */
+/** The words are in content/ and data/, beside this folder. */
 import { defineCollection } from "astro:content";
 import { file, glob } from "astro/loaders";
 import { z } from "astro/zod";
@@ -18,7 +18,7 @@ const links = z
 export const collections = {
   pages: defineCollection({
     loader: glob({
-      pattern: ["_index.md", "contact.md", "research/_index.md"],
+      pattern: ["*.md", "research/_index.md"],
       base: "../content",
       generateId: ({ entry }) => entry.replace(/\.md$/, ""),
     }),
@@ -36,6 +36,8 @@ export const collections = {
       title: z.string(),
       weight: z.number(),
       summary: z.string(),
+      /** File name in assets/images of a logo that stands in for the title. */
+      logo: z.string().optional(),
     }),
   }),
   people: defineCollection({
@@ -43,8 +45,10 @@ export const collections = {
     schema: z.object({
       name: z.string(),
       position: z.string(),
+      email: z.string().optional(),
       affiliations: z.array(z.string()).default([]),
       location: z.string().optional(),
+      bio: z.string().optional(),
       research: slugs,
       interests: z.array(z.string()).default([]),
       links,
@@ -57,6 +61,8 @@ export const collections = {
       authors: z.string(),
       venue: z.string(),
       year: z.number(),
+      type: z.string().optional(),
+      summary: z.string().optional(),
       doi: z.string().optional(),
       research: slugs,
       links,
@@ -83,6 +89,11 @@ export const collections = {
   }),
   affiliations: defineCollection({
     loader: yaml("affiliations"),
-    schema: z.object({ name: z.string(), url: z.string() }),
+    schema: z.object({
+      name: z.string(),
+      url: z.string(),
+      address: z.string(),
+      note: z.string(),
+    }),
   }),
 };

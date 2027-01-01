@@ -1,10 +1,8 @@
 ---
-aliases:
-  - /teams/
 title: "Research"
-showSummary: true
-cardView: true
-orderByWeight: true
+description: "How cancers progress and spread: the three research directions of the Cancer Ecosystems and Metastasis Lab in Brussels."
 ---
 
-Our central question is how cancers progress and spread. We combine experimental cancer biology with single-cell genomics and spatial biology, and use computational modelling across all three research directions.
+Our central question is how cancers progress and spread. Metastasis, the spread of cancer cells to distant organs, causes the vast majority of cancer deaths.
+
+We work with mouse models and clinical samples. We combine experimental cancer biology with single-cell genomics, which examines cells one at a time, and spatial biology, which maps where they sit in a tissue. Computational modelling is used across all three research directions.

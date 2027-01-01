@@ -1,13 +1,16 @@
 ---
 title: "Contact"
+description: "Email and addresses of the Cancer Ecosystems and Metastasis Lab at the Institut Jules Bordet and the Université libre de Bruxelles."
 ---
 
-**Principal Investigator:** Panagiotis Karras
+## Joining the lab
 
-**[Institut Jules Bordet](https://www.bordet.be/)**  
-ULB campus, Anderlecht, Brussels, Belgium
+See the [open positions and what to send](/people/#join-us).
 
-**[Université libre de Bruxelles](https://ulb.be/)**  
-Av. F.D. Roosevelt 50, 1050 Brussels, Belgium
+## Collaboration and press
 
-For enquiries, please use the institutional contact channels above.
+Write to Panagiotis Karras at the address above.
+
+## Patients
+
+CEMLab is a research laboratory. For questions about your own care, please ask your doctor or contact the [Institut Jules Bordet](https://www.bordet.be/).

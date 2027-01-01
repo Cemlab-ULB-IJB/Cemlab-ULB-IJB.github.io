@@ -11,7 +11,7 @@ const logos = import.meta.glob<ImageMetadata>(
   "../../../assets/images/*-logo*.svg",
   { eager: true, import: "default" },
 );
-const name = entry.body?.match(/team-logo "images\/([\w-]+)"/)?.[1];
+const name = entry.data.logo;
 const logo = (suffix: string) =>
   logos[`../../../assets/images/${name}${suffix}.svg`]!.src;
 ---

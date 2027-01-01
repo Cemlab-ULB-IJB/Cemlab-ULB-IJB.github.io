@@ -1,9 +1,11 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, getEntry, render } from "astro:content";
 
-import { getDirections } from "../directions.ts";
+import { email, getDirections } from "../directions.ts";
 import Base from "../layouts/Base.astro";
 
+const page = (await getEntry("pages", "people"))!;
+const { Content } = await render(page);
 const people = await getCollection("people");
 const titles = new Map(
   (await getDirections()).map(({ id, data }) => [id, data.title]),
@@ -23,48 +25,64 @@ const groups = [...new Set(people.map(({ data }) => data.position))]
   .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 ---
 
-<Base title="People">
+<Base title={page.data.title} description={page.data.description}>
   <div class="wrap page-head">
-    <h1>People</h1>
+    <h1>{page.data.title}</h1>
   </div>
-  <section class="wrap pi-block">
-    <h2 class="muted">{LEAD}</h2>
-    {leads.map(({ data }) => (
-      <article class="pi">
-        <h3>{data.name}</h3>
+  {leads.map(({ data }) => (
+    <section class="wrap split pi">
+      <div>
+        <h2>{data.name}</h2>
         <p class="muted">
-          {[...data.affiliations, data.location].map((line) => (
+          {[LEAD, ...data.affiliations, data.location].map((line) => (
             <span class="line">{line}</span>
           ))}
         </p>
+      </div>
+      <div>
+        <p class="intro">{data.bio}</p>
         {data.research.length > 0 && (
-          <ul class="plain large">
-            {data.research.map((slug) => (
-              <li>
+          <p>
+            Research:{" "}
+            {data.research.map((slug, i) => (
+              <>
+                {i > 0 && " and "}
                 <a href={`/research/${slug}/`}>{titles.get(slug)}</a>
-              </li>
+              </>
             ))}
-          </ul>
+          </p>
         )}
         {data.interests.length > 0 && <p>{data.interests.join(", ")}</p>}
-        {data.links.map((link) => (
-          <a class="row" href={link.url}>
-            {link.label}
-          </a>
-        ))}
-      </article>
-    ))}
-  </section>
+        <p>
+          {data.email && (
+            <a class="row" href={`mailto:${data.email}`}>
+              {data.email}
+            </a>
+          )}
+          {data.links.map((link) => (
+            <a class="row" href={link.url}>
+              {link.label}
+            </a>
+          ))}
+        </p>
+      </div>
+    </section>
+  ))}
   <section class="wrap lab">
-    <h2>Lab</h2>
+    {groups.length === 0 && (
+      <div class="split group">
+        <h2>Lab members</h2>
+        <p>The team will be introduced here.</p>
+      </div>
+    )}
     {groups.map((position) => (
       <div class="split group">
-        <h3>{position}</h3>
+        <h2>{position}</h2>
         <ul class="plain large">
           {people
             .filter(({ data }) => data.position === position)
             .map(({ data }) => (
-              <li class:list={{ muted: data.name.includes("(placeholder)") }}>
+              <li>
                 {data.name}
                 {data.links.map((link) => (
                   <a class="row" href={link.url}>
@@ -76,5 +94,13 @@ const groups = [...new Set(people.map(({ data }) => data.position))]
         </ul>
       </div>
     ))}
+  </section>
+  <section class="wrap body join">
+    <Content />
+    <p>
+      <a class="button" href={`mailto:${email}`}>
+        {email}
+      </a>
+    </p>
   </section>
 </Base>

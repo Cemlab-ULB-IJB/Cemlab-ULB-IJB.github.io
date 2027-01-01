@@ -1,0 +1,86 @@
+# `research` names the directions that the title or abstract clearly supports;
+# the paper then also appears on those pages. `type` is for reviews and preprints only.
+- id: cytokine-mrna-lymphoid-organs
+  title: Delivering cytokine mRNA to secondary lymphoid organs for robust cancer immunotherapy
+  summary: >-
+    Nanoparticles bring mRNA, a genetic instruction, to immune cells in the spleen and
+    lymph nodes. The cells then make interleukin-2, a signalling protein of the immune
+    system. In mice, this slowed the growth of melanoma and colon tumours.
+  authors: Anbergen T, van Elsas Y, Hofstraat SRJ, …, Karras P, …, van der Meel R, Mulder WJM (44 authors)
+  venue: Research Square
+  year: 2026
+  type: Preprint, not yet peer reviewed
+  doi: 10.21203/rs.3.rs-8097564/v1
+  research:
+    - systemic-immunity
+
+- id: fishing-metastasis-initiating-cells
+  title: Fishing for melanoma metastasis-initiating cells in lymph nodes
+  authors: Karras P, Marine JC
+  venue: Nature Cancer
+  year: 2025
+  doi: 10.1038/s43018-025-00973-8
+
+- id: genetic-non-genetic-drivers
+  title: Decoding the interplay between genetic and non-genetic drivers of metastasis
+  summary: >-
+    To reach a distant organ, a cancer cell needs several abilities. This review looks at
+    how genetic and non-genetic changes act together to provide them.
+  authors: Karras P, Black JRM, McGranahan N, Marine JC
+  venue: Nature
+  year: 2024
+  type: Review
+  doi: 10.1038/s41586-024-07302-6
+  research:
+    - cancer-cell-plasticity
+
+- id: perivascular-niches
+  title: "Perivascular niches: critical hubs in cancer evolution"
+  summary: >-
+    The perivascular niche is the space around a tumour’s blood vessels. This review
+    describes how cells that meet there help cancer to evade the immune system, to lie
+    dormant and to spread.
+  authors: Nowosad A, Marine JC, Karras P
+  venue: Trends in Cancer
+  year: 2023
+  type: Review
+  doi: 10.1016/j.trecan.2023.06.010
+  research:
+    - cancer-ecosystems
+
+- id: melanoma-hierarchy
+  title: A cellular hierarchy in melanoma uncouples growth and metastasis
+  summary: >-
+    This study in a mouse model of melanoma suggests that the cells that feed a
+    tumour’s growth and the cells that start metastases are two different groups.
+    Those that spread change their identity on the way to other organs.
+  authors: Karras P, Bordeu I, Pozniak J, …, Rambow F, Marine JC (32 authors)
+  venue: Nature
+  year: 2022
+  doi: 10.1038/s41586-022-05242-7
+  research:
+    - cancer-cell-plasticity
+    - cancer-ecosystems
+
+- id: melanoma-endothelial-transdifferentiation
+  title: Disseminated Melanoma Cells Transdifferentiate into Endothelial Cells in Intravascular Niches at Metastatic Sites
+  summary: >-
+    Some melanoma cells that reach another organ stay inside its blood vessels, stop
+    dividing and take on features of the cells that line the vessels. The evidence comes
+    from mice and from patient biopsies.
+  authors: Li X, Karras P, Torres R, Rambow F, van den Oord J, Marine JC, Kos L
+  venue: Cell Reports
+  year: 2020
+  doi: 10.1016/j.celrep.2020.107765
+  research:
+    - cancer-cell-plasticity
+
+- id: p62-melanoma
+  title: p62/SQSTM1 Fuels Melanoma Progression by Opposing mRNA Decay of a Selective Set of Pro-metastatic Factors
+  summary: >-
+    In melanoma, the protein p62 slows the breakdown of certain mRNAs. These
+    mRNAs carry the instructions for factors that promote metastasis.
+  authors: Karras P, Riveiro-Falkenbach E, Cañón E, …, Rodríguez-Peralto JL, Soengas MS (18 authors)
+  venue: Cancer Cell
+  year: 2019
+  doi: 10.1016/j.ccell.2018.11.008

@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 
 import Ascii from "../../components/Ascii.astro";
 import DirectionTitle from "../../components/DirectionTitle.astro";
+import Papers from "../../components/Papers.astro";
 import { getDirections, joinCell, sceneOf } from "../../directions.ts";
 import Base from "../../layouts/Base.astro";
 
@@ -15,11 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { entry, next } = Astro.props;
-// the bodies carry Hugo shortcodes, which only Hugo can run
-const body = joinCell(entry.rendered!.html).replace(
-  /<p>\{\{.*?\}\}<\/p>/gs,
-  "",
-);
+const body = joinCell(entry.rendered!.html);
 
 const related = ({ data }: { data: { research: string[] } }) =>
   data.research.includes(entry.id);
@@ -41,22 +38,6 @@ const resources = await getCollection("resources", related);
   <article>
     <div class="wrap body" set:html={body} />
 
-    <section class="wrap split">
-      <h2>Members</h2>
-      {people.length ? (
-        <ul class="plain large">
-          {people.map(({ data }) => (
-            <li>
-              <a href="/people/">{data.name}</a>
-              <span class="muted">{data.position}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p class="muted">Team members will be listed here.</p>
-      )}
-    </section>
-
     {projects.length > 0 && (
       <section class="wrap split">
         <h2>Projects</h2>
@@ -74,14 +55,27 @@ const resources = await getCollection("resources", related);
     )}
     {publications.length > 0 && (
       <section class="wrap split">
-        <h2>Relevant publications</h2>
         <div>
-          {publications.map(({ data }) => (
-            <p>
-              {data.title} ({data.year})
-            </p>
-          ))}
+          <h2>Related papers</h2>
+          <p class="muted small">
+            From the <a href="/publications/">selected publications</a> of
+            Panagiotis Karras, most of which date from before CEMLab.
+          </p>
         </div>
+        <Papers papers={publications} />
+      </section>
+    )}
+    {people.length > 0 && (
+      <section class="wrap split">
+        <h2>People</h2>
+        <ul class="plain large">
+          {people.map(({ data }) => (
+            <li>
+              <a href="/people/">{data.name}</a>
+              <span class="muted">{data.position}</span>
+            </li>
+          ))}
+        </ul>
       </section>
     )}
     {resources.length > 0 && (

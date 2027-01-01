@@ -8,12 +8,12 @@ const page = (await getEntry("pages", "research/_index"))!;
 const { Content } = await render(page);
 ---
 
-<Base title={page.data.title}>
-  <div class="wrap page-head split">
+<Base title={page.data.title} description={page.data.description}>
+  <div class="wrap page-head">
     <h1>{page.data.title}</h1>
-    <div class="statement">
-      <Content />
-    </div>
+  </div>
+  <div class="wrap body">
+    <Content />
   </div>
   <Directions />
 </Base>

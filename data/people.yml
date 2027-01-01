@@ -1,34 +1,30 @@
+# One entry for each member. The People page groups them by position and the research
+# pages list them under each direction named in `research`.
+# - id: first-last
+#   name: First Last
+#   position: PhD students
+#   research:
+#     - cancer-ecosystems
+#   links:
+#     - label: ORCID
+#       url: https://orcid.org/...
 - id: panagiotis-karras
   name: Panagiotis Karras
   position: Principal Investigator
+  email: panagiotis.karras@ulb.be
   affiliations:
     - Institut Jules Bordet
     - Université libre de Bruxelles
   location: Brussels, Belgium
+  bio: >-
+    Panagiotis (Takis) Karras leads CEMLab. Before that, Karras studied how
+    melanoma, a skin cancer, grows and spreads, at the Spanish National Cancer
+    Research Centre (CNIO) in Madrid and the VIB-KU Leuven Center for Cancer
+    Biology. This work includes a 2022 study in Nature on which melanoma cells
+    feed the growth of a tumour and which ones start metastases.
   research:
     - cancer-ecosystems
     - systemic-immunity
-
-- id: phd-wet-lab-1
-  name: Wet-lab PhD student 1 (placeholder)
-  position: PhD students
-
-- id: phd-wet-lab-2
-  name: Wet-lab PhD student 2 (placeholder)
-  position: PhD students
-
-- id: phd-computational
-  name: Computational PhD student (placeholder)
-  position: PhD students
-
-- id: postdoc-1
-  name: Postdoctoral researcher 1 (placeholder)
-  position: Postdoctoral researchers
-
-- id: postdoc-2
-  name: Postdoctoral researcher 2 (placeholder)
-  position: Postdoctoral researchers
-
-- id: lab-technician
-  name: Laboratory technician (placeholder)
-  position: Technical staff
+  links:
+    - label: Selected publications
+      url: /publications/

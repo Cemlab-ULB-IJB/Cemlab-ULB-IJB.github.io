@@ -9,11 +9,3 @@ heroButtons:
   - label: "Publications"
     url: "/publications/"
 ---
-
-## Research directions
-
-{{< research-directions >}}
-
-## Affiliations
-
-{{< affiliations >}}

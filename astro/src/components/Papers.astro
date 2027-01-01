@@ -1,0 +1,30 @@
+---
+/** Papers, newest first: what was found, then who and where. */
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  papers: CollectionEntry<"publications">[];
+}
+
+const papers = Astro.props.papers.toSorted((a, b) => b.data.year - a.data.year);
+---
+
+<ul class="papers">
+  {papers.map(({ data }) => (
+    <li>
+      <h3>{data.title}</h3>
+      {data.summary && <p>{data.summary}</p>}
+      <p
+        class="muted small"
+        set:html={data.authors.replace("Karras P", "<strong>$&</strong>")}
+      />
+      <p class="muted small">
+        <cite>{data.venue}</cite>, {data.year}.{data.type && ` ${data.type}.`}{" "}
+        {data.doi && <a href={`https://doi.org/${data.doi}`}>doi:{data.doi}</a>}
+        {data.links.map((link) => (
+          <a href={link.url}>{link.label}</a>
+        ))}
+      </p>
+    </li>
+  ))}
+</ul>
