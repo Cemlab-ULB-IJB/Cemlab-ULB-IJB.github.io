@@ -403,14 +403,6 @@ html:not(.js) .hold {
   text-decoration: underline;
 }
 
-/* plasticity: the title takes on weight as it arrives */
-.pinned .stop-plasticity .hold h2 {
-  transition: font-weight 1.4s 0.4s;
-}
-.pinned .stop-plasticity .hold[data-away] h2 {
-  font-weight: 400;
-  transition: font-weight 0s 0.2s;
-}
 .hold .question {
   max-width: 14em;
   margin: min(var(--space-xl), 9svh) 0 0;
@@ -420,15 +412,19 @@ html:not(.js) .hold {
   letter-spacing: -0.025em;
 }
 
-/* circulation: the team's own logo, then one long question */
+/* the directions' logos: equal in height, so each C has the same size */
 .team-logo {
   display: block;
-  width: min(100%, 34rem);
+  width: auto;
   height: auto;
-}
-.stop-circulation .hold h2 {
   max-width: 100%;
-  width: min(34rem, 60svh);
+  max-height: min(12.5rem, 30vw);
+}
+.hold .team-logo {
+  max-height: min(12.5rem, 22.5svh);
+}
+:is(.hold, .band) h2:has(.team-logo) {
+  max-width: 100%;
 }
 
 /* institute: where the lab is */
@@ -678,7 +674,7 @@ html:not(.js) :is(.band, .scene-head)::before {
   font-size: var(--text-lead);
 }
 .band .team-logo {
-  width: min(100%, 30rem);
+  max-height: min(12.5rem, 33vw);
 }
 
 /* research pages: the scene, then the questions */
@@ -692,9 +688,6 @@ html:not(.js) :is(.band, .scene-head)::before {
 .scene-head h1 {
   margin-block: 0;
   font-size: clamp(min(2.9rem, 12vw), 6.3vw, 5.85rem);
-}
-.scene-head .team-logo {
-  width: min(100%, 34rem);
 }
 .body {
   display: grid;
@@ -1148,8 +1141,8 @@ html:not(.js) :is(.band, .scene-head)::before {
   .brand img {
     height: min(2.25rem, 11vw); /* large text must leave the menu its room */
   }
-  .stop-circulation .hold h2 {
-    width: min(61%, 21.5rem);
+  .hold .team-logo {
+    max-height: min(9rem, 23.5vw);
   }
   .hub {
     width: 13rem;

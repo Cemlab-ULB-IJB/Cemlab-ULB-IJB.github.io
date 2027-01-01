@@ -18,6 +18,7 @@ The site is built with [Astro](https://astro.build/). Design decisions follow [D
 - **A project:** `data/projects.yml`. **Software or a resource:** `data/resources.yml` (shown on Publications).
 - **Text:** `content/`. Research questions are the `- ` lines of a direction's file; the home page reads them from there (`src/pages/index.astro` picks which).
 - **Menu and footer links:** `astro/src/layouts/Base.astro`.
+- **A direction's logo:** two files in `assets/images`, named by `logo:` in the direction's front matter: `<name>.svg` for light and `<name>-dark.svg` for dark, 648 units high with the C filling the height. Without `logo:` the title is text.
 - **A new research direction** also needs a drawing in `SCENE_OF` (`astro/src/directions.ts`).
 
 ## Content conventions

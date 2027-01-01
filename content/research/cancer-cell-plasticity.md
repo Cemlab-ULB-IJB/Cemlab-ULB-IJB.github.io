@@ -4,6 +4,7 @@ weight: 10
 summary: >-
   How cancer cells switch states, including through epithelial–mesenchymal
   transition, and how this affects progression and response to treatment.
+logo: cancer-cell-plasticity-logo
 ---
 
 Cancer cells within a tumour are heterogeneous and can switch between cellular states, a property known as plasticity. We study how heterogeneity and plasticity shape tumour progression, metastatic spread and response to treatment.

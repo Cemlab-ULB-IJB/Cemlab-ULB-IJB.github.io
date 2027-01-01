@@ -1,5 +1,5 @@
 ---
-/** A direction's title; a team logo stands in for it where the content has one. */
+/** A direction's title; its logo stands in for it where the content has one. */
 import type { CollectionEntry } from "astro:content";
 
 interface Props {
@@ -12,26 +12,17 @@ const logos = import.meta.glob<ImageMetadata>(
   { eager: true, import: "default" },
 );
 const name = entry.data.logo;
-const logo = (suffix: string) =>
-  logos[`../../../assets/images/${name}${suffix}.svg`]!.src;
+const logo = (suffix: string) => {
+  const { src, width, height } =
+    logos[`../../../assets/images/${name}${suffix}.svg`]!;
+  return { src, width, height };
+};
 ---
 
 {name ? (
   <>
-    <img
-      class="team-logo on-dark"
-      src={logo("-dark")}
-      alt={entry.data.title}
-      width="1554"
-      height="648"
-    />
-    <img
-      class="team-logo on-light"
-      src={logo("")}
-      alt={entry.data.title}
-      width="1554"
-      height="648"
-    />
+    <img class="team-logo on-dark" {...logo("-dark")} alt={entry.data.title} />
+    <img class="team-logo on-light" {...logo("")} alt={entry.data.title} />
   </>
 ) : (
   entry.data.title

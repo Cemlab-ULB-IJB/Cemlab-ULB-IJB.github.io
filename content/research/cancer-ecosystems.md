@@ -4,6 +4,7 @@ weight: 20
 summary: >-
   How tumour cells interact with stromal cells, immune cells and the
   extracellular matrix.
+logo: cancer-ecosystems-logo
 ---
 
 Tumour cells share their microenvironment with stromal and immune cells, embedded in the extracellular matrix. We study how tumour cells and this local environment shape one another, from interactions with stromal and immune cells to remodelling of the matrix.
