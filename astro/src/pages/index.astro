@@ -11,6 +11,8 @@ import Base from "../layouts/Base.astro";
 const home = (await getEntry("pages", "_index"))!.data;
 const affiliations = await getCollection("affiliations");
 const directions = await getDirections();
+// the one research question each section shows, by its place in the file
+const SHOWN = { plasticity: 0, ecosystem: 0, circulation: 1 };
 const stops = [
   { id: "lab", name: "The lab" },
   ...directions.map(({ id, data }) => ({ id, name: data.title })),
@@ -49,7 +51,6 @@ const stops = [
 
   {directions.map((entry) => {
     const scene = sceneOf(entry.id);
-    const questions = questionsOf(entry.body);
     return (
       <section class={`stop stop-${scene}`} id={entry.id} data-station={scene}>
         <div class="still">
@@ -62,15 +63,7 @@ const stops = [
             </a>
           </h2>
           <p class="summary">{entry.data.summary}</p>
-          {scene === "plasticity" && <p class="question">{questions[0]}</p>}
-          {scene === "ecosystem" && (
-            <ul class="questions">
-              {questions.map((question) => (
-                <li>{question}</li>
-              ))}
-            </ul>
-          )}
-          {scene === "circulation" && <p class="question">{questions[1]}</p>}
+          <p class="question">{questionsOf(entry.body)[SHOWN[scene]]}</p>
         </div>
       </section>
     );

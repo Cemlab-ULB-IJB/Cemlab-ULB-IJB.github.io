@@ -82,10 +82,12 @@ export function institute(): Scene {
       n = s.narrow,
       k = s.k;
     // reference pixels to screen units: the building fills its part of the window
-    const S = Math.min(
-        ((n ? 0.96 : 0.54) * s.W) / (RIGHT - LEFT),
-        ((n ? 0.42 : 0.72) * s.H) / (BOTTOM - TOP),
-      ),
+    const S =
+        0.88 *
+        Math.min(
+          ((n ? 0.96 : 0.54) * s.W) / (RIGHT - LEFT),
+          ((n ? 0.42 : 0.72) * s.H) / (BOTTOM - TOP),
+        ),
       ox = (n ? 0.5 : 0.695) * s.W - ((LEFT + RIGHT) / 2) * S,
       oy = (n ? 0.29 : 0.48) * s.H - ((TOP + BOTTOM) / 2) * S;
     const ex = EX + s.px * 1.5 * COS,

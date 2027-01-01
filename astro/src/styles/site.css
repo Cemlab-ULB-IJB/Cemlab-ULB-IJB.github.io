@@ -18,8 +18,8 @@
   --text-lead: 1.1875rem;
   --text-h3: 1.25rem;
   --text-h2: clamp(1.5rem, 2.4vw, 2rem);
-  --text-h1: clamp(min(3rem, 13vw), 8vw, 6.5rem);
-  --text-question: clamp(1.75rem, min(4vw, 6.4svh), 3.5rem);
+  --text-h1: clamp(min(2.7rem, 12vw), 7.2vw, 5.85rem);
+  --text-question: clamp(1.5625rem, min(3.6vw, 5.8svh), 3.15rem);
   --nav: 4.5rem;
   --space-s: 0.75rem;
   --space-m: 1.5rem;
@@ -352,12 +352,12 @@ html:not(.js) .hold {
 .hold h1 {
   max-width: 9em;
   margin-bottom: var(--space-m);
-  font-size: clamp(min(3rem, 13.5vw), min(5.6vw, 11svh), 5.25rem);
+  font-size: clamp(min(2.7rem, 12vw), min(5vw, 9.8svh), 4.7rem);
 }
 .hold h2 {
   max-width: 7em;
   margin-bottom: var(--space-m);
-  font-size: clamp(min(3rem, 13.5vw), min(7vw, 12svh), 6.5rem);
+  font-size: clamp(min(2.7rem, 12vw), min(6.25vw, 10.7svh), 5.8rem);
   font-weight: 800;
   line-height: 0.92;
   letter-spacing: -0.035em;
@@ -371,12 +371,12 @@ html:not(.js) .hold {
 }
 .lead,
 .summary {
-  font-size: clamp(1.1875rem, 2.8svh, 1.5rem);
+  font-size: clamp(1.0625rem, 2.5svh, 1.3125rem);
   line-height: 1.45;
 }
 .caption {
   margin: var(--space-l) 0 0;
-  font-size: 1.1875rem;
+  font-size: 1.0625rem;
 }
 .actions {
   display: flex;
@@ -414,23 +414,10 @@ html:not(.js) .hold {
 .hold .question {
   max-width: 14em;
   margin: min(var(--space-xl), 9svh) 0 0;
-  font-size: clamp(1.75rem, min(4.4vw, 7svh), 4rem);
+  font-size: clamp(1.5625rem, min(4vw, 6.3svh), 3.6rem);
   font-weight: 500;
   line-height: 1.08;
   letter-spacing: -0.025em;
-}
-
-/* ecosystem: the partners as a list of exchanges */
-.questions {
-  margin: var(--space-m) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.questions li {
-  padding-block: var(--space-s);
-  border-top: 1px solid var(--rule);
-  font-size: clamp(1.0625rem, min(1.9vw, 2.8svh), 1.625rem);
-  line-height: 1.3;
 }
 
 /* circulation: the team's own logo, then one long question */
@@ -555,12 +542,12 @@ body:not(.home) main {
   margin-bottom: var(--space-xl);
 }
 .page-head h1 {
-  font-size: clamp(min(3rem, 13vw), 7vw, 6.5rem);
+  font-size: clamp(min(2.7rem, 12vw), 6.3vw, 5.85rem);
   margin: 0;
 }
 .statement {
   max-width: 24em;
-  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  font-size: clamp(1.375rem, 2.76vw, 2.3rem);
   line-height: 1.2;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -683,7 +670,7 @@ html:not(.js) :is(.band, .scene-head)::before {
 .band p {
   margin-bottom: 0;
   text-wrap: balance;
-  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-size: clamp(1.15rem, 1.84vw, 1.5rem);
   line-height: 1.4;
 }
 .band p.muted {
@@ -704,7 +691,7 @@ html:not(.js) :is(.band, .scene-head)::before {
 }
 .scene-head h1 {
   margin-block: 0;
-  font-size: clamp(min(3.25rem, 13vw), 7vw, 6.5rem);
+  font-size: clamp(min(2.9rem, 12vw), 6.3vw, 5.85rem);
 }
 .scene-head .team-logo {
   width: min(100%, 34rem);
@@ -726,7 +713,7 @@ html:not(.js) :is(.band, .scene-head)::before {
 .body > p:first-child,
 .intro {
   max-width: 48rem;
-  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-size: clamp(1.15rem, 1.84vw, 1.5rem);
   line-height: 1.4;
   letter-spacing: -0.01em;
 }
@@ -771,7 +758,7 @@ html:not(.js) :is(.band, .scene-head)::before {
   grid-column: 1 / -1;
   max-width: 34em;
   margin-bottom: var(--space-l);
-  font-size: clamp(1.375rem, 2.5vw, 2.125rem);
+  font-size: clamp(1.25rem, 2.3vw, 1.95rem);
   line-height: 1.3;
   text-wrap: balance;
 }
@@ -998,7 +985,7 @@ html:not(.js) :is(.band, .scene-head)::before {
 }
 .profile h1 {
   margin: 0 0 var(--space-m);
-  font-size: clamp(min(2.5rem, 12vw), 5.5vw, 5rem);
+  font-size: clamp(min(2.25rem, 11vw), 5vw, 4.5rem);
 }
 .profile .row {
   margin-right: var(--space-m);
@@ -1144,16 +1131,15 @@ html:not(.js) :is(.band, .scene-head)::before {
   }
   .hold h1 {
     margin-bottom: var(--space-s);
-    font-size: clamp(min(2.5rem, 12vw), 11vw, 6rem);
+    font-size: clamp(min(2.25rem, 11vw), 9.8vw, 5.4rem);
   }
   .hold h2 {
     margin-bottom: var(--space-s);
-    font-size: clamp(min(3rem, 13.5vw), 15vw, 7rem);
+    font-size: clamp(min(2.7rem, 12vw), 13.4vw, 6.25rem);
   }
   .lead,
-  .summary,
-  .questions li {
-    font-size: clamp(1.0625rem, 2.4svh, 1.375rem);
+  .summary {
+    font-size: clamp(1.0625rem, 2.15svh, 1.25rem);
   }
   .caption {
     margin-top: var(--space-m);
@@ -1163,17 +1149,17 @@ html:not(.js) :is(.band, .scene-head)::before {
     height: min(2.25rem, 11vw); /* large text must leave the menu its room */
   }
   .stop-circulation .hold h2 {
-    width: min(68%, 24rem);
+    width: min(61%, 21.5rem);
   }
   .hub {
     width: 13rem;
   }
   .hold .question {
     margin-top: var(--space-s);
-    font-size: clamp(1.625rem, 3.6svh, 2.25rem);
+    font-size: clamp(1.4375rem, 3.2svh, 2rem);
   }
   .scene-head h1 {
-    font-size: min(3.5rem, 14.4vw);
+    font-size: min(3.15rem, 13vw);
   }
   .progress {
     display: none;

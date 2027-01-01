@@ -13,6 +13,9 @@ import {
   type Scene,
 } from "./common.ts";
 
+// how large the mass is beside the window it was first drawn for
+const SMALL = 0.88;
+
 export function tumour(): Scene {
   const st = stage(),
     q = rng(8);
@@ -46,7 +49,7 @@ export function tumour(): Scene {
       n = s.narrow,
       A = anchor(s.W, s.H, s.band);
     const D = 15,
-      rad = (n ? s.W * 0.56 : s.H * 0.56) * mix(1, 1.22, k),
+      rad = (n ? s.W * 0.56 : s.H * 0.56) * SMALL * mix(1, 1.22, k),
       fl = (rad * D) / R;
     // the view follows the cell out: the mass slides off to the right
     // wider than a laptop's window the mass comes inwards, or most of it lies past the edge
@@ -74,8 +77,9 @@ export function tumour(): Scene {
     const z = mix(-3.3, -4.2, k),
       m = (D + z) / fl,
       sway = k * Math.sin(t * 0.8) * 0.6;
-    const hx = mix((n ? 0.3 : 0.565) * s.W, A.x, k),
-      hy = mix((n ? 0.34 : 0.7) * s.H, A.y, k) + sway;
+    const shrunk = (from: number, to: number) => to + (from - to) * SMALL;
+    const hx = mix(shrunk((n ? 0.3 : 0.565) * s.W, cx), A.x, k),
+      hy = mix(shrunk((n ? 0.34 : 0.7) * s.H, cy), A.y, k) + sway;
     let id = 1;
     body(
       f,
@@ -84,7 +88,8 @@ export function tumour(): Scene {
       {
         i: id++,
         p: push([(hx - cx) * m, (hy - cy) * m, z], rad * 0.08),
-        r: mix(A.r * 0.82, A.r, k) * m * (1 + 0.035 * Math.sin(t * 1.9)),
+        r:
+          mix(A.r * 0.82 * SMALL, A.r, k) * m * (1 + 0.035 * Math.sin(t * 1.9)),
         long: 1 + 0.5 * Math.sin(Math.PI * k) ** 2,
         ang: -0.35,
         hue: H.coral,
