@@ -1,5 +1,13 @@
 /** Scenes to characters: palettes, the painter the player uses, and the build-time still. */
-import { createFrame, Hue, LEVELS, resolve, SX, SY } from "./render.ts";
+import {
+  createFrame,
+  Hue,
+  LEVELS,
+  resolve,
+  SX,
+  SY,
+  type Frame,
+} from "./render.ts";
 import { anchor } from "./world/common.ts";
 import { SCENES, type Scene, type View } from "./world/index.ts";
 
@@ -74,8 +82,9 @@ export function createPainter(cols: number, rows: number) {
   const n = cols * rows,
     W = cols,
     H = rows * 2;
-  const frame = createFrame(cols, rows),
-    next = createFrame(cols, rows);
+  const frame = createFrame(cols, rows);
+  // only a dissolve needs a second frame
+  let next: Frame;
   const chars = new Uint8Array(n),
     colors = new Uint8Array(n);
   const mid = anchor(W, H);
@@ -130,7 +139,7 @@ export function createPainter(cols: number, rows: number) {
     paint(light: boolean, time: number, from: Shot, to?: Shot, k = 0): void {
       from.scene(frame, time, from.view);
       if (to && k > 0) {
-        to.scene(next, time, to.view);
+        to.scene((next ??= createFrame(cols, rows)), time, to.view);
         engulf(time, k);
       }
       resolve(frame, light, chars, colors);
