@@ -106,6 +106,14 @@ function migratingCell(
   });
   // a second, shorter process trails below
   toes.push([r * 0.5, r * 0.3, r * (0.6 + 1.25 * el), r * (0.3 + 0.55 * el)]);
+  // the box round each process, so most samples pass them by
+  const reach = Math.max(r * 0.12 + 0.2, 0.4) + 0.01;
+  const boxes = toes.map(([au, av, bu, bv]) => [
+    Math.min(au, bu) - reach,
+    Math.max(au, bu) + reach,
+    Math.min(av, bv) - reach,
+    Math.max(av, bv) + reach,
+  ]);
   const nu = mid + r * 0.22 * el,
     shown = sm(0.15, 0.6, el);
   for (let j = y0, k = 0; j <= y1; j++) {
@@ -127,7 +135,7 @@ function migratingCell(
               r *
               el *
               (w < 0 ? 1.12 : 1) *
-              (front * (1 - q) ** 2.5 * 1.6 + 0.04);
+              (front * (1 - q) * (1 - q) * Math.sqrt(1 - q) * 1.6 + 0.04);
           const inside = 1 - Math.abs(w) / half;
           if (inside > 0) {
             const ridge = Math.exp(-(((q - 0.05) / 0.035) ** 2)),
@@ -136,12 +144,15 @@ function migratingCell(
                 Math.sqrt(1 - (1 - inside) ** 2) *
                 mix(0.55, 1, sm(0, 0.3, q));
             // the body swells out of the sheet without a seam
-            const sum = Math.hypot(h, thin);
+            const sum = Math.sqrt(h * h + thin * thin);
             tone = mix(0.86 + 0.25 * ridge, 1, h / (sum || 1));
             h = sum;
           }
         }
-        for (const [au, av, bu, bv] of toes) {
+        for (let n = 0; n < toes.length; n++) {
+          const [u0, u1, v0, v1] = boxes[n]!;
+          if (u < u0! || u > u1! || w < v0! || w > v1!) continue;
+          const [au, av, bu, bv] = toes[n]!;
           const fh = taper(u, w, au, av, bu, bv, r * 0.12 + 0.2, 0.4);
           if (fh > h) {
             h = fh;
@@ -248,10 +259,9 @@ export function plasticity(): Scene {
         al = 0.95; // tight junction
         h = 0;
       } else if (ed < S * 0.09) al = 0.1;
-      const nd = Math.hypot(
-        (dx - vd.x - S * 0.06) / (S * 0.2),
-        (dy - vd.y) / (S * 0.17),
-      );
+      const ex = (dx - vd.x - S * 0.06) / (S * 0.2),
+        ey = (dy - vd.y) / (S * 0.17),
+        nd = Math.sqrt(ex * ex + ey * ey);
       if (nd < 1) {
         h += S * 0.08 * Math.sqrt(1 - nd * nd);
         al = nd > 0.75 ? 0.12 : 1;

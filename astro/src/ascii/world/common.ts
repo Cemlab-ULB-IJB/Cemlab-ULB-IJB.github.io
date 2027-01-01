@@ -332,7 +332,9 @@ export function ground(f: Frame, s: Stage, t: number, from: number): void {
     if (!shown) return;
     const v = cells(x + s.px * 4, y),
       c = hash(v.i + 5, v.j + 1),
-      nr = Math.hypot(x + s.px * 4 - v.x, y - v.y) / (S * 0.2),
+      ex = x + s.px * 4 - v.x,
+      ey = y - v.y,
+      nr = Math.sqrt(ex * ex + ey * ey) / (S * 0.2),
       edge = v.d < S * 0.05;
     m.h = edge ? 0 : S * 0.18 * Math.sqrt(clamp(v.d / (S * 0.34)));
     if (nr < 1) m.h += S * 0.08 * Math.sqrt(1 - nr * nr);
