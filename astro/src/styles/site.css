@@ -395,6 +395,7 @@ html:not(.js) .stop-lab .hold {
 }
 /* a squarer window: keep the lines short of the cell in the drawing */
 @media (min-width: 860px) and (max-width: 1199px) and (min-aspect-ratio: 4/5) {
+  .stop .lead,
   .stop .summary {
     max-width: 25rem;
   }
