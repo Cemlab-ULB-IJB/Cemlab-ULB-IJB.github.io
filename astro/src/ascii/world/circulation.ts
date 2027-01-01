@@ -13,7 +13,6 @@ import {
   anchor,
   clamp,
   ground,
-  hash,
   LX,
   LY,
   LZ,
@@ -105,22 +104,17 @@ function redCell(
         gz = ga * ez + gc * nz;
       const l = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
       const dif = Math.max(0, (gx * LX + gy * LY + gz * LZ) / l);
-      // coverage below the fade keeps them paler than the coral cell on the light theme
-      put(
-        f,
-        at,
-        Math.min(1, 0.05 + 0.72 * dif + 0.3 * (1 + gz / l) ** 2) * fade,
-        z,
-        H.red,
-        0.6 * fade,
-        id,
-      );
+      // dull beside the coral cell, and dark in the middle where the disc is thin
+      const dimple = 0.62 + 0.38 * sm(0.1, 0.55, a * a + b * b);
+      const lit = 0.08 + 0.62 * dif + 0.22 * (1 + gz / l) ** 2;
+      put(f, at, clamp(lit * dimple, 0.22) * fade, z, H.red, 0.6 * fade, id);
     }
 }
 
 /**
- * A white cell or stem cell: pale cytoplasm round a nucleus told by its shape.
- * Drawn in light itself (id -1), so that the nucleus is the dense part on both themes.
+ * A white cell or stem cell: a lit, filled body, quieter than the coral cell,
+ * with a nucleus told by its shape. Drawn in light itself (id -1), so that the
+ * nucleus is the dense part on both themes.
  */
 function leukocyte(
   f: Frame,
@@ -131,17 +125,18 @@ function leukocyte(
   kind: Kind,
   turn: number,
   fade: number,
+  lobes: number,
 ): void {
   const ca = Math.cos(turn),
     sa = Math.sin(turn),
-    halo = 1 + 1.6 / R; // a dark gap that parts the cell from whatever lies behind
+    halo = 1 + 1.2 / R; // a dark gap that parts the cell from whatever lies behind
   const x0 = Math.max(0, Math.floor((ox - R * halo) * SX)),
     x1 = Math.min(f.w - 1, Math.ceil((ox + R * halo) * SX));
   const y0 = Math.max(0, Math.floor(((oy - R * halo) * SY) / 2)),
     y1 = Math.min(f.h - 1, Math.ceil(((oy + R * halo) * SY) / 2));
   const stem = kind === "stem",
-    hue = stem ? H.amber : H.pale,
-    ink = stem ? H.amber : kind === "neutrophil" ? H.slate : H.teal;
+    hue = stem ? H.pale : H.slate,
+    ink = stem ? H.amber : kind === "neutrophil" ? H.pale : H.teal;
   for (let j = y0; j <= y1; j++)
     for (let i = x0; i <= x1; i++) {
       const X = ((i + 0.5) / SX - ox) / R,
@@ -159,41 +154,57 @@ function leukocyte(
       const u = X * ca + Y * sa,
         v = Y * ca - X * sa,
         dif = Math.max(0, X * LX + Y * LY - nz * LZ);
-      let n = 0; // light of the nucleus here, 0 in the cytoplasm
+      let n = 0, // light of the nucleus here, 0 in the cytoplasm
+        bay = false;
       if (kind === "neutrophil") {
-        // four lobes on a horseshoe, strung on thin threads
-        for (const [a, b] of LOBES) {
-          const d = ((u - a) ** 2 + (v - b) ** 2) / 0.075;
-          if (d < 1) n = 0.7 + 0.3 * (1 - d) + 0.2 * dif;
+        // round lobes on a horseshoe, joined by thin bridges
+        const orbit = lobes === 3 ? 0.56 : 0.6,
+          step = lobes === 3 ? 2 : 1.5,
+          size = lobes === 3 ? 0.09 : 0.068;
+        for (let m = 0; m < lobes; m++) {
+          const a = 0.7 + m * step,
+            d =
+              ((u - orbit * Math.cos(a)) ** 2 +
+                (v - orbit * Math.sin(a)) ** 2) /
+              size;
+          if (d < 1) n = 0.9 + 0.1 * dif;
         }
-        if (!n && u < 0.3 && Math.abs(Math.hypot(u, v) - 0.47) < 0.06) n = 0.6;
+        const a = (Math.atan2(v, u) - 0.7 + 4 * Math.PI) % (2 * Math.PI);
+        if (
+          !n &&
+          a < (lobes - 1) * step &&
+          Math.abs(Math.hypot(u, v) - orbit) < 0.055
+        )
+          n = 0.5;
       } else if (kind === "monocyte") {
-        const notch = (u - 0.56) ** 2 + v * v;
-        if ((u + 0.02) ** 2 + v * v < 0.55 && notch > 0.25) n = 0.6 + 0.4 * dif;
-      } else {
-        const d = Math.hypot(u - 0.08, v) / (stem ? 0.68 : 0.76);
-        // the stem cell's nucleus is open, inside a bright rim; the lymphocyte's is dense
-        if (d < 1)
-          n = stem ? (d > 0.7 ? 1 : 0.2 + 0.14 * dif) : 0.72 + 0.28 * dif;
-      }
-      let lum = n;
-      if (!n) {
-        lum = 0.05 + 0.16 * dif + (r2 > 0.8 ? (stem ? 0.34 : 0.24) : 0);
-        if (kind === "neutrophil" && hash((u * 7) | 0, (v * 7) | 0) > 0.8)
-          lum += 0.25;
-      }
+        // a thick kidney: a disc with a bay bitten out of one side
+        if (u * u + v * v < 0.55) {
+          bay = (u - 0.62) ** 2 + v * v <= 0.24;
+          if (!bay) n = 0.9 + 0.1 * dif;
+        }
+      } else if (u * u + v * v < (stem ? 0.6 : 0.68))
+        n = stem ? 0.6 + 0.4 * dif : 0.9 + 0.1 * dif;
+      // the edge falls off softly, but the outline closes all round
+      let lum =
+        n ||
+        (bay
+          ? 0.35
+          : kind === "neutrophil" // paler, so that the lobes stand apart
+            ? 0.28 + 0.26 * dif
+            : 0.42 + 0.33 * dif);
+      // the stem cell's little cytoplasm is a bright rim
+      if (!n && stem && r2 > 0.66) lum = 0.9;
+      lum *= 1 - 0.15 * sm(0.72, 1, r2);
+      if (!n && r2 > 0.8) lum = Math.max(0.5, lum);
       put(f, at, Math.min(1, lum) * fade, z, n ? ink : hue, fade);
     }
 }
 type Kind = "neutrophil" | "lymphocyte" | "monocyte" | "stem";
-const LOBES = [0.75, 2.2, 3.75, 5.25].map(
-  (a) => [0.5 * Math.cos(a), 0.5 * Math.sin(a)] as const,
-);
 const SIZE = {
-  neutrophil: 0.62,
-  lymphocyte: 0.45,
-  monocyte: 0.7,
-  stem: 0.5,
+  neutrophil: 0.64,
+  lymphocyte: 0.49,
+  monocyte: 0.76,
+  stem: 0.52,
 } as const;
 
 // the vessel's axis, running away to the upper right; U and V span its cross-section
@@ -205,7 +216,7 @@ const cross = (a: number[], b: number[]) => [
   a[0]! * b[1]! - a[1]! * b[0]!,
 ];
 const AX = unitOf([0.88, -0.27, 0.34]),
-  U = unitOf(cross(AX, [0, 0, 1])), // across the view: points down
+  U = unitOf(cross(AX, [0, 0, 1])), // across the view: points up
   V = cross(AX, U) as [number, number, number]; // towards or away from the reader
 const DEEP = V[2] > 0 ? 1 : -1;
 /** Depth of the tissue: behind every body, in front of the phones' ground. */
@@ -220,34 +231,50 @@ const ends = (z: number) =>
   clamp((z - START) / 3) * clamp((START + LEN - z) / 5);
 /** Slow at the middle of each round, quick at its ends: how a cell comes by. */
 const linger = (u: number) =>
-  u - (0.8 * Math.sin(2 * Math.PI * u)) / (2 * Math.PI);
-
-// those that come up to the coral cell: kind, side (angle round the axis), place in the round
-const VISITORS: [Kind, number, number][] = [
-  ["neutrophil", 3.3, 0.5],
-  ["stem", 2.95, 0.83],
-  ["lymphocyte", 3.2, 0.17],
-  ["monocyte", 0.25, 0.4],
-  ["neutrophil", -0.1, 0.72],
-  ["stem", 0.15, 0.08],
-];
-// those that roll along the wall: kind, side, place along it
-const ROLLERS: [Kind, number, number][] = [
-  ["neutrophil", 0.55, 5],
-  ["lymphocyte", 2.4, 12],
-  ["monocyte", 2.5, -8],
-  ["neutrophil", 0.45, -6.5],
+  u - (0.5 * Math.sin(2 * Math.PI * u)) / (2 * Math.PI);
+/*
+ * Two files of white cells, one above the coral cell and one below. In each all
+ * follow one path, evenly spaced in time, so that none ever runs into another:
+ * the closest two come, at the middle, is 1.6, more than any two radii.
+ */
+const FILES: [side: number, cells: [kind: Kind, far: number][]][] = [
+  [
+    3.15,
+    [
+      ["neutrophil", 0],
+      ["lymphocyte", 0.6],
+      ["neutrophil", 0.15],
+      ["stem", 0.2],
+      ["neutrophil", 0],
+      ["monocyte", 0],
+      ["neutrophil", 0.2],
+      ["lymphocyte", 0.2],
+    ],
+  ],
+  [
+    0.05,
+    [
+      ["monocyte", 0],
+      ["neutrophil", 0.2],
+      ["lymphocyte", 0.35],
+      ["neutrophil", 0],
+      ["neutrophil", 0.15],
+      ["stem", 0],
+      ["lymphocyte", 0.6],
+      ["neutrophil", 0.1],
+    ],
+  ],
 ];
 
 export function circulation(): Scene {
   const st = stage(),
     wall = createWall(),
     q = rng(21);
-  const reds = Array.from({ length: 34 }, (_, i) => ({
+  const reds = Array.from({ length: 28 }, (_, i) => ({
     a: 0.15 + q() * 2.85, // behind the middle, so that they hide no nucleus
     d: 0.35 + 0.65 * Math.sqrt(q()),
-    z: (i / 34) * LEN + q(),
-    r: 0.34 + q() * 0.04,
+    z: (i / 28) * LEN + q(),
+    r: 0.4 + q() * 0.04,
     w: q() * 6.28,
     tw: 0.3 + q() * 0.9,
     ti: q() * 3.14,
@@ -268,13 +295,17 @@ export function circulation(): Scene {
     const size = A.r * 0.88,
       fl = size * D,
       vx = A.x - s.px * 5,
-      vy = A.y - s.py * 5;
+      // on a phone's page head the vein sits lower, so that both walls show
+      cy = s.band && s.narrow ? s.H * 0.36 : A.y,
+      vy = cy - s.py * 5;
     const cam = { x: 0, y: 0, z: 0, f: fl, ox: vx - s.W / 2, oy: vy - s.H / 2 },
       v = view(cam);
     // on wide windows the vessel dims where the words lie
     const words = s.narrow || s.band ? 0 : s.W;
     const shown = (x: number) =>
       words ? 0.3 + 0.7 * sm(0.2 * words, 0.52 * words, x) : 1;
+    // a cell fades as a whole, by its left edge: none is cut in half beside the words
+    const whole = (left: number) => (words ? sm(0.47, 0.55, left / words) : 1);
     const P = [0, 0, D];
     const at3 = (z: number, a: number, d: number): [number, number, number] => {
       const c = Math.cos(a) * d,
@@ -323,41 +354,57 @@ export function circulation(): Scene {
       },
       t,
     );
-    const white = (
-      kind: Kind,
-      z: number,
-      a: number,
-      d: number,
-      turn: number,
-      dim = 1,
-    ) => {
-      const p = at3(z, a, d),
-        [x, y, k] = onScreen(p, A.r * 1.6, A.r);
-      const fade =
-        dim * ends(z) * shown(x) * Math.exp(-Math.max(0, p[2] - D - 1) / 14);
-      if (fade > 0.06)
-        leukocyte(f, x, y, p[2], SIZE[kind] * k, kind, turn, fade);
-    };
+    // coverage only counts on the light theme: more ink away from the light, for volume
+    const reach = size * 1.4;
+    for (
+      let j = Math.max(0, Math.floor(((hy - reach) * SY) / 2));
+      j < Math.min(f.h, ((hy + reach) * SY) / 2);
+      j++
+    )
+      for (
+        let i = Math.max(0, Math.floor((hx - reach) * SX));
+        i < Math.min(f.w, (hx + reach) * SX);
+        i++
+      ) {
+        const at = j * f.w + i;
+        if (f.hue[at] !== H.coral) continue;
+        const X = ((i + 0.5) / SX - hx) / size + 0.45,
+          Y = (((j + 0.5) * 2) / SY - hy) / size + 0.5;
+        f.cov[at] = 1.4 + 0.6 * (X * X + Y * Y);
+      }
     // those that come by: down the stream, against the coral cell, and on
-    VISITORS.forEach(([kind, side, phase], n) => {
-      const u = ((((t / 27 + phase) % 1) + 1) % 1) - 0.5,
-        way = linger(u) * 20,
-        // on arrival they are still upstream
-        z = way - (1 - gather) * (5 + (n % 3) * 2),
-        near = 1 - sm(0.8, 3.5, Math.abs(z));
-      white(
-        kind,
-        z,
-        side,
-        mix(R - SIZE[kind] - 0.05, 0.9 + SIZE[kind] * 0.9, near),
-        n * 2 + z * 0.5,
-        clamp((10 - Math.abs(way)) / 3), // gone before its round starts again
-      );
-    });
-    ROLLERS.forEach(([kind, side, z0], n) => {
-      const z = wrap(z0 + t * 0.32);
-      white(kind, z, side, R - SIZE[kind] * 0.8, n + (z * 0.8) / SIZE[kind]);
-    });
+    FILES.forEach(([side, cells], lane) =>
+      cells.forEach(([kind, far], n) => {
+        const u =
+            ((((t / 34 + (n + lane / 2) / cells.length) % 1) + 1) % 1) - 0.5,
+          way = linger(u) * 26,
+          // on arrival they are all still a little upstream
+          z = way - (1 - gather) * 6,
+          r = SIZE[kind] * (1 - 0.18 * far),
+          near = 1 - sm(0.8, 3.5, Math.abs(z)),
+          // the small ones keep clear of the coral cell's shaded foot
+          touch = SIZE[kind] < 0.6 ? 1 + r : 0.9 + 0.9 * r,
+          p = at3(z, side, mix(R - r * 0.9, touch, near)),
+          [x, y, k] = onScreen(p, A.r * 1.6, A.r),
+          fade =
+            (1 - 0.25 * far) *
+            clamp((13 - Math.abs(way)) / 3) * // gone before its round starts again
+            ends(z) *
+            whole(x - r * k),
+          // rows are coarse: a neutrophil only rocks, about a pose that keeps its
+          // lobes apart, and a monocyte keeps its bay in the shade
+          rock = Math.sin(z * 0.9 + n * 2),
+          lobes = far < 0.2 && n & 1 ? 4 : 3,
+          turn =
+            kind === "neutrophil"
+              ? (lobes === 3 ? -1.13 : -0.6) + 0.35 * rock
+              : kind === "monocyte"
+                ? 0.5 + 0.4 * rock
+                : z * 0.6 + n * 2;
+        if (fade > 0.06)
+          leukocyte(f, x, y, p[2] + far * 0.5, r * k, kind, turn, fade, lobes);
+      }),
+    );
     // red cells: fastest along the axis
     let id = 2;
     for (const b of reds) {
@@ -365,12 +412,23 @@ export function circulation(): Scene {
       const p = at3(z, b.a + 0.15 * Math.sin(t * 0.5 + b.w), b.d * (R - 0.45)),
         [ox, oy, k] = onScreen(p, A.r * 2, A.r * 1.2),
         rad = b.r * k;
-      if (p[2] < D + 2 && Math.hypot(ox - A.x, oy - A.y) < size * 1.25 + rad)
+      if (p[2] < D + 2 && Math.hypot(ox - A.x, oy - cy) < size * 1.25 + rad)
         continue; // never hide the hero
       const fade =
-        ends(z) * shown(ox) * Math.exp(-Math.max(0, p[2] - D - 1) / 9);
+        ends(z) * whole(ox - rad) * Math.exp(-Math.max(0, p[2] - D - 1) / 9);
       if (fade > 0.06)
-        redCell(f, ox, oy, p[2], rad, b.w, b.ti + t * b.tw, id++, fade * 0.7);
+        // rocking, never edge on for long, so that the dimple shows
+        redCell(
+          f,
+          ox,
+          oy,
+          p[2],
+          rad,
+          b.w,
+          0.7 * Math.sin(t * b.tw + b.ti),
+          id++,
+          fade * 0.75,
+        );
     }
     for (const b of streaks) {
       const z = wrap(b.z + t * 5 * (1 - 0.6 * (b.d / R) ** 2));
@@ -433,6 +491,10 @@ function createWall() {
       by = P[1]! - pd * ay,
       bz = P[2]! - pd * az,
       bb = bx * bx + by * by + bz * bz;
+    // the strands' waviness depends only on the column
+    const wave = new Float64Array(f.w);
+    for (let i = 0; i < f.w; i++)
+      wave[i] = 0.9 * Math.sin((((i + 0.5) / SX - vx) / 9) * 0.55);
     for (let j = 0, at = 0; j < f.h; j++) {
       const dy = (((j + 0.5) * 2) / SY - vy) / fl;
       for (let i = 0; i < f.w; i++, at++) {
@@ -460,7 +522,7 @@ function createWall() {
           // the tissue round the vessel: a few wavy collagen strands, far behind everything
           const x = (dx * fl) / 9,
             y = (dy * fl) / 9,
-            strand = y + 0.35 * x + 0.9 * Math.sin(x * 0.55 + Math.floor(y));
+            strand = y + 0.35 * x + wave[i]!;
           if (
             Math.abs(strand - Math.round(strand / 2.3) * 2.3) < 0.07 &&
             Math.sin(x * 0.9 + Math.round(strand / 2.3) * 2.4) > 0.35
