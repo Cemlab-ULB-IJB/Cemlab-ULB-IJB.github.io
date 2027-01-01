@@ -202,8 +202,7 @@ export function createPainter(cols: number, rows: number) {
       const edge = grows ? outline(k) : undefined;
       if (hidden || edge) {
         mask(frame, hidden, edge ? edge.inner - 3 : 0, Infinity);
-        if (dissolve)
-          mask(next, hidden, 0, edge ? edge.outer + 3 : Infinity);
+        if (dissolve) mask(next, hidden, 0, edge ? edge.outer + 3 : Infinity);
       } else {
         frame.skip = undefined;
         if (dissolve) next.skip = undefined;
