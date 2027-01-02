@@ -171,8 +171,7 @@ a[href^="mailto:"] {
 }
 .brand img {
   width: auto;
-  height: 3rem;
-  margin-left: -0.27rem; /* the drawing inside has its own margin */
+  height: 2.4rem;
 }
 :root[data-theme="dark"] .on-light,
 :root[data-theme="light"] .on-dark {
@@ -362,7 +361,6 @@ html:not(.js) .stop-lab .hold {
 .hold > * {
   max-width: min(41.5rem, 100%);
 }
-/* the lab's name; the directions' logos stand 9 to its three lines' 10 */
 .hold {
   --lab-name: clamp(min(2.7rem, 12vw), min(5vw, 9.8svh), 4.7rem);
 }
@@ -378,7 +376,7 @@ html:not(.js) .stop-lab .hold {
   height: auto;
   max-width: 100%;
   max-height: calc(2.82 * var(--lab-name));
-  margin-bottom: var(--space-m);
+  margin-bottom: min(var(--space-l), 4.4svh);
 }
 .hold h2 {
   max-width: 7em;
@@ -405,6 +403,12 @@ html:not(.js) .stop-lab .hold {
   text-wrap: balance;
   font-size: clamp(1.0625rem, 2.1svh, 1.1875rem);
   line-height: 1.45;
+}
+/* three even lines, clear of the cancer cell; a low window keeps two */
+@media (min-height: 680px) {
+  .stop-lab .lead {
+    max-width: 32rem;
+  }
 }
 /* a squarer window: keep the lines short of the cell in the drawing */
 @media (min-width: 860px) and (max-width: 1199px) and (min-aspect-ratio: 4/5) {
@@ -1207,7 +1211,7 @@ html:not(.js) .scene-head:not(.scene-full)::before {
   }
   .lab-logo {
     max-height: min(9rem, 23vw);
-    margin-bottom: var(--space-s);
+    margin-bottom: 1.25rem;
   }
   .hold h2 {
     margin-bottom: var(--space-s);
@@ -1222,8 +1226,7 @@ html:not(.js) .scene-head:not(.scene-full)::before {
     font-size: 1rem;
   }
   .brand img {
-    height: min(2.25rem, 11vw); /* large text must leave the menu its room */
-    margin-left: -0.2rem;
+    height: min(1.8rem, 8.8vw); /* large text must leave the menu its room */
   }
   .hold .team-logo {
     max-height: min(8.1rem, 21vw);
