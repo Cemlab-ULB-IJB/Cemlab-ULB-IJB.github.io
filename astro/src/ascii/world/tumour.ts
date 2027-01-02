@@ -314,8 +314,18 @@ function tissue(
           const u = (x - cx) / rad,
             v = (y - cy) / rad / TALL;
           low = BED[q] =
+            // the first test spares the outline's sines over the rest of the window
+            u * u + v * v < 1.3 &&
             u * u + v * v < (reach(Math.atan2(v, u)) - 0.07) ** 2
-              ? 0.14 - 0.06 * (u + v)
+              ? 0.17 *
+                massLight(
+                  lumps,
+                  u,
+                  v,
+                  u / 1.18,
+                  v / 1.18,
+                  -Math.sqrt(Math.max(0.06, 1 - (u * u + v * v) / 1.39)),
+                )
               : 0;
         }
         if (low > 0 && f.z[at]! > D + 5) put(f, at, low, D + 5, H.deep, 1);
