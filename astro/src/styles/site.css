@@ -159,7 +159,6 @@ a[href^="mailto:"] {
   pointer-events: auto;
 }
 .nav-row {
-  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-m);
@@ -206,20 +205,33 @@ a[href^="mailto:"] {
   display: none;
 }
 .nav-menu summary {
-  display: flex;
-  align-items: center;
+  display: grid;
+  align-content: center;
+  justify-items: center;
   min-height: 44px;
   padding-inline: var(--space-s);
   cursor: pointer;
   list-style: none;
 }
+/* both words keep their room, so the button never changes width; the hidden one is not read */
+.nav-menu summary span {
+  grid-area: 1 / 1;
+}
+.nav-menu:not([open]) summary span + span,
+.nav-menu[open] summary span:first-child {
+  visibility: hidden;
+}
 .nav-menu nav {
   position: absolute;
-  inset: 100% calc(-1 * var(--gutter)) auto;
+  inset: var(--nav) 0 auto; /* of .nav: the whole window, whatever the row's width */
+  pointer-events: auto;
   display: grid;
   padding: var(--space-s) var(--gutter);
   background: var(--paper);
   border-bottom: 1px solid var(--rule);
+}
+.nav-menu nav a {
+  font-size: var(--text);
 }
 .nav-tools {
   display: none;
@@ -248,6 +260,31 @@ a[href^="mailto:"] {
 .tool:active,
 .button:active {
   transform: translateY(1px);
+}
+
+/* pause: a text button in the footer, and on the home page one beside the skip link */
+html:not(.js) [data-motion-toggle],
+body:not(:has(canvas)) [data-motion-toggle] {
+  display: none;
+}
+[data-motion-toggle] {
+  border: 0;
+  padding-inline: 0;
+  font: inherit;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+[data-motion-toggle]:not(.skip) {
+  background: none;
+}
+[data-motion-toggle]:hover {
+  text-decoration-thickness: 2px;
+}
+button.skip {
+  padding-inline: var(--space-m);
 }
 
 /* home: five stops over one fixed scene */
@@ -544,12 +581,14 @@ html:not(.js) .stop-lab .hold {
   justify-items: end;
   transform: translateY(-50%);
 }
+/* the target is the dot's square alone; the name hangs outside it */
 .progress a {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  min-width: 44px;
-  min-height: 44px;
+  width: 44px;
+  height: 44px;
   padding-right: 10px;
   color: var(--ink);
   font-size: var(--text-small);
@@ -561,17 +600,19 @@ html:not(.js) .stop-lab .hold {
   height: 8px;
   /* a small clearing, or the mark is lost among the characters */
   background: var(--paper);
-  outline: 3px solid var(--paper);
-  border: 1px solid var(--ink);
+  outline: 5px solid var(--paper);
+  border: 2px solid var(--ink);
   border-radius: 50%;
 }
 .progress a[aria-current]::after {
   background: var(--accent);
   border-color: var(--accent);
-  transform: scale(1.5);
+  transform: scale(1.35);
 }
 .progress span {
-  margin-right: var(--space-s);
+  position: absolute;
+  right: 100%;
+  white-space: nowrap;
   padding: 2px 8px;
   background: var(--paper);
   opacity: 0;
@@ -580,6 +621,12 @@ html:not(.js) .stop-lab .hold {
 .progress a:hover span,
 .progress a:focus-visible span {
   opacity: 1;
+}
+/* the current stop stays named where the window is wide enough to clear the words */
+@media (min-width: 60em) {
+  .progress a[aria-current] span {
+    opacity: 1;
+  }
 }
 
 /* inner pages */
@@ -1163,6 +1210,9 @@ html:not(.js) .scene-head:not(.scene-full)::before {
 @media (min-width: 720px) and (max-width: 1439px) {
   .home .wrap {
     width: min(100% - 2 * 56px, 80rem);
+  }
+  .home .nav-menu nav {
+    padding-inline: 56px;
   }
 }
 @media (max-width: 859px) {

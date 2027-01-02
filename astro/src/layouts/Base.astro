@@ -4,8 +4,8 @@ import "@fontsource-variable/schibsted-grotesk";
 import "../styles/site.css";
 
 import icon from "../../../assets/img/favicon.svg";
-import logoDark from "../../../assets/img/logo-dark.svg";
-import logoLight from "../../../assets/img/logo-light.svg";
+import logoDark from "../../../assets/img/logo-dark-short.svg";
+import logoLight from "../../../assets/img/logo-light-short.svg";
 import { email } from "../directions.ts";
 
 interface Props {
@@ -68,15 +68,17 @@ const current = (href: string) =>
         const root = document.documentElement;
         const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
         let theme = new URLSearchParams(location.search).get("theme");
+        // reduced motion starts paused; the button in the footer still plays it
+        let motion = reducedMotion.matches ? "paused" : "playing";
         try {
           theme ||= localStorage.getItem("theme");
+          motion = localStorage.getItem("motion") || motion;
         } catch {
-          // storage can be blocked; the default holds
+          // storage can be blocked; the defaults hold
         }
         const isLight = theme === "light";
         root.dataset.theme = isLight ? "light" : "dark";
-        // a device set to reduced motion gets still scenes
-        root.dataset.motion = reducedMotion.matches ? "paused" : "playing";
+        root.dataset.motion = motion === "paused" ? "paused" : "playing";
         root.classList.add("js");
         document.querySelector("meta[name=theme-color]").content = isLight
           ? "#f3f8f8"
@@ -88,6 +90,12 @@ const current = (href: string) =>
     <a class="skip" href="#main">
       Skip to content
     </a>
+    {/* the footer is five stops away: keyboard readers get it at the start */}
+    {home && (
+      <button class="skip" type="button" data-motion-toggle>
+        Pause animation
+      </button>
+    )}
     <header class="nav">
       <div class="wrap nav-row">
         <a class="brand" href="/" aria-label="CEMLab, home">
@@ -96,7 +104,7 @@ const current = (href: string) =>
             class="on-dark"
             src={logoDark.src}
             alt=""
-            width="114"
+            width="143"
             height="48"
           />
           <img
@@ -104,7 +112,7 @@ const current = (href: string) =>
             class="on-light"
             src={logoLight.src}
             alt=""
-            width="114"
+            width="143"
             height="48"
           />
         </a>
@@ -116,7 +124,10 @@ const current = (href: string) =>
           ))}
         </nav>
         <details class="nav-menu">
-          <summary>Menu</summary>
+          <summary>
+            <span>Menu</span>
+            <span>Close</span>
+          </summary>
           <nav aria-label="Site, small screens">
             {pages.map(({ href, label }) => (
               <a href={href} aria-current={current(href)}>
@@ -169,15 +180,20 @@ const current = (href: string) =>
         <a class="row" href="https://github.com/Cemlab-ULB-IJB">
           GitHub
         </a>
+        <button class="row" type="button" data-motion-toggle>
+          Pause animation
+        </button>
       </p>
     </footer>
 
     <script>
       import { initScenes } from "../scripts/ascii-player.ts";
+      import { initMotionToggle } from "../scripts/motion.ts";
       import { initThemeToggle } from "../scripts/theme.ts";
 
       initScenes();
       initThemeToggle();
+      initMotionToggle();
 
       const menu = document.querySelector<HTMLDetailsElement>(".nav-menu")!;
       document.addEventListener("click", (event) => {
@@ -188,6 +204,26 @@ const current = (href: string) =>
         menu.open = false;
         menu.querySelector("summary")!.focus();
       });
+      // tabbed past, or scrolled on: the menu is done with
+      menu.addEventListener("focusout", ({ relatedTarget }) => {
+        if (relatedTarget && !menu.contains(relatedTarget as Node))
+          menu.open = false;
+      });
+      let openedAt = 0;
+      menu
+        .querySelector("summary")!
+        .addEventListener("click", () => (openedAt = scrollY));
+      addEventListener(
+        "scroll",
+        () => {
+          // a few pixels are a toolbar or a thumb settling, not a scroll
+          if (!menu.open || Math.abs(scrollY - openedAt) < 10) return;
+          if (menu.contains(document.activeElement))
+            menu.querySelector("summary")!.focus({ preventScroll: true });
+          menu.open = false;
+        },
+        { passive: true },
+      );
     </script>
   </body>
 </html>

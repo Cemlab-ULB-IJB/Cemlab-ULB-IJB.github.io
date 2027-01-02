@@ -712,6 +712,9 @@ function play(host: HTMLElement, direct: Direct): void {
         drawn = undefined;
         wake();
       });
+      new MutationObserver(wake).observe(document.documentElement, {
+        attributeFilter: ["data-motion"],
+      });
       new MutationObserver(reset).observe(document.documentElement, {
         attributeFilter: ["data-theme"],
       });
