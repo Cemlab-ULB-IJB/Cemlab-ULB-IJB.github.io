@@ -421,8 +421,12 @@ export function resolve(
         // fibres stay thin and pale; bodies are modelled by their shadows
         if (id[at] === -2) l *= 0.5;
         else if (id[at]! >= 0) {
-          // a floor keeps the lit side's outline on paper
-          l = (0.1 + 0.98 * (1 - P08[(l * 1024) | 0]!)) * c;
+          // a floor keeps the lit side's outline on paper; the coral cell's
+          // is higher, so that the cell the story follows is a body there too
+          l =
+            ((hue[at] === Hue.coral ? 0.42 : 0.1) +
+              0.98 * (1 - P08[(l * 1024) | 0]!)) *
+            c;
           l = l > 1 ? 1 : l;
         }
       }

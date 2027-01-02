@@ -153,9 +153,9 @@ function crowd(
     size = few ? 1.15 : 1,
     most = Math.round(
       clamp(
-        ((W - left) * tall) / (A.r * A.r * (few ? 8 : 2.6)),
+        ((W - left) * tall) / (A.r * A.r * (few ? 8 : 2)),
         7,
-        few ? 20 : 36,
+        few ? 20 : 48,
       ),
     ),
     P: Place[] = [];
@@ -178,7 +178,7 @@ function crowd(
       P.some(
         (o) =>
           Math.hypot(o.x - x, o.y - y) <
-          (o.r + r) * (o.d === d ? 1.2 : d === 2 || o.d === 2 ? 0.66 : 1.05),
+          (o.r + r) * (o.d === d ? 1.04 : d === 2 || o.d === 2 ? 0.66 : 1.0),
       )
     )
       continue;
@@ -314,7 +314,7 @@ export function plasticity(): Scene {
           hue,
           // teal and cream are light inks: held down under the coral cell
           gain:
-            [1.08, 0.84, 0.44][p.d]! *
+            [1.2, 1.02, 0.62][p.d]! *
             (hue === H.teal ? 0.9 : hue === H.pale ? 0.8 : 1) *
             (1 + 0.5 * pulse + 0.35 * lit) *
             (0.3 + 0.7 * held),
