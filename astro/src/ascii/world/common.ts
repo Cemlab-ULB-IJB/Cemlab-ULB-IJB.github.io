@@ -17,7 +17,10 @@ export interface View {
   /** Share of the building that is up, while it is being raised. */
   rise?: number;
 }
-export type Scene = (frame: Frame, time: number, view: View) => void;
+export type Scene = ((frame: Frame, time: number, view: View) => void) & {
+  /** Moves fast enough to want 60 frames a second at rest. */
+  fast?: boolean;
+};
 
 export const clamp = (x: number, a = 0, b = 1): number =>
   x < a ? a : x > b ? b : x;

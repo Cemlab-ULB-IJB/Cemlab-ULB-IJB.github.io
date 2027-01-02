@@ -21,6 +21,7 @@ import {
   sm,
   stage,
   type Scene,
+  type View,
 } from "./common.ts";
 
 /** Half thickness squared of a red cell at squared radius r2 (Evans and Fung's biconcave profile). */
@@ -244,10 +245,10 @@ const ROUGH = {
   stem: 0.1,
 } as const;
 const SIZE = {
-  neutrophil: 0.55,
-  lymphocyte: 0.41,
-  monocyte: 0.59,
-  stem: 0.45,
+  neutrophil: 0.47,
+  lymphocyte: 0.35,
+  monocyte: 0.5,
+  stem: 0.39,
 } as const;
 
 // the vessel's axis, running away to the upper right; U and V span its cross-section
@@ -267,6 +268,7 @@ const D = 12, // distance of the coral cell
   WALL = 0.42,
   LEN = 46, // the stretch of blood that goes round
   LANE = 28, // and of each lane of white cells
+  SPEED = 3.4, // of the blood on the axis; slower towards the wall
   START = -13,
   OFF = -0.3; // the axis lies a little above the coral cell
 const wrap = (x: number, len = LEN) => (((x % len) + len) % len) + START;
@@ -283,33 +285,55 @@ const TOUCHING: [Kind, number, number][] = [
   ["monocyte", -0.2, 1.42],
   ["lymphocyte", -1.5, 1.72],
   ["lymphocyte", 1.1, 1.62],
+  ["neutrophil", 2.4, 1.6],
 ];
 // along the wall: side of the vessel, speed, and who goes by in turn
 const LANES: [side: number, speed: number, kinds: Kind[]][] = [
   [
     3.14,
     0.9,
-    ["neutrophil", "lymphocyte", "neutrophil", "monocyte", "neutrophil"],
+    [
+      "neutrophil",
+      "lymphocyte",
+      "neutrophil",
+      "monocyte",
+      "neutrophil",
+      "lymphocyte",
+    ],
   ],
-  [0, 0.45, ["neutrophil", "stem", "neutrophil", "lymphocyte", "monocyte"]],
+  [
+    0,
+    0.45,
+    [
+      "neutrophil",
+      "stem",
+      "neutrophil",
+      "lymphocyte",
+      "monocyte",
+      "lymphocyte",
+    ],
+  ],
 ];
 
-export function circulation(): Scene {
+export function circulation(
+  /** Told where each cell is drawn, and how many columns a unit of blood takes there. */
+  seen?: (cell: string, x: number, y: number, k: number) => void,
+): Scene {
   const st = stage(),
     wall = createWall(),
     q = rng(21);
   // red cells travel in loose clusters
-  const reds = Array.from({ length: 28 }, (_, i) => {
+  const reds = Array.from({ length: 34 }, (_, i) => {
     const a = q() * 6.283,
       d = Math.sqrt(q()) * (R - 0.9),
-      z = (i / 28) * LEN + q();
+      z = (i / 34) * LEN + q();
     return Array.from({ length: 5 }, () => ({
       a: a + (q() - 0.5) * 1.5,
       d: Math.min(R - 0.6, Math.abs(d + (q() - 0.5) * 1.4)),
       z: z + (q() - 0.5) * 4.5,
-      r: 0.49 + q() * 0.07,
+      r: 0.42 + q() * 0.06,
       w: q() * 6.28,
-      tw: 0.3 + q() * 0.9,
+      tw: 0.15 + q() * 0.3, // they lean over slowly, never flip
       ti: q() * 3.14,
     }));
   }).flat();
@@ -320,264 +344,277 @@ export function circulation(): Scene {
     l: 1.2 + q() * 2,
   }));
 
-  return (f, t, vw) => {
-    clear(f);
-    const s = st(f, vw),
-      gather = s.band ? 1 : sm(0, 0.35, s.k),
-      A = anchor(s.W, s.H, s.band);
-    // the vessel is drawn large, on its own measure: the coral cell is smaller
-    const size = (A.r / 0.7) * 0.88,
-      fl = size * D,
-      // on a phone's page head the vein sits lower, so that both walls show
-      cy = s.band && s.narrow ? s.H * 0.36 : A.y,
-      // the view stands still, so the wall is worked out once; the pointer parts the cells
-      vx = A.x,
-      vy = cy;
-    const cam = { x: 0, y: 0, z: 0, f: fl, ox: vx - s.W / 2, oy: vy - s.H / 2 },
-      v = view(cam);
-    // on wide windows the vessel dims where the words lie, and a cell fades as
-    // a whole, by its left edge: none is cut in half beside them
-    const words = s.narrow || s.band ? 0 : s.W;
-    const shown = (x: number) =>
-      words
-        ? sm(0.28 * words, 0.32 * words, x) *
-          (0.15 + 0.85 * sm(0.25 * words, 0.52 * words, x))
-        : 1;
-    const whole = (left: number) => (words ? sm(0.43, 0.51, left / words) : 1);
-    const P = [U[0] * OFF, U[1] * OFF, D + U[2] * OFF];
-    const at3 = (z: number, a: number, d: number): [number, number, number] => {
-      const c = Math.cos(a) * d,
-        w = Math.sin(a) * d * DEEP;
-      return [
-        P[0]! + AX[0] * z + U[0] * c + V[0] * w,
-        P[1]! + AX[1] * z + U[1] * c + V[1] * w,
-        P[2]! + AX[2] * z + U[2] * c + V[2] * w,
-      ];
-    };
-    /** Where a point shows, pushed aside by the pointer: x, y, columns per unit. */
-    const onScreen = (
-      p: [number, number, number],
-      reach: number,
-      amount: number,
-    ): [number, number, number] => {
-      const k = fl / p[2],
-        x = vx + p[0] * k,
-        y = vy + p[1] * k,
-        [dx, dy] = part(s, x, y, reach, amount);
-      return [x + dx, y + dy, k];
-    };
-    const [hx, hy] = onScreen(
-      [Math.sin(t * 1.1) * 0.05, Math.sin(t * 1.7) * 0.05, D],
-      A.r * 1.8,
-      A.r * 0.4,
-    );
-    const core = (0.95 * A.r * D) / fl; // its radius in the world
-    // its uneven outline comes after arrival and goes before leaving: at both
-    // ends it is the same lit ball as in every scene
-    const alive = sm(0.05, 0.6, s.k) * (1 - sm(0.8, 0.98, s.k));
-    body(
-      f,
-      cam,
-      v,
-      {
-        i: 1,
-        p: [((hx - vx) * D) / fl, ((hy - vy) * D) / fl, D],
-        r: core * (1 + 0.035 * Math.sin(t * 1.9)),
-        long: 1 + 0.06 * alive,
-        ang: Math.atan2(AX[1], AX[0]),
-        hue: H.coral,
-        seed: 2,
-        spin: t * 0.12,
-        wob: 0.05 + 0.05 * alive,
-        bump: 0.28 + 0.14 * alive,
-        freq: 4,
-        gain: 1.1 + 0.5 * alive,
-        nuc: false,
-      },
-      t,
-    );
-    // a dark rim round it, so that no red cell or wall runs into it
-    const rim = A.r * 1.22;
-    for (
-      let j = Math.max(0, Math.floor(((hy - rim) * SY) / 2));
-      j < Math.min(f.h, ((hy + rim) * SY) / 2);
-      j++
-    )
-      for (
-        let i = Math.max(0, Math.floor((hx - rim) * SX));
-        i < Math.min(f.w, (hx + rim) * SX);
-        i++
-      ) {
-        const at = j * f.w + i;
-        if (
-          f.hue[at] !== H.coral &&
-          Math.hypot((i + 0.5) / SX - hx, ((j + 0.5) * 2) / SY - hy) < rim
-        )
-          put(f, at, 0, D, H.dim, 0);
-      }
-    // coverage only counts on the light theme: more ink away from the light, for volume
-    const reach = A.r * 1.4;
-    for (
-      let j = Math.max(0, Math.floor(((hy - reach) * SY) / 2));
-      j < Math.min(f.h, ((hy + reach) * SY) / 2);
-      j++
-    )
-      for (
-        let i = Math.max(0, Math.floor((hx - reach) * SX));
-        i < Math.min(f.w, (hx + reach) * SX);
-        i++
-      ) {
-        const at = j * f.w + i;
-        if (f.hue[at] !== H.coral) continue;
-        const X = ((i + 0.5) / SX - hx) / A.r + 0.45,
-          Y = (((j + 0.5) * 2) / SY - hy) / A.r + 0.5;
-        f.cov[at] = 1.7 + 0.7 * (X * X + Y * Y);
-      }
-
-    /** A white cell at a point of the world, drawn nearer than it is so that no red cell hides it. */
-    const white = (
-      kind: Kind,
-      p: [number, number, number],
-      n: number,
-      roll: number,
-      dim: number,
-    ) => {
-      const [x, y, k] = onScreen(p, A.r * 2.2, A.r * 1.4),
-        r = SIZE[kind] * k,
-        fade = dim * whole(x - r),
-        // rows are coarse: a neutrophil only rocks, about a pose that keeps its
-        // lobes apart, and a monocyte keeps its bay in the shade
-        rock = Math.sin(roll * 0.9 + n * 2),
-        lobes = n & 1 ? 4 : 3;
-      if (fade > 0.06)
-        leukocyte(
-          f,
-          x,
-          y,
-          p[2] - 2.5,
-          r,
-          kind,
-          kind === "neutrophil"
-            ? (lobes === 3 ? -1.13 : -0.6) + 0.35 * rock
-            : kind === "monocyte"
-              ? 0.5 + 0.4 * rock
-              : roll + n * 2,
-          fade,
-          lobes,
-          n * 2.4 + t * 0.6,
-        );
-    };
-    // the blood surges with each beat of the heart
-    const flow = t + 0.13 * Math.sin(t * 5.7);
-    TOUCHING.forEach(([kind, a, off], n) => {
-      // on arrival they drift down the stream to the coral cell, then each in turn
-      // draws back and presses on it again
-      const far =
-          (core + SIZE[kind]) *
-          // only the front row draws back, never more than two at once
-          (off + (off > 1 ? 0 : 0.2 * sm(0.2, 1, Math.sin(t * 0.7 + n * 2.5)))),
-        turn = a + 0.16 * Math.sin(t * 0.4 + n * 1.7),
-        back = (1 - gather) * (2.5 + 0.5 * n);
-      white(
-        kind,
-        [
-          Math.cos(turn) * far - AX[0] * back,
-          Math.sin(turn) * far - AX[1] * back,
-          D + (off > 1 ? 1 : 0),
-        ],
-        n,
-        t * 0.5,
-        off > 1 ? 0.8 : 1,
-      );
-    });
-    LANES.forEach(([side, speed, kinds], lane) =>
-      kinds.forEach((kind, n) => {
-        const z = wrap(
-          ((n + lane / 2) / kinds.length) * LANE + flow * speed - START,
-          LANE,
-        );
-        white(
-          kind,
-          at3(z, side, R - SIZE[kind] * 0.9),
-          n + lane,
-          (z * 0.6) / SIZE[kind],
-          ends(z, LANE),
-        );
-      }),
-    );
-    // red cells: fastest along the axis
-    let id = 2;
-    for (const b of reds) {
-      const z = wrap(b.z + flow * 4.5 * (1 - 0.75 * (b.d / R) ** 2));
-      const p = at3(z, b.a + 0.15 * Math.sin(t * 0.5 + b.w), b.d),
-        [ox, oy, k] = onScreen(p, A.r * 2.5, A.r * 1.6),
-        rad = b.r * k;
-      // red cells in front flow round the cancer cell and its nest, never across it:
-      // each is eased to the side of the stream its own lane runs on
-      const front = sm(D - 0.5, D - 2, p[2]);
-      let x = ox,
-        y = oy;
-      if (front > 0) {
-        const q = at3(0, b.a, b.d),
-          along = Math.hypot(AX[0], AX[1]),
-          ux = AX[0] / along,
-          uy = AX[1] / along,
-          side =
-            ux * (vy + (q[1] * fl) / q[2] - hy) -
-              uy * (vx + (q[0] * fl) / q[2] - hx) <
-            0
-              ? -1
-              : 1,
-          clear = A.r * 2.1 + rad * 0.8,
-          past = Math.abs(ux * (ox - hx) + uy * (oy - hy)),
-          push =
-            front *
-            sm(clear * 1.8, clear * 0.7, past) *
-            Math.max(0, clear - side * (ux * (oy - hy) - uy * (ox - hx)));
-        x -= uy * side * push;
-        y += ux * side * push;
-      }
-      // they crowd right up to the white cells; only those just in front keep off the coral cell
-      const crowd =
-        p[2] < D + 0.5
-          ? sm(A.r * 1.2, A.r * 1.7, Math.hypot(x - hx, y - hy) - rad * 0.4)
+  return Object.assign(
+    (f: Frame, t: number, vw: View) => {
+      clear(f);
+      const s = st(f, vw),
+        gather = s.band ? 1 : sm(0, 0.35, s.k),
+        A = anchor(s.W, s.H, s.band);
+      // the vessel is drawn large, on its own measure: the coral cell is smaller
+      const size = (A.r / 0.7) * 1.005,
+        fl = size * D,
+        // on a phone's page head the vein sits lower, so that both walls show
+        cy = s.band && s.narrow ? s.H * 0.36 : A.y,
+        // the view stands still, so the wall is worked out once; the pointer parts the cells
+        vx = A.x,
+        vy = cy;
+      const cam = {
+          x: 0,
+          y: 0,
+          z: 0,
+          f: fl,
+          ox: vx - s.W / 2,
+          oy: vy - s.H / 2,
+        },
+        v = view(cam);
+      // on wide windows the vessel dims where the words lie, and a cell fades as
+      // a whole, by its left edge: none is cut in half beside them
+      const words = s.narrow || s.band ? 0 : s.W;
+      const shown = (x: number) =>
+        words
+          ? sm(0.28 * words, 0.32 * words, x) *
+            (0.15 + 0.85 * sm(0.25 * words, 0.52 * words, x))
           : 1;
-      const fade =
-        crowd *
-        ends(z) *
-        (words ? sm(0.47, 0.5, (x - rad) / words) : 1) *
-        Math.exp(-Math.max(0, p[2] - D - 0.5) / 6.5);
-      if (fade > 0.06)
-        redCell(f, x, y, p[2], rad, b.w, b.ti + t * b.tw, id++, fade);
-    }
-    for (const b of streaks) {
-      const z = wrap(b.z + flow * 7 * (1 - 0.7 * (b.d / R) ** 2)),
-        p = at3(z, b.a, b.d),
-        seen = whole(vx + (p[0] * fl) / p[2]);
-      if (seen < 0.1) continue;
-      fibre(
+      const whole = (left: number) =>
+        words ? sm(0.43, 0.51, left / words) : 1;
+      const P = [U[0] * OFF, U[1] * OFF, D + U[2] * OFF];
+      const at3 = (
+        z: number,
+        a: number,
+        d: number,
+      ): [number, number, number] => {
+        const c = Math.cos(a) * d,
+          w = Math.sin(a) * d * DEEP;
+        return [
+          P[0]! + AX[0] * z + U[0] * c + V[0] * w,
+          P[1]! + AX[1] * z + U[1] * c + V[1] * w,
+          P[2]! + AX[2] * z + U[2] * c + V[2] * w,
+        ];
+      };
+      /** Where a point shows, pushed aside by the pointer: x, y, columns per unit. */
+      const onScreen = (
+        p: [number, number, number],
+        reach: number,
+        amount: number,
+      ): [number, number, number] => {
+        const k = fl / p[2],
+          x = vx + p[0] * k,
+          y = vy + p[1] * k,
+          [dx, dy] = part(s, x, y, reach, amount);
+        return [x + dx, y + dy, k];
+      };
+      const [hx, hy] = onScreen(
+        [Math.sin(t * 1.1) * 0.05, Math.sin(t * 1.7) * 0.05, D],
+        A.r * 1.8,
+        A.r * 0.4,
+      );
+      const core = (0.95 * A.r * D) / fl; // its radius in the world
+      // its uneven outline comes after arrival and goes before leaving: at both
+      // ends it is the same lit ball as in every scene
+      const alive = sm(0.05, 0.6, s.k) * (1 - sm(0.8, 0.98, s.k));
+      body(
         f,
         cam,
         v,
-        [at3(z, b.a, b.d), at3(z + b.l, b.a, b.d)],
-        0.02,
-        H.slate,
-        0.5 * ends(z) * seen,
-        [D, 9],
+        {
+          i: 1,
+          p: [((hx - vx) * D) / fl, ((hy - vy) * D) / fl, D],
+          r: core,
+          long: 1 + 0.06 * alive,
+          ang: Math.atan2(AX[1], AX[0]),
+          hue: H.coral,
+          seed: 2,
+          spin: t * 0.12,
+          wob: 0.05 + 0.05 * alive,
+          bump: 0.28 + 0.14 * alive,
+          freq: 4,
+          gain: 1.1 + 0.5 * alive,
+          nuc: false,
+        },
+        t,
       );
-    }
-    wall(f, vx, vy, fl, P, shown);
-    // on a phone the words lie below: the vein thins out above them, and nothing is drawn under them
-    if (s.narrow && !s.band)
-      for (let at = 0, j = 0; j < f.h; j++) {
-        const left = 1 - sm(0.48 * s.H, 0.57 * s.H, ((j + 0.5) * 2) / SY);
-        for (let i = 0; i < f.w; i++, at++) {
-          if (left === 1) continue;
-          f.lum[at]! *= left;
-          f.cov[at]! *= left;
+      // a dark rim round it, so that no red cell or wall runs into it
+      const rim = A.r * 1.22;
+      for (
+        let j = Math.max(0, Math.floor(((hy - rim) * SY) / 2));
+        j < Math.min(f.h, ((hy + rim) * SY) / 2);
+        j++
+      )
+        for (
+          let i = Math.max(0, Math.floor((hx - rim) * SX));
+          i < Math.min(f.w, (hx + rim) * SX);
+          i++
+        ) {
+          const at = j * f.w + i;
+          if (
+            f.hue[at] !== H.coral &&
+            Math.hypot((i + 0.5) / SX - hx, ((j + 0.5) * 2) / SY - hy) < rim
+          )
+            put(f, at, 0, D, H.dim, 0);
         }
+      // coverage only counts on the light theme: more ink away from the light, for volume
+      const reach = A.r * 1.4;
+      for (
+        let j = Math.max(0, Math.floor(((hy - reach) * SY) / 2));
+        j < Math.min(f.h, ((hy + reach) * SY) / 2);
+        j++
+      )
+        for (
+          let i = Math.max(0, Math.floor((hx - reach) * SX));
+          i < Math.min(f.w, (hx + reach) * SX);
+          i++
+        ) {
+          const at = j * f.w + i;
+          if (f.hue[at] !== H.coral) continue;
+          const X = ((i + 0.5) / SX - hx) / A.r + 0.45,
+            Y = (((j + 0.5) * 2) / SY - hy) / A.r + 0.5;
+          f.cov[at] = 1.7 + 0.7 * (X * X + Y * Y);
+        }
+
+      /** A white cell at a point of the world, drawn nearer than it is so that no red cell hides it. */
+      const white = (
+        kind: Kind,
+        p: [number, number, number],
+        n: number,
+        roll: number,
+        dim: number,
+        who: string,
+      ) => {
+        const [x, y, k] = onScreen(p, A.r * 2.2, A.r * 1.4),
+          r = SIZE[kind] * k,
+          fade = dim * whole(x - r),
+          // rows are coarse: a neutrophil only rocks, about a pose that keeps its
+          // lobes apart, and a monocyte keeps its bay in the shade
+          rock = Math.sin(roll * 0.9 + n * 2),
+          lobes = n & 1 ? 4 : 3;
+        if (fade > 0.06) seen?.(`${kind} ${who}`, x, y, k);
+        if (fade > 0.06)
+          leukocyte(
+            f,
+            x,
+            y,
+            p[2] - 2.5,
+            r,
+            kind,
+            kind === "neutrophil"
+              ? (lobes === 3 ? -1.13 : -0.6) + 0.35 * rock
+              : kind === "monocyte"
+                ? 0.5 + 0.4 * rock
+                : roll + n * 2,
+            fade,
+            lobes,
+            n * 2.4 + t * 0.35,
+          );
+      };
+      TOUCHING.forEach(([kind, a, off], n) => {
+        // on arrival they drift down the stream to the coral cell, then each in turn
+        // draws back and presses on it again
+        const far =
+            (core + SIZE[kind]) *
+            // only the front row draws back, never more than two at once
+            (off +
+              (off > 1 ? 0 : 0.2 * sm(0.2, 1, Math.sin(t * 0.7 + n * 2.5)))),
+          turn = a + 0.16 * Math.sin(t * 0.4 + n * 1.7),
+          back = (1 - gather) * (2.5 + 0.5 * n);
+        white(
+          kind,
+          [
+            Math.cos(turn) * far - AX[0] * back,
+            Math.sin(turn) * far - AX[1] * back,
+            D + (off > 1 ? 1 : 0),
+          ],
+          n,
+          t * 0.5,
+          off > 1 ? 0.8 : 1,
+          `at ${n}`,
+        );
+      });
+      LANES.forEach(([side, speed, kinds], lane) =>
+        kinds.forEach((kind, n) => {
+          const z = wrap(
+            ((n + lane / 2) / kinds.length) * LANE + t * speed - START,
+            LANE,
+          );
+          white(
+            kind,
+            at3(z, side, R - SIZE[kind] * 0.9),
+            n + lane,
+            (z * 0.6) / SIZE[kind],
+            ends(z, LANE),
+            `lane ${lane} ${n}`,
+          );
+        }),
+      );
+      // red cells: fastest along the axis
+      const along = Math.hypot(AX[0], AX[1]),
+        ux = AX[0] / along,
+        uy = AX[1] / along;
+      let id = 2;
+      for (const b of reds) {
+        const z = wrap(b.z + t * SPEED * (1 - 0.75 * (b.d / R) ** 2));
+        const p = at3(z, b.a + 0.15 * Math.sin(t * 0.5 + b.w), b.d),
+          [ox, oy, k] = onScreen(p, A.r * 2.5, A.r * 1.6),
+          rad = b.r * k;
+        // the stream parts in long curves round the cancer cell and its nest and
+        // closes behind them; those far behind run straight, hidden by it
+        const front = sm(D + 1.5, D - 0.5, p[2]);
+        let x = ox,
+          y = oy;
+        if (front > 0) {
+          // the side is the lane's own, from the resting place: it never changes
+          const q = at3(0, b.a, b.d),
+            side =
+              ux * ((q[1] * fl) / q[2]) - uy * ((q[0] * fl) / q[2]) < 0
+                ? -1
+                : 1,
+            clear = A.r * 2.1 + rad * 0.8,
+            past = Math.abs(ux * (ox - hx) + uy * (oy - hy)),
+            push =
+              front *
+              sm(clear * 3, clear * 0.2, past) *
+              Math.max(0, clear - side * (ux * (oy - hy) - uy * (ox - hx)));
+          x -= uy * side * push;
+          y += ux * side * push;
+        }
+        const fade =
+          ends(z) *
+          (words ? sm(0.47, 0.5, (x - rad) / words) : 1) *
+          Math.exp(-Math.max(0, p[2] - D - 0.5) / 6.5);
+        if (fade > 0.06) seen?.(`red ${id}`, x, y, k);
+        if (fade > 0.06)
+          redCell(f, x, y, p[2], rad, b.w, b.ti + t * b.tw, id, fade);
+        id++;
       }
-  };
+      for (const b of streaks) {
+        const z = wrap(b.z + t * SPEED * 1.5 * (1 - 0.7 * (b.d / R) ** 2)),
+          p = at3(z, b.a, b.d),
+          seen = whole(vx + (p[0] * fl) / p[2]);
+        if (seen < 0.1) continue;
+        fibre(
+          f,
+          cam,
+          v,
+          [at3(z, b.a, b.d), at3(z + b.l, b.a, b.d)],
+          0.02,
+          H.slate,
+          0.5 * ends(z) * seen,
+          [D, 9],
+        );
+      }
+      wall(f, vx, vy, fl, P, shown);
+      // on a phone the words lie below: the vein thins out above them, and nothing is drawn under them
+      if (s.narrow && !s.band)
+        for (let at = 0, j = 0; j < f.h; j++) {
+          const left = 1 - sm(0.48 * s.H, 0.57 * s.H, ((j + 0.5) * 2) / SY);
+          for (let i = 0; i < f.w; i++, at++) {
+            if (left === 1) continue;
+            f.lum[at]! *= left;
+            f.cov[at]! *= left;
+          }
+        }
+    },
+    { fast: true },
+  );
 }
 
 /**

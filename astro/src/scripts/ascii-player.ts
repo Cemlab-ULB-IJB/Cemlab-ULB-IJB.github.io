@@ -1,6 +1,6 @@
 /**
  * Plays the ASCII scenes on canvases: 30 frames a second, 60 while the page
- * scrolls, only while the canvas is on screen and the tab is visible, redrawing
+ * scrolls or a fast scene is quick enough to draw, only while the canvas is on screen and the tab is visible, redrawing
  * only the cells that changed.
  * While motion is paused the scene's clock stands still, so a frame changes only
  * when the reader scrolls.
@@ -378,12 +378,16 @@ function play(host: HTMLElement, direct: Direct): void {
     seen = false,
     woke = 0;
   let drawn: string | undefined;
+  // whether the scene on show moves fast, and what a frame of it costs to draw, ms
+  let fast = false,
+    cost = 0;
 
   /** Draws one frame; false if, with motion paused, nothing had changed. */
   function draw(dt: number): boolean {
     const paused = isMotionPaused();
     if (!paused) time += dt;
     const { key, from, to, mix, next } = direct(dt);
+    fast = !!from.scene.fast;
 
     let at: Shot["view"]["pointer"] = null;
     if (!paused) {
@@ -407,6 +411,7 @@ function play(host: HTMLElement, direct: Direct): void {
     drawn = key;
     const p = painter!;
     hush(p.cols, p.rows);
+    const began = performance.now();
     p.paint(light, time, from, to, mix, hidden);
     // its first frame is slow (a map is drawn up), so not in the dissolve
     if (next)
@@ -466,6 +471,7 @@ function play(host: HTMLElement, direct: Direct): void {
       if (strength !== alpha) ctx.globalAlpha = (alpha = strength) / 8;
       ctx.drawImage(atlas, glyph * gw, color * gh, gw, gh, x, y, gw, gh);
     }
+    cost += (performance.now() - began - cost) * 0.05;
     return true;
   }
 
@@ -611,7 +617,9 @@ function play(host: HTMLElement, direct: Direct): void {
   function tick(now: number): void {
     frame = requestAnimationFrame(tick);
     // the scene and the words settle within a second of the last scroll
-    if (now - then < 1000 / (now - scrolled < 1500 ? 60 : 30) - 3) return;
+    // a fast scene stays at 60 for as long as drawing leaves the page room
+    const full = now - scrolled < 1500 || (fast && cost < 10);
+    if (now - then < 1000 / (full ? 60 : 30) - 3) return;
     const dt = Math.min(0.1, (now - then) / 1000);
     then = now;
     // paused and settled: no more frames until something happens
