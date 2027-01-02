@@ -163,22 +163,49 @@ function leukocyte(
   const stem = kind === "stem",
     hue = stem ? H.pale : H.slate,
     ink = stem ? H.amber : kind === "neutrophil" ? H.pale : H.teal;
+  // beyond this, in radii squared, no bulge reaches
+  const outside = (halo * (1 + 2 * rough)) ** 2,
+    s2 = Math.sin(live),
+    c2 = Math.cos(live),
+    s3 = 0.6 * Math.sin(1.7 * live),
+    c3 = 0.6 * Math.cos(1.7 * live),
+    s5 = 0.4 * Math.sin(2.3 * live),
+    c5 = 0.4 * Math.cos(2.3 * live);
+  // a neutrophil's round lobes lie on a horseshoe, joined by thin bridges
+  const orbit = lobes === 3 ? 0.56 : 0.6,
+    step = lobes === 3 ? 2 : 1.5,
+    size = lobes === 3 ? 0.09 : 0.068,
+    lobe = Array.from({ length: lobes }, (_, m) => [
+      orbit * Math.cos(0.7 + m * step),
+      orbit * Math.sin(0.7 + m * step),
+    ]);
   for (let j = y0; j <= y1; j++)
-    for (let i = x0; i <= x1; i++) {
+    for (let i = x0, at = j * f.w + x0; i <= x1; i++, at++) {
+      // behind something, or unseen
+      if (f.z[at]! <= depth - 0.4) continue;
       let X = ((i + 0.5) / SX - ox) / R,
         Y = (((j + 0.5) * 2) / SY - oy) / R;
-      const a = Math.atan2(Y, X),
+      const far = X * X + Y * Y;
+      if (far >= outside) continue;
+      // sines of 2, 3 and 5 times the angle, from its own sine and cosine
+      const inv = far > 0 ? 1 / Math.sqrt(far) : 0,
+        co = X * inv,
+        si = Y * inv,
+        co2 = co * co,
+        si2 = si * si,
         edge =
           1 +
           rough *
-            (Math.sin(2 * a + live) +
-              0.6 * Math.sin(3 * a - 1.7 * live) +
-              0.4 * Math.sin(5 * a + 2.3 * live));
+            (2 * si * co * c2 +
+              (co2 - si2) * s2 +
+              si * (3 - 4 * si2) * c3 -
+              co * (4 * co2 - 3) * s3 +
+              si * (5 - 20 * si2 + 16 * si2 * si2) * c5 +
+              co * (16 * co2 * co2 - 20 * co2 + 5) * s5);
       X /= edge;
       Y /= edge;
       const r2 = X * X + Y * Y;
       if (r2 >= halo * halo) continue;
-      const at = j * f.w + i;
       // they touch the coral cell from behind, so that it stays whole
       if (f.hue[at] === H.coral) continue;
       if (r2 >= 1) {
@@ -194,23 +221,15 @@ function leukocyte(
       let n = 0, // light of the nucleus here, 0 in the cytoplasm
         bay = false;
       if (kind === "neutrophil") {
-        // round lobes on a horseshoe, joined by thin bridges
-        const orbit = lobes === 3 ? 0.56 : 0.6,
-          step = lobes === 3 ? 2 : 1.5,
-          size = lobes === 3 ? 0.09 : 0.068;
         for (let m = 0; m < lobes; m++) {
-          const a = 0.7 + m * step,
-            d =
-              ((u - orbit * Math.cos(a)) ** 2 +
-                (v - orbit * Math.sin(a)) ** 2) /
-              size;
-          if (d < 1) n = 0.9 + 0.1 * dif;
+          const [lu, lv] = lobe[m]!;
+          if (((u - lu!) ** 2 + (v - lv!) ** 2) / size < 1) n = 0.9 + 0.1 * dif;
         }
-        const a = (Math.atan2(v, u) - 0.7 + 4 * Math.PI) % (2 * Math.PI);
         if (
           !n &&
-          a < (lobes - 1) * step &&
-          Math.abs(Math.hypot(u, v) - orbit) < 0.055
+          Math.abs(Math.sqrt(u * u + v * v) - orbit) < 0.055 &&
+          (Math.atan2(v, u) - 0.7 + 4 * Math.PI) % (2 * Math.PI) <
+            (lobes - 1) * step
         )
           n = 0.5;
       } else if (kind === "monocyte") {
