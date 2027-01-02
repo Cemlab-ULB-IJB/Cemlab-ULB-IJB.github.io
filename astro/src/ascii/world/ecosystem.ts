@@ -741,7 +741,7 @@ export function ecosystem(): Scene {
 
     // the tissue comes in round the lone cell, and goes again at the very end
     const back = 1 - sm(0.83, 0.98, k),
-      grow = sm(0.03, 0.6, k) * back,
+      grow = sm(0, 0.25, k) * back,
       // how flat the coral cell is: a lit ball at both ends
       flat = sm(0.02, 0.2, k) * (1 - sm(0.86, 0.99, k));
 
