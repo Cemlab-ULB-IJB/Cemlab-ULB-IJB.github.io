@@ -188,13 +188,12 @@ export function createPainter(cols: number, rows: number) {
     rows,
     chars,
     colors,
-    /** Runs a scene once, out of sight, so that what it builds is ready. */
+    /** Runs a scene out of sight, a part at each call, so that what it builds is ready. */
     warm({ scene, view }: Shot): void {
       if (warmed.has(scene)) return;
-      warmed.add(scene);
       next ??= createFrame(cols, rows);
       next.skip = undefined;
-      scene(next, 0, view);
+      if (scene(next, 0, { ...view, ahead: true }) !== false) warmed.add(scene);
     },
     paint(
       light: boolean,

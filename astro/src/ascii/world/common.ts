@@ -17,8 +17,14 @@ export interface View {
   band?: boolean;
   /** Share of the building that is up, while it is being raised. */
   rise?: number;
+  /** Not for show: the scene may build a part of what it needs, and answer false until all is there. */
+  ahead?: boolean;
 }
-export type Scene = ((frame: Frame, time: number, view: View) => void) & {
+export type Scene = ((
+  frame: Frame,
+  time: number,
+  view: View,
+) => void | false) & {
   /** Moves fast enough to want 60 frames a second at rest. */
   fast?: boolean;
 };

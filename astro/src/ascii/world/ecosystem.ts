@@ -89,13 +89,14 @@ const uneven = (a: number) =>
   0.06 * Math.sin(3 * a + 1) +
   0.03 * Math.sin(5 * a);
 
-function build(
+/** Works the map out in steps of a few milliseconds, so that a page at work can wait between them. */
+function* build(
   f: Frame,
   L: Layout,
   C: P,
   z: number,
   edge: { left: number; bottom: number },
-): Tissue {
+): Generator<undefined, Tissue> {
   const q = rng(23),
     d = 18.5 * z;
   const n = f.w * f.h,
@@ -155,20 +156,24 @@ function build(
   };
 
   /** How far outside a nest, in shares of its radius: under 1 is inside. */
-  const nestAt = (x: number, y: number, k: number) => {
+  const nestAt = (x: number, y: number, k: number, most: number) => {
     const [nx, ny, rx, ry] = L.nests[k]!,
       ex = (x - X(nx)) / (rx * 1.13 * z),
       ey = (y - Y(ny)) / (ry * 1.13 * 2 * z),
       far = Math.sqrt(ex * ex + ey * ey);
-    // well outside, the outline's wobble makes no difference
-    if (far > 1.8) return far / 1.11;
+    // well outside, or certain to be past `most`, the outline's wobble makes no difference
+    if (far > 1.8 || far / 1.11 > most) return far / 1.11;
     const a = Math.atan2(ey, ex);
     return (
       far / (1 + 0.07 * Math.sin(3 * a + k) + 0.04 * Math.sin(7 * a + 2 * k))
     );
   };
-  const nearest = (x: number, y: number) =>
-    Math.min(...L.nests.map((_, k) => nestAt(x, y, k)));
+  const nearest = (x: number, y: number) => {
+    let least = Infinity;
+    for (let k = 0; k < L.nests.length; k++)
+      least = Math.min(least, nestAt(x, y, k, least));
+    return least;
+  };
 
   // the coral cell first, well over a tumour cell
   const rc = 15.5 * z;
@@ -183,7 +188,7 @@ function build(
   const inVessel = (x: number, y: number, room: number) =>
     vessels.some(
       (v) =>
-        Math.hypot((x - v.x) / (v.rx + room), (y - v.y) / (v.ry + room)) < 1,
+        ((x - v.x) / (v.rx + room)) ** 2 + ((y - v.y) / (v.ry + room)) ** 2 < 1,
     );
 
   // the neighbours that hold it: where round it they lie
@@ -199,13 +204,14 @@ function build(
 
   // matrix: fine wavy strands that follow the curve round each nest
   for (let j = 0, at = 0; j < f.h; j++) {
+    if (j % 32 === 31) yield;
     const y = ((j + 0.5) * 2) / SY;
     for (let i = 0; i < f.w; i++, at++) {
       const x = (i + 0.5) / SX;
       if (!within(x, y) || inVessel(x, y, 3 * z) || nearest(x, y) < 1.08)
         continue;
       L.nests.forEach(([nx, ny, ax, ay], k) => {
-        const m = nestAt(x, y, k);
+        const m = nestAt(x, y, k, 1.45);
         if (m < 1.08 || m > 1.45) return;
         const a = Math.atan2((y - Y(ny)) / (2 * ay), (x - X(nx)) / ax),
           // along the band and across it, in screen units
@@ -288,6 +294,7 @@ function build(
       );
     }
 
+  yield;
   // tumour cells: a shaken grid of centres, each sample to the nearest
   const first = cells.length;
   const shape: { c: number; s: number; long: number; w: number }[] = [];
@@ -318,10 +325,13 @@ function build(
   for (let y = 0; y < tall; y += d / 8)
     for (let x = left; x < W; x += d / 8) {
       if (!room(x, y, 0.9)) continue;
-      let near = d;
-      for (let id = first; id < cells.length && near >= 0.66 * d; id++)
-        near = Math.min(near, Math.hypot(cells[id]!.x - x, cells[id]!.y - y));
-      if (near < 0.66 * d) continue;
+      let id = first;
+      while (
+        id < cells.length &&
+        (cells[id]!.x - x) ** 2 + (cells[id]!.y - y) ** 2 >= (0.66 * d) ** 2
+      )
+        id++;
+      if (id < cells.length) continue;
       const a = q() * 3.14;
       add(x, y);
       shape.push({
@@ -331,11 +341,13 @@ function build(
         w: 0.5 * d * (-0.25 + 0.15 * q()),
       });
     }
+  yield;
   const last = cells.length;
   const d1 = new Float32Array(n).fill(1e9),
     d2 = new Float32Array(n).fill(1e9),
     owner = new Int16Array(n);
   for (let id = first; id < last; id++) {
+    if (id % 64 === 63) yield;
     const c = cells[id]!,
       m = shape[id - first]!,
       reach = 1.2 * d;
@@ -393,11 +405,14 @@ function build(
     if (seen[0] && seen[1] && !seen[2]) look.lit = 2;
   });
   for (let at = 0; at < n; at++) {
+    if (at % (64 * f.w) === 0) yield;
     const r = d1[at]!;
+    // no cell near: farther than the widest reach
+    if (r > 1.15 * d) continue;
     const x = ((at % f.w) + 0.5) / SX,
       y = ((Math.floor(at / f.w) + 0.5) * 2) / SY,
       // how far from the coral cell: beside it, the others close every gap
-      off = Math.hypot(x - C[0], y - C[1]) - rc,
+      off = Math.sqrt((x - C[0]) ** 2 + (y - C[1]) ** 2) - rc,
       reach = off < 0.5 * d ? 1.15 * d : 0.63 * d;
     if (r > reach) continue;
     const id = owner[at]!;
@@ -466,6 +481,7 @@ function build(
     });
   };
 
+  yield;
   // vessels: a closed wall of flat cells, red cells in the lumen
   vessels.forEach((v) => {
     const { x, y, rx, ry } = v,
@@ -631,9 +647,14 @@ function build(
     H.slate,
   );
   // one dark seam round the coral cell: whatever is beside it lies flat to it
-  const skin = (x: number, y: number) =>
-    Math.hypot(x - C[0], y - C[1]) -
-    rc * uneven(Math.atan2(y - C[1], x - C[0]));
+  const skin = (x: number, y: number) => {
+    const far = Math.sqrt((x - C[0]) ** 2 + (y - C[1]) ** 2);
+    // no need for the outline out there
+    return far > 1.2 * rc + 3
+      ? far
+      : far - rc * uneven(Math.atan2(y - C[1], x - C[0]));
+  };
+  yield;
   for (let i = 0; i < n; i++) {
     const x = ((i % f.w) + 0.5) / SX,
       y = ((Math.floor(i / f.w) + 0.5) * 2) / SY,
@@ -701,14 +722,15 @@ function spot(
 export function ecosystem(): Scene {
   const st = stage();
   let key = "",
-    map: Tissue;
+    map: Tissue,
+    making: ReturnType<typeof build> | undefined;
   // how much the pointer lights each cell, eased; and where each has drifted to
   let lit = new Float32Array(0),
     across = new Float32Array(0),
     down = new Float32Array(0),
     shown = new Float32Array(0);
 
-  return (f, t, vw) => {
+  return (f, t, vw): void | false => {
     clear(f);
     const s = st(f, vw),
       at0 = anchor(s.W, s.H, s.band),
@@ -722,7 +744,7 @@ export function ecosystem(): Scene {
     const now = `${s.W} ${s.H} ${s.band}`;
     if (now !== key) {
       key = now;
-      map = build(
+      making = build(
         f,
         s.narrow ? NARROW : WIDE,
         [A.x, A.y],
@@ -732,6 +754,15 @@ export function ecosystem(): Scene {
           ? { left: 0, bottom: s.band ? 1 : 0.53 }
           : { left: s.band ? 0.42 : 0.46, bottom: 1 },
       );
+    }
+    while (making) {
+      const step = making.next();
+      if (!step.done) {
+        if (vw.ahead) return false;
+        continue;
+      }
+      making = undefined;
+      map = step.value;
       lit = new Float32Array(map.cells.length);
       across = new Float32Array(map.cells.length);
       down = new Float32Array(map.cells.length);
