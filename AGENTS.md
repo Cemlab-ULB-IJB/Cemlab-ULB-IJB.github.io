@@ -7,7 +7,7 @@ The site is built with [Astro](https://astro.build/). Design decisions follow [D
 - `content/` page text (Markdown): `_index.md` (home), `people.md`, `publications.md`, `contact.md`, `research/` (introduction and three directions)
 - `data/` lists (YAML): `people.yml`, `publications.yml`, `projects.yml`, `resources.yml`, `affiliations.yml`; the fields are defined in `astro/src/content.config.ts`
 - `assets/` the logos; `static/` favicons and social preview, served at the site root
-- `astro/` the code: `src/pages/` (a profile per person in `people/[id].astro`, linked from People and the direction pages, not indexed), `src/layouts/Base.astro` (head, menu, footer), `src/components/`, `src/styles/site.css`, `src/scripts/` (scene player, theme, motion), `src/ascii/` (drawings)
+- `astro/` the code: `src/pages/` (a profile per person in `people/[id].astro`, linked from People and the direction pages, not indexed), `src/layouts/Base.astro` (head, menu, footer), `src/components/`, `src/styles/site.css`, `src/scripts/` (scene player, theme, reduced motion), `src/ascii/` (drawings)
 - Redirects from earlier addresses: `astro/astro.config.mjs`
 - `.github/workflows/deploy.yml` tests and builds pull requests to `main`, and publishes `main` to GitHub Pages
 

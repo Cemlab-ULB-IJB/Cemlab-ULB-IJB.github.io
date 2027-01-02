@@ -26,7 +26,7 @@ A night microscope: one drawing made of characters, very large type, no cards or
 - `src/scripts/ascii-player.ts` draws 30 frames a second, 60 while a stop changes, only while visible. A cell is 4 px wide on phones, 5 on tablets, 6 on desktop, and larger when the window would need more than about 26000
 - Words stay readable because the player clears the cells behind each line of text inside `[data-words]` and dims those around it. Do not add a veil or text boxes over the drawing.
 - Coral marks the cell the story follows; it is never dimmed
-- The pointer moves the scene; with reduced motion or the pause button nothing moves by itself, and going to another stop still changes the scene
+- The pointer moves the scene; with reduced motion nothing moves by itself, and going to another stop still changes the scene
 - Without JavaScript every scene shows a still and all text is present
 
 ## Accessibility

@@ -227,9 +227,6 @@ a[href^="mailto:"] {
 .js .nav-tools {
   display: flex;
 }
-body:not(:has(canvas)) [data-motion-toggle] {
-  display: none;
-}
 .tool {
   display: grid;
   place-items: center;
@@ -251,10 +248,6 @@ body:not(:has(canvas)) [data-motion-toggle] {
 .tool:active,
 .button:active {
   transform: translateY(1px);
-}
-:root[data-motion="playing"] .i-play,
-:root[data-motion="paused"] .i-pause {
-  display: none;
 }
 
 /* home: five stops over one fixed scene */

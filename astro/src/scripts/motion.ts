@@ -1,27 +1,9 @@
 /**
- * One pause button for everything that moves by itself. The state is
- * `data-motion` on the root element, "playing" or "paused".
- */
-
-import { requireElement, storePreference } from "./dom.ts";
-
-/**
- * Tells whether motion is paused.
+ * Tells whether motion is paused: `data-motion` on the root element, set in the
+ * head of Base.astro from the device's reduced-motion setting.
  *
  * @returns True if it is.
  */
 export function isMotionPaused(): boolean {
   return document.documentElement.dataset.motion === "paused";
-}
-
-/** Makes the pause button in the navigation work. */
-export function initMotionToggle(): void {
-  const button = requireElement(document, "[data-motion-toggle]");
-  button.setAttribute("aria-pressed", String(isMotionPaused()));
-  button.addEventListener("click", () => {
-    const motion = isMotionPaused() ? "playing" : "paused";
-    document.documentElement.dataset.motion = motion;
-    button.setAttribute("aria-pressed", String(isMotionPaused()));
-    storePreference("motion", motion);
-  });
 }
