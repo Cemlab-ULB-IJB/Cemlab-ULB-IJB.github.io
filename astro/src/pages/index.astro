@@ -43,8 +43,18 @@ const stops = [
       <Ascii scene="tumour" />
     </div>
     <div class="hold wrap" data-words>
-      <img class="lab-logo on-dark" {...logo(logoDark)} alt="CEMLab" />
-      <img class="lab-logo on-light" {...logo(logoLight)} alt="CEMLab" />
+      <img
+        loading="lazy"
+        class="lab-logo on-dark"
+        {...logo(logoDark)}
+        alt="CEMLab"
+      />
+      <img
+        loading="lazy"
+        class="lab-logo on-light"
+        {...logo(logoLight)}
+        alt="CEMLab"
+      />
       <h1>{home.title}</h1>
       <p class="lead">{home.heroLead}</p>
       <p class="actions">

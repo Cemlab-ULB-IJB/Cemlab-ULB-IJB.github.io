@@ -21,8 +21,18 @@ const logo = (suffix: string) => {
 
 {name ? (
   <>
-    <img class="team-logo on-dark" {...logo("-dark")} alt={entry.data.title} />
-    <img class="team-logo on-light" {...logo("")} alt={entry.data.title} />
+    <img
+      loading="lazy"
+      class="team-logo on-dark"
+      {...logo("-dark")}
+      alt={entry.data.title}
+    />
+    <img
+      loading="lazy"
+      class="team-logo on-light"
+      {...logo("")}
+      alt={entry.data.title}
+    />
   </>
 ) : (
   entry.data.title
