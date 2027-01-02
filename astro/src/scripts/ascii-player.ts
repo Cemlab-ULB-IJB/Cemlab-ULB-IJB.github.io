@@ -28,6 +28,9 @@ const REST = 0.8;
 const DISSOLVE = 1.2,
   STORY = 5;
 
+/** Glyphs in a row of the atlas. */
+const ACROSS = 32;
+
 /** Empty cells around the words, then cells over which the drawing returns. */
 const QUIET = 1.5,
   FADE = 9;
@@ -343,7 +346,7 @@ export function stepByStep(pinned: () => boolean, stride: () => number): void {
 function play(host: HTMLElement, direct: Direct): void {
   const canvas = host.querySelector("canvas")!;
   const ctx = canvas.getContext("2d")!;
-  // each glyph is drawn once per colour into the atlas, then copied from there
+  // each glyph is drawn once per colour into the atlas, when first needed, then copied from there
   const atlas = document.createElement("canvas");
   const ink = atlas.getContext("2d")!;
   // what must stay readable: pictures and buttons whole, words line by line
@@ -366,7 +369,9 @@ function play(host: HTMLElement, direct: Direct): void {
     shown = new Uint32Array(0),
     // the cells that change in this frame
     changed = new Uint8Array(0),
-    made = new Uint8Array(0);
+    // where in the atlas a colour and character lie, from 1; 0 for not drawn yet
+    made = new Uint16Array(0),
+    glyphs = 0;
   // the lines of words the shades were worked out for: five numbers each
   let cleared: number[] | undefined;
   let cellWidth = 0,
@@ -445,32 +450,49 @@ function play(host: HTMLElement, direct: Direct): void {
       }
       shown[i] = cell;
     }
+    // new glyphs all before the first copy: drawing in the atlas once it has been
+    // copied from costs a copy of the whole atlas
+    for (let i = 0; i < shown.length; i++) {
+      const glyph = shown[i]! & 0xffff;
+      if (!changed[i] || !glyph || made[glyph]) continue;
+      if (glyphs === ACROSS * (atlas.height / gh)) {
+        // full: twice as large, and this frame's glyphs over again
+        emptyAtlas(atlas.height * 2);
+        i = -1;
+        continue;
+      }
+      const x = (glyphs % ACROSS) * gw,
+        y = Math.floor(glyphs / ACROSS) * gh;
+      made[glyph] = ++glyphs;
+      ink.save();
+      ink.beginPath();
+      ink.rect(x, y, gw, gh);
+      ink.clip();
+      ink.fillStyle = palette[glyph >> 8]!;
+      ink.fillText(
+        String.fromCharCode(glyph & 255),
+        x + 0.5 * gw,
+        y + 0.76 * gh,
+      );
+      ink.restore();
+    }
     for (let i = 0; i < shown.length; i++) {
       const cell = shown[i]!;
       if (!changed[i] || !cell) continue;
       const strength = cell >> 16,
-        color = (cell >> 8) & 255,
-        char = cell & 255,
-        x = (i % p.cols) * gw,
-        y = Math.floor(i / p.cols) * gh;
-      const glyph = char - 32,
-        slot = color * 95 + glyph;
-      if (!made[slot]) {
-        made[slot] = 1;
-        ink.save();
-        ink.beginPath();
-        ink.rect(glyph * gw, color * gh, gw, gh);
-        ink.clip();
-        ink.fillStyle = palette[color]!;
-        ink.fillText(
-          String.fromCharCode(char),
-          (glyph + 0.5) * gw,
-          (color + 0.76) * gh,
-        );
-        ink.restore();
-      }
+        slot = made[cell & 0xffff]! - 1;
       if (strength !== alpha) ctx.globalAlpha = (alpha = strength) / 8;
-      ctx.drawImage(atlas, glyph * gw, color * gh, gw, gh, x, y, gw, gh);
+      ctx.drawImage(
+        atlas,
+        (slot % ACROSS) * gw,
+        Math.floor(slot / ACROSS) * gh,
+        gw,
+        gh,
+        (i % p.cols) * gw,
+        Math.floor(i / p.cols) * gh,
+        gw,
+        gh,
+      );
     }
     // only the scene alone and at rest is judged: a dissolve costs twice
     if (!to && began - scrolled >= 1500)
@@ -569,16 +591,21 @@ function play(host: HTMLElement, direct: Direct): void {
     }
   }
 
+  function emptyAtlas(height: number): void {
+    atlas.width = ACROSS * cellWidth;
+    atlas.height = height;
+    ink.font = `700 ${cellWidth * 1.62}px "JetBrains Mono", monospace`;
+    ink.textAlign = "center";
+    made = new Uint16Array(palette.length << 8);
+    glyphs = 0;
+  }
+
   /** Empties the atlas and the canvas, after a change of size or theme. */
   function reset(): void {
     if (!painter) return;
     light = document.documentElement.dataset.theme === "light";
     palette = light ? PALETTES.light : PALETTES.dark;
-    atlas.width = 95 * cellWidth;
-    atlas.height = palette.length * 2 * cellWidth;
-    ink.font = `700 ${cellWidth * 1.62}px "JetBrains Mono", monospace`;
-    ink.textAlign = "center";
-    made = new Uint8Array(95 * palette.length);
+    emptyAtlas(32 * 2 * cellWidth);
     const cells = painter.cols * painter.rows;
     shade = new Uint8Array(cells);
     coralShade = new Uint8Array(cells);
