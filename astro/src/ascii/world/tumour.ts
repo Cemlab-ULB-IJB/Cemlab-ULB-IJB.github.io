@@ -26,9 +26,10 @@ import {
 const D = 15,
   R = 4.2;
 // everything about the mass is in units of its radius: a cell's usual half width
-const CELL = 0.067;
+const CELL = 0.057;
 // and the least it may be in characters, or the cells turn into loose letters
-const LEAST = 5.2;
+const LEAST = 4.4,
+  LEAST_PHONE = 4.8;
 // wider than tall, so that it is large without being cut off below
 const TALL = 0.88;
 // how flat the cells are on top, and how lopsided the long ones
@@ -64,13 +65,13 @@ function grow(size: number): Cell[] {
     for (let tries = 0; tries < 300; tries++) {
       const u = q() * 2.4 - 1.2,
         v = q() * 2.4 - 1.2;
-      if (Math.hypot(u, v) > reach(Math.atan2(v, u)) - r * 0.8) continue;
-      if (cells.some((c) => Math.hypot(u - c.u, v - c.v) < (r + c.r) * 0.86))
+      // squared distances: Math.hypot would be most of the time this takes
+      const far = (c: Cell) => (u - c.u) ** 2 + (v - c.v) ** 2;
+      if (cells.some((c) => far(c) < ((r + c.r) * 0.86) ** 2)) continue;
+      if (Math.sqrt(u * u + v * v) > reach(Math.atan2(v, u)) - r * 0.8)
         continue;
       // the colour its neighbours have least of
-      const near = cells.filter(
-        (c) => Math.hypot(u - c.u, v - c.v) < (r + c.r) * 1.5,
-      );
+      const near = cells.filter((c) => far(c) < ((r + c.r) * 1.5) ** 2);
       const hue = (
         [
           [H.teal, 0.9],
@@ -378,7 +379,10 @@ export function tumour(): Scene {
     // the mass's radius on the screen
     const rad = (n ? s.W * 0.5 : s.H * 0.55) * mix(1, 1.06, k),
       fl = (rad * D) / R;
-    const want = Math.max(CELL, LEAST / (n ? s.W * 0.5 : s.H * 0.55));
+    const want = Math.max(
+      CELL,
+      n ? LEAST_PHONE / (s.W * 0.5) : LEAST / (s.H * 0.55),
+    );
     if (want !== size) cells = grow((size = want));
     // the view follows the cell out: the mass slides off to the right
     // wider than a laptop's window the mass comes inwards, or most of it lies past the edge
@@ -435,9 +439,10 @@ export function tumour(): Scene {
       t,
     );
     // immune cells patrol, and go to the pointer
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       // up and down the side in view, along the rim
-      const a = [2.14, 3.4, 3.95, 1.8][i]! + 0.16 * Math.sin(t * 0.3 + i * 2.1),
+      const a =
+          [2.14, 3.4, 3.95, 1.8, 2.7][i]! + 0.16 * Math.sin(t * 0.3 + i * 2.1),
         d = (R * reach(a) + 0.12 + 0.12 * Math.sin(t * 1.1 + i)) * 0.8;
       const p = [Math.cos(a) * d, Math.sin(a) * d * TALL, -3];
       const pull = s.on * 0.75;
@@ -454,7 +459,8 @@ export function tumour(): Scene {
         {
           i: id++,
           p,
-          r: 0.23 + (i % 2) * 0.04,
+          // one character less in radius, but never under the two and a half a phone needs
+          r: Math.max(0.19 + (i % 2) * 0.035, (2.4 * R) / rad),
           hue: H.pale,
           seed: i * 1.7,
           spin: t * 0.7,
