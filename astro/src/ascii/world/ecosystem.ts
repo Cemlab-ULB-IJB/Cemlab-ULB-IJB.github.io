@@ -23,19 +23,9 @@ import {
 
 type P = readonly [number, number];
 
-const TUMOUR = 0,
-  FIBRO = 1,
-  TCELL = 2,
-  MACRO = 3,
-  ENDO = 4,
-  CORAL = 5;
-
 interface Cell {
   x: number;
   y: number;
-  type: number;
-  /** Radius, about. */
-  r: number;
 }
 
 // where things are, in columns and rows from the coral cell, each times z
@@ -113,8 +103,7 @@ function build(
     hue = new Uint8Array(n),
     who = new Int16Array(n).fill(-1);
   const cells: Cell[] = [];
-  const add = (x: number, y: number, type: number, r: number) =>
-    cells.push({ x, y, type, r }) - 1;
+  const add = (x: number, y: number) => cells.push({ x, y }) - 1;
   const X = (col: number) => C[0] + col * z,
     Y = (row: number) => C[1] + row * 2 * z;
 
@@ -183,7 +172,7 @@ function build(
 
   // the coral cell first, well over a tumour cell
   const rc = 15.5 * z;
-  add(C[0], C[1], CORAL, rc);
+  add(C[0], C[1]);
 
   const vessels = L.vessels.map(([col, row, rx, ry]) => ({
     x: X(col),
@@ -251,7 +240,7 @@ function build(
     core: number,
     h: number,
   ) => {
-    const id = add(x, y, FIBRO, ry);
+    const id = add(x, y);
     round(x, y, rx + 1.4, (dx, dy) => {
       const u = dx * c + dy * s,
         v = dy * c - dx * s,
@@ -262,7 +251,6 @@ function build(
         ? [core, H.slate, id]
         : [body, h, id];
     });
-    return id;
   };
 
   // stroma: fibroblasts side by side, wrapping the nests they lie between
@@ -318,7 +306,7 @@ function build(
         size = 0.62 + 0.85 * q(),
         a = q() * 3.14;
       if (!room(px, py, 0.93)) continue;
-      add(px, py, TUMOUR, 0.5 * d * size);
+      add(px, py);
       shape.push({
         c: Math.cos(a),
         s: Math.sin(a),
@@ -335,7 +323,7 @@ function build(
         near = Math.min(near, Math.hypot(cells[id]!.x - x, cells[id]!.y - y));
       if (near < 0.66 * d) continue;
       const a = q() * 3.14;
-      add(x, y, TUMOUR, 0.4 * d);
+      add(x, y);
       shape.push({
         c: Math.cos(a),
         s: Math.sin(a),
@@ -389,6 +377,7 @@ function build(
       c: Math.cos(a * 3),
       s: Math.sin(a * 3),
       r: (0.18 + 0.07 * q()) * d,
+      // unread, but its draw keeps the immune cells where they are
       dense: 0.8 + 0.4 * q(),
     };
   });
@@ -453,12 +442,10 @@ function build(
     x: number,
     y: number,
     r: number,
-    type: number,
-    h: number,
-    light = 1,
+    macro: boolean,
+    light: number,
   ) => {
-    const id = add(x, y, type, r);
-    const macro = type === MACRO;
+    const id = add(x, y);
     round(x, y, r * 1.2 + 1.4, (dx, dy) => {
       const a = Math.atan2(dy, dx),
         ragged = macro
@@ -466,7 +453,7 @@ function build(
           : 1,
         e = Math.hypot(dx, dy) / ragged;
       if (e > r + 1.2) return null;
-      if (e > r) return [0, h, -1];
+      if (e > r) return [0, 0, -1];
       const nucleus = macro
         ? e < 0.62 * r && Math.hypot(dx - 0.4 * r, dy - 0.3 * r) > 0.42 * r
         : e < 0.6 * r;
@@ -475,9 +462,8 @@ function build(
         0.15,
         1,
       );
-      return [up * (0.3 + 0.6 * light), h, id];
+      return [up * (0.3 + 0.6 * light), H.amber, id];
     });
-    return id;
   };
 
   // vessels: a closed wall of flat cells, red cells in the lumen
@@ -485,7 +471,7 @@ function build(
     const { x, y, rx, ry } = v,
       FLAT = 9,
       thick = 4 * z;
-    const wallId = add(x - rx, y, ENDO, thick);
+    const wallId = add(x - rx, y);
     round(x, y, Math.max(rx, ry) + 2, (dx, dy) => {
       const m = Math.hypot(dx / rx, dy / ry),
         off = ((m - 1) * Math.hypot(dx, dy)) / (m || 1);
@@ -528,35 +514,41 @@ function build(
     Math.hypot(x - C[0], y - C[1]) > rc + 0.8 * d &&
     !inVessel(x, y, 0.3 * d) &&
     taken.every(([a, b]) => Math.hypot(x - a, y - b) > gap);
-  const immune = (x: number, y: number, type: number, r: number, light = 1) => {
+  const immune = (
+    x: number,
+    y: number,
+    r: number,
+    macro = false,
+    light = 1,
+  ) => {
     taken.push([x, y]);
-    small(x, y, r, type, H.amber, light);
+    small(x, y, r, macro, light);
   };
   const area = (W - left) * Math.min(tall, bottom);
   L.nests.forEach(([nx, ny, ax, ay], k) => {
-    for (let g = 0; g < 1; g++) {
+    {
       const a = q() * 6.28,
         x = X(nx + Math.cos(a) * ax * 1.14),
         y = Y(ny + Math.sin(a) * ay * 1.14);
-      for (let m = 0; m < 3 + ((k + g) % 3); m++) {
+      for (let m = 0; m < 3 + (k % 3); m++) {
         const px = x + (q() - 0.5) * 1.3 * d,
           py = y + (q() - 0.5) * 0.9 * d;
         if (free(px, py, 0.36 * d) && nearest(px, py) > 0.96)
-          immune(px, py, TCELL, (0.2 + 0.04 * q()) * d);
+          immune(px, py, (0.2 + 0.04 * q()) * d);
       }
     }
   });
-  for (let i = 0, n = area / (d * d * 22); i < n * 6 && i >= 0; i++) {
+  for (let i = 0, n = area / (d * d * 22); ; i++) {
     const x = left + q() * (W - left),
       y = q() * Math.min(tall, bottom);
     if (nearest(x, y) > 1.15 && free(x, y, 1.7 * d))
-      immune(x, y, MACRO, (0.25 + 0.05 * q()) * d, 0.5);
+      immune(x, y, (0.25 + 0.05 * q()) * d, true, 0.5);
     if (i > n) break;
   }
   for (let i = 0, n = area / (d * d * 16); i < n; i++) {
     const x = left + q() * (W - left),
       y = q() * Math.min(tall, bottom);
-    if (free(x, y, 0.8 * d)) immune(x, y, TCELL, (0.19 + 0.05 * q()) * d, 0.65);
+    if (free(x, y, 0.8 * d)) immune(x, y, (0.19 + 0.05 * q()) * d, false, 0.65);
   }
   const creep: [number, number, number, number][] = [];
   for (let i = 0; i < 600 && creep.length < 16; i++) {
@@ -567,13 +559,8 @@ function build(
   }
 
   // the neighbours that hold the coral cell
-  const flatCell = (
-    [x, y]: P,
-    along: number,
-    across: number,
-    a: number,
-  ): number => {
-    const id = add(x, y, TCELL, across),
+  const flatCell = ([x, y]: P, along: number, across: number, a: number) => {
+    const id = add(x, y),
       nx = Math.cos(a),
       ny = Math.sin(a);
     round(x, y, along + 1.4, (dx, dy) => {
@@ -589,11 +576,10 @@ function build(
         id,
       ];
     });
-    return id;
   };
   flatCell(docked, 0.5 * d, 0.24 * d, T_AT);
   // a macrophage reaching round it: a ragged arm over the top and its body
-  const macro = add(...around(M_AT - 0.55, rc + 0.52 * d), MACRO, 0.38 * d);
+  const macro = add(...around(M_AT - 0.55, rc + 0.52 * d));
   {
     const [mx, my] = [cells[macro]!.x, cells[macro]!.y];
     round(C[0], C[1], rc + 0.8 * d, (dx, dy, at) => {
@@ -718,8 +704,8 @@ export function ecosystem(): Scene {
     map: Tissue;
   // how much the pointer lights each cell, eased; and where each has drifted to
   let lit = new Float32Array(0),
-    across = new Int8Array(0),
-    down = new Int32Array(0),
+    across = new Float32Array(0),
+    down = new Float32Array(0),
     shown = new Float32Array(0);
 
   return (f, t, vw) => {
@@ -747,8 +733,8 @@ export function ecosystem(): Scene {
           : { left: s.band ? 0.42 : 0.46, bottom: 1 },
       );
       lit = new Float32Array(map.cells.length);
-      across = new Int8Array(map.cells.length);
-      down = new Int32Array(map.cells.length);
+      across = new Float32Array(map.cells.length);
+      down = new Float32Array(map.cells.length);
       shown = new Float32Array(map.cells.length);
     }
     const { cells, rc, d, at, who, ink, hue, due } = map;
@@ -770,18 +756,23 @@ export function ecosystem(): Scene {
     }
 
     // what goes by the cell is worked out once for each
-    cells.forEach((_, id) => {
-      lit[id] = lit[id]! + ((id === over ? 1 : 0) - lit[id]!) * 0.12;
+    cells.forEach((c, id) => {
+      const near =
+        over < 0 || id === over
+          ? 0
+          : sm(
+              4 * d,
+              d,
+              Math.hypot(c.x - cells[over]!.x, c.y - cells[over]!.y),
+            );
+      // 1 under the pointer, below 0 for those round it, which step back
+      lit[id] = lit[id]! + ((id === over ? 1 : -0.75 * near) - lit[id]!) * 0.12;
       shown[id] = clamp((grow * 1.3 - due[id]!) / 0.3);
       // each drifts less than a character, slowly, at its own pace
-      const x = Math.round(
-          0.9 * Math.sin(t * (0.07 + 0.05 * ((id * 0.618) % 1)) + id * 2.4),
-        ),
-        y = Math.round(
-          0.7 * Math.sin(t * (0.06 + 0.05 * ((id * 0.414) % 1)) + id * 1.3),
-        );
-      across[id] = x;
-      down[id] = y * f.w;
+      across[id] =
+        0.9 * Math.sin(t * (0.07 + 0.05 * ((id * 0.618) % 1)) + id * 2.4);
+      down[id] =
+        0.7 * Math.sin(t * (0.06 + 0.05 * ((id * 0.414) % 1)) + id * 1.3);
     });
     // the matrix goes by the coral cell's number: it neither drifts nor lights
     across[0] = down[0] = 0;
@@ -791,8 +782,15 @@ export function ecosystem(): Scene {
       const id = who[n]!,
         v = shown[id]!;
       if (v <= 0) continue;
-      const x = (at[n]! % f.w) + across[id]!,
-        i = at[n]! + down[id]! + across[id]!;
+      // a step runs once through the cell, top to bottom or side to side: no jump
+      const c = cells[id]!,
+        col = at[n]! % f.w,
+        row = (at[n]! - col) / f.w,
+        part = (v: number) => 0.5 * clamp(v / (0.5 * d), -1, 1),
+        dx = id ? Math.round(across[id]! + part((row * 2) / SY - c.y)) : 0,
+        dy = id ? Math.round(down[id]! + part(col / SX - c.x)) : 0,
+        x = col + dx,
+        i = at[n]! + dx + f.w * dy;
       // never round the side of the picture, nor behind the words
       if (x < 0 || x >= f.w || i < 0 || i >= f.z.length || f.z[i]! < 0)
         continue;
