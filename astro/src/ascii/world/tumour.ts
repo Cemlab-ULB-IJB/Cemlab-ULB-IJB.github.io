@@ -26,9 +26,10 @@ import {
 const D = 15,
   R = 4.2;
 // everything about the mass is in units of its radius: a cell's usual half width
-const CELL = 0.067;
+const CELL = 0.057;
 // and the least it may be in characters, or the cells turn into loose letters
-const LEAST = 5.2;
+const LEAST = 4.4,
+  LEAST_PHONE = 4.8;
 // wider than tall, so that it is large without being cut off below
 const TALL = 0.88;
 // how flat the cells are on top, and how lopsided the long ones
@@ -43,6 +44,30 @@ interface Cell {
   ang: number;
   hue: number;
   ph: number;
+  /** How far the cell spreads, in units of `r`: more where it is pressed against others. */
+  d: number;
+}
+
+// room between cells: a little everywhere, more in the folds where two lumps meet
+const GAP = 1.18,
+  FOLD = 0.5,
+  PRESSED = 0.86,
+  DISC = 1.17;
+
+/** 1 on the top of a lump, 0 in the fold between two. */
+function ridge(u: number, v: number): number {
+  let h1 = 0,
+    h2 = 0;
+  for (const [x, y, r, z] of LUMPS) {
+    const q = r * r - (u - x) ** 2 - (v - y) ** 2;
+    if (q <= 0) continue;
+    const top = z + Math.sqrt(q);
+    if (top > h1) {
+      h2 = h1;
+      h1 = top;
+    } else if (top > h2) h2 = top;
+  }
+  return sm(0, 0.16, h1 - h2);
 }
 
 /** How far the mass reaches in each direction: a few lobes, none alike. */
@@ -64,13 +89,16 @@ function grow(size: number): Cell[] {
     for (let tries = 0; tries < 300; tries++) {
       const u = q() * 2.4 - 1.2,
         v = q() * 2.4 - 1.2;
-      if (Math.hypot(u, v) > reach(Math.atan2(v, u)) - r * 0.8) continue;
-      if (cells.some((c) => Math.hypot(u - c.u, v - c.v) < (r + c.r) * 0.86))
-        continue;
+      // squared distances: Math.hypot would be most of the time this takes
+      const far = (c: Cell) => (u - c.u) ** 2 + (v - c.v) ** 2;
+      const room = reach(Math.atan2(v, u)) - Math.sqrt(u * u + v * v);
+      if (room < r * 0.8) continue;
+      // the rim and the cells round the coral one keep touching
+      const pressed = room < 0.2 || (u + 0.7) ** 2 + (v - 0.34) ** 2 < 0.09;
+      const gap = pressed ? PRESSED : GAP + FOLD * (1 - ridge(u, v));
+      if (cells.some((c) => far(c) < ((r + c.r) * gap) ** 2)) continue;
       // the colour its neighbours have least of
-      const near = cells.filter(
-        (c) => Math.hypot(u - c.u, v - c.v) < (r + c.r) * 1.5,
-      );
+      const near = cells.filter((c) => far(c) < ((r + c.r) * 1.5) ** 2);
       const hue = (
         [
           [H.teal, 0.9],
@@ -91,6 +119,7 @@ function grow(size: number): Cell[] {
         ang: q() * Math.PI,
         hue,
         ph: q() * 6.283,
+        d: pressed ? 1.42 : DISC,
       });
       break;
     }
@@ -118,13 +147,15 @@ function grow(size: number): Cell[] {
       ang: a + 1.2,
       hue: H.teal,
       ph: a * 3,
+      d: 1.42,
     });
   }
   return cells;
 }
 
 // for each sample, the two cells it lies deepest in
-let ALL = new Float32Array(0);
+let ALL = new Float32Array(0),
+  BED = ALL;
 let D1 = new Float32Array(0),
   D2 = D1,
   I1 = new Int16Array(0),
@@ -204,7 +235,7 @@ function tissue(
   const lumps = LUMPS.map(([u, v, r, z], i) => ({
     u: u + 0.05 * Math.sin(t * 0.4 + i * 2.1),
     v: v + 0.05 * Math.cos(t * 0.33 + i * 1.7),
-    r: r * (1 + 0.05 * Math.sin(t * 0.9 - (u + v) * 1.6)),
+    r,
     z,
   }));
   if (D1.length !== w * h) {
@@ -218,30 +249,29 @@ function tissue(
   if (ALL.length !== (w * h) / (SX * SY))
     ALL = new Float32Array(f.cols * f.rows);
   ALL.fill(-1);
+  if (BED.length !== ALL.length) BED = new Float32Array(ALL.length);
+  BED.fill(-1);
   D2.fill(1);
   const G = cells.map((c, i) => {
-    // a slow breath travels through from the upper left, and each cell jostles
-    const beat = t * 1.2 - (c.u + c.v) * 2.6,
-      br = 1 + 0.022 * Math.sin(beat);
-    // and slides with its neighbours, a slow churn
+    // each cell jostles and slides with its neighbours, a slow churn: no beat runs through them
     let x =
         cx +
         rad *
-          (c.u * br +
+          (c.u +
             0.035 * Math.sin(t * 0.45 + c.v * 3) +
             0.016 * Math.sin(t * 0.8 + c.ph)),
       y =
         cy +
         rad *
           TALL *
-          (c.v * br +
+          (c.v +
             0.035 * Math.cos(t * 0.38 + c.u * 3) +
             0.016 * Math.cos(t * 0.65 + c.ph * 2));
     const [dx, dy] = shove(x, y);
     x += dx;
     y += dy;
     // the discs overlap well, so no gap is left between neighbours
-    const r = rad * c.r * 1.42 * (1 + 0.05 * Math.sin(beat + c.ph * 0.4)),
+    const r = rad * c.r * c.d * (1 + 0.04 * Math.sin(t * 0.5 + c.ph * 3)),
       a = r * Math.sqrt(c.long),
       b = r / Math.sqrt(c.long),
       co = Math.cos(c.ang),
@@ -269,17 +299,39 @@ function tissue(
         }
       }
     }
-    // the light wave that goes with the breath
-    const lift = 1 + 0.14 * Math.max(0, Math.sin(beat)) ** 3;
-    return { x, y, A, B, C, r, hue: c.hue, lift };
+    return { x, y, A, B, C, r, hue: c.hue };
   });
   for (let j = 0, at = 0; j < h; j++)
     for (let k = 0; k < w; k++, at++) {
       const s1 = D1[at]!;
-      if (s1 >= 1) continue;
       const x = (k + 0.5) / SX,
-        y = ((j + 0.5) * 2) / SY,
-        i = I1[at]!,
+        y = ((j + 0.5) * 2) / SY;
+      if (s1 >= 1) {
+        // between the cells, deeper tissue in shade: one mass, not loose balls
+        const q = ((j / SY) | 0) * f.cols + (k >> 1);
+        let low = BED[q]!;
+        if (low < 0) {
+          const u = (x - cx) / rad,
+            v = (y - cy) / rad / TALL;
+          low = BED[q] =
+            // the first test spares the outline's sines over the rest of the window
+            u * u + v * v < 1.3 &&
+            u * u + v * v < (reach(Math.atan2(v, u)) - 0.07) ** 2
+              ? 0.17 *
+                massLight(
+                  lumps,
+                  u,
+                  v,
+                  u / 1.18,
+                  v / 1.18,
+                  -Math.sqrt(Math.max(0.06, 1 - (u * u + v * v) / 1.39)),
+                )
+              : 0;
+        }
+        if (low > 0 && f.z[at]! > D + 5) put(f, at, low, D + 5, H.deep, 1);
+        continue;
+      }
+      const i = I1[at]!,
         c = G[i]!,
         px = x - c.x,
         py = y - c.y,
@@ -332,7 +384,7 @@ function tissue(
       if (z >= f.z[at]!) continue;
       const lum = Math.min(
         1,
-        all * c.lift * (0.3 + 0.55 * dif + 0.35 * dif * dif),
+        all * 1.03 * (0.3 + 0.55 * dif + 0.35 * dif * dif),
       );
       // coverage counts only on the light ground, where ink is shadow: the lit
       // side gets more of it, so that the mass keeps its body on paper
@@ -378,7 +430,10 @@ export function tumour(): Scene {
     // the mass's radius on the screen
     const rad = (n ? s.W * 0.5 : s.H * 0.55) * mix(1, 1.06, k),
       fl = (rad * D) / R;
-    const want = Math.max(CELL, LEAST / (n ? s.W * 0.5 : s.H * 0.55));
+    const want = Math.max(
+      CELL,
+      n ? LEAST_PHONE / (s.W * 0.5) : LEAST / (s.H * 0.55),
+    );
     if (want !== size) cells = grow((size = want));
     // the view follows the cell out: the mass slides off to the right
     // wider than a laptop's window the mass comes inwards, or most of it lies past the edge
@@ -417,10 +472,7 @@ export function tumour(): Scene {
       {
         i: id++,
         p: [(hx - cx) * m, (hy - cy) * m, z],
-        r:
-          mix(rad * size * 1.42 * 1.3, A.r, out) *
-          m *
-          (1 + 0.035 * Math.sin(t * 1.9)),
+        r: mix(rad * size * 1.42 * 1.3, A.r, out) * m,
         long: mix(1.3, 1, out) + 0.2 * Math.sin(Math.PI * k) ** 2,
         ang: -0.5,
         hue: H.coral,
@@ -435,9 +487,10 @@ export function tumour(): Scene {
       t,
     );
     // immune cells patrol, and go to the pointer
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       // up and down the side in view, along the rim
-      const a = [2.14, 3.4, 3.95, 1.8][i]! + 0.16 * Math.sin(t * 0.3 + i * 2.1),
+      const a =
+          [2.14, 3.4, 3.95, 1.8, 2.7][i]! + 0.16 * Math.sin(t * 0.3 + i * 2.1),
         d = (R * reach(a) + 0.12 + 0.12 * Math.sin(t * 1.1 + i)) * 0.8;
       const p = [Math.cos(a) * d, Math.sin(a) * d * TALL, -3];
       const pull = s.on * 0.75;
@@ -454,7 +507,8 @@ export function tumour(): Scene {
         {
           i: id++,
           p,
-          r: 0.23 + (i % 2) * 0.04,
+          // one character less in radius, but never under the two and a half a phone needs
+          r: Math.max(0.19 + (i % 2) * 0.035, (2.4 * R) / rad),
           hue: H.pale,
           seed: i * 1.7,
           spin: t * 0.7,
@@ -472,6 +526,6 @@ export function tumour(): Scene {
     );
     seams(f);
     for (const l of fib) fibre(f, cam, v, l, 0.05, H.dim, 0.3, [D - 5, 8]);
-    ground(f, s, t, 0.43);
+    ground(f, s, 0.43);
   };
 }
