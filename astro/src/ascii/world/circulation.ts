@@ -222,8 +222,9 @@ function leukocyte(
         bay = false;
       if (kind === "neutrophil") {
         for (let m = 0; m < lobes; m++) {
-          const [lu, lv] = lobe[m]!;
-          if (((u - lu!) ** 2 + (v - lv!) ** 2) / size < 1) n = 0.9 + 0.1 * dif;
+          const mid = lobe[m]!;
+          if (((u - mid[0]!) ** 2 + (v - mid[1]!) ** 2) / size < 1)
+            n = 0.9 + 0.1 * dif;
         }
         if (
           !n &&
