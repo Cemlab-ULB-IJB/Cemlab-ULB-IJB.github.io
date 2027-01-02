@@ -380,7 +380,8 @@ function play(host: HTMLElement, direct: Direct): void {
   let drawn: string | undefined;
   // whether the scene on show moves fast, and what a frame of it costs to draw, ms
   let fast = false,
-    cost = 0;
+    cost = 0,
+    eager = true;
 
   /** Draws one frame; false if, with motion paused, nothing had changed. */
   function draw(dt: number): boolean {
@@ -471,7 +472,9 @@ function play(host: HTMLElement, direct: Direct): void {
       if (strength !== alpha) ctx.globalAlpha = (alpha = strength) / 8;
       ctx.drawImage(atlas, glyph * gw, color * gh, gw, gh, x, y, gw, gh);
     }
-    cost += (performance.now() - began - cost) * 0.05;
+    // only the scene alone and at rest is judged: a dissolve costs twice
+    if (!to && began - scrolled >= 1500)
+      cost += (performance.now() - began - cost) * 0.05;
     return true;
   }
 
@@ -617,8 +620,14 @@ function play(host: HTMLElement, direct: Direct): void {
   function tick(now: number): void {
     frame = requestAnimationFrame(tick);
     // the scene and the words settle within a second of the last scroll
-    // a fast scene stays at 60 for as long as drawing leaves the page room
-    const full = now - scrolled < 1500 || (fast && cost < 10);
+    // a fast scene stays at 60 for as long as drawing fits; once down to 30 it
+    // stays there until the scene is left, so the rate never hops
+    const lively = now - scrolled < 1500;
+    if (!fast) {
+      eager = true;
+      cost = 0;
+    } else if (cost > 13) eager = false;
+    const full = lively || (fast && eager);
     if (now - then < 1000 / (full ? 60 : 30) - 3) return;
     const dt = Math.min(0.1, (now - then) / 1000);
     then = now;

@@ -56,19 +56,24 @@ export interface Stage {
 }
 
 /** The pointer is eased per call, so it still answers while the clock stands still. */
-export function stage(): (f: Frame, v: View) => Stage {
+export function stage(): (f: Frame, v: View, time?: number) => Stage {
   let px = 0,
     py = 0,
-    on = 0;
-  return (f, v) => {
+    on = 0,
+    last = 0;
+  return (f, v, time = last + 1 / 30) => {
     const W = f.cols,
       H = f.rows * 2,
-      p = v.pointer;
+      p = v.pointer,
+      // tuned at 30 frames a second; the same pace at any other
+      n = clamp((time - last) * 30, 0, 3),
+      near = 1 - 0.65 ** n;
+    last = time;
     if (p) {
-      px += (p.x - px) * 0.35;
-      py += (p.y - py) * 0.35;
+      px += (p.x - px) * near;
+      py += (p.y - py) * near;
     }
-    on += ((p ? 1 : 0) - on) * 0.2;
+    on += ((p ? 1 : 0) - on) * (1 - 0.8 ** n);
     return {
       W,
       H,

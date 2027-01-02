@@ -272,6 +272,8 @@ const D = 12, // distance of the coral cell
   START = -13,
   OFF = -0.3; // the axis lies a little above the coral cell
 const wrap = (x: number, len = LEN) => (((x % len) + len) % len) + START;
+/** max(0, x) without the corner, which would show as a jerk. */
+const soft = (x: number, w: number) => (x + Math.hypot(x, w)) / 2;
 const ends = (z: number, len = LEN) =>
   clamp((z - START) / 3) * clamp((START + len - z) / 5);
 
@@ -283,36 +285,16 @@ const TOUCHING: [Kind, number, number][] = [
   ["monocyte", 1.75, 0.9],
   ["stem", 2.95, 0.96],
   ["monocyte", -0.2, 1.42],
-  ["lymphocyte", -1.5, 1.72],
   ["lymphocyte", 1.1, 1.62],
-  ["neutrophil", 2.4, 1.6],
 ];
 // along the wall: side of the vessel, speed, and who goes by in turn
 const LANES: [side: number, speed: number, kinds: Kind[]][] = [
   [
     3.14,
     0.9,
-    [
-      "neutrophil",
-      "lymphocyte",
-      "neutrophil",
-      "monocyte",
-      "neutrophil",
-      "lymphocyte",
-    ],
+    ["neutrophil", "lymphocyte", "neutrophil", "monocyte", "neutrophil"],
   ],
-  [
-    0,
-    0.45,
-    [
-      "neutrophil",
-      "stem",
-      "neutrophil",
-      "lymphocyte",
-      "monocyte",
-      "lymphocyte",
-    ],
-  ],
+  [0, 0.45, ["neutrophil", "stem", "neutrophil", "lymphocyte", "monocyte"]],
 ];
 
 export function circulation(
@@ -322,21 +304,24 @@ export function circulation(
   const st = stage(),
     wall = createWall(),
     q = rng(21);
-  // red cells travel in loose clusters
-  const reds = Array.from({ length: 34 }, (_, i) => {
-    const a = q() * 6.283,
-      d = Math.sqrt(q()) * (R - 0.9),
-      z = (i / 34) * LEN + q();
-    return Array.from({ length: 5 }, () => ({
-      a: a + (q() - 0.5) * 1.5,
-      d: Math.min(R - 0.6, Math.abs(d + (q() - 0.5) * 1.4)),
-      z: z + (q() - 0.5) * 4.5,
+  // red cells in three rings round the axis, each ring at one speed and evenly
+  // spaced: no bunch and no empty stretch ever comes by
+  const reds = [
+    [0.9, 25],
+    [1.8, 40],
+    [2.6, 45],
+  ].flatMap(([ring, count]) =>
+    Array.from({ length: count! }, (_, i) => ({
+      a: i * 2.4 + q() * 0.6, // the golden angle spreads neighbours round the vessel
+      d: ring! + (q() - 0.5) * 0.7,
+      ring: ring!,
+      z: ((i + 0.4 * q()) / count!) * LEN,
       r: 0.42 + q() * 0.06,
       w: q() * 6.28,
       tw: 0.15 + q() * 0.3, // they lean over slowly, never flip
       ti: q() * 3.14,
-    }));
-  }).flat();
+    })),
+  );
   const streaks = Array.from({ length: 60 }, () => ({
     a: q() * 6.283,
     d: Math.sqrt(q()) * R * 0.95,
@@ -347,7 +332,7 @@ export function circulation(
   return Object.assign(
     (f: Frame, t: number, vw: View) => {
       clear(f);
-      const s = st(f, vw),
+      const s = st(f, vw, t),
         gather = s.band ? 1 : sm(0, 0.35, s.k),
         A = anchor(s.W, s.H, s.band);
       // the vessel is drawn large, on its own measure: the coral cell is smaller
@@ -551,13 +536,14 @@ export function circulation(
         uy = AX[1] / along;
       let id = 2;
       for (const b of reds) {
-        const z = wrap(b.z + t * SPEED * (1 - 0.75 * (b.d / R) ** 2));
+        const speed = SPEED * (1 - 0.75 * (b.ring / R) ** 2),
+          z = wrap(b.z + t * speed);
         const p = at3(z, b.a + 0.15 * Math.sin(t * 0.5 + b.w), b.d),
           [ox, oy, k] = onScreen(p, A.r * 2.5, A.r * 1.6),
           rad = b.r * k;
         // the stream parts in long curves round the cancer cell and its nest and
         // closes behind them; those far behind run straight, hidden by it
-        const front = sm(D + 1.5, D - 0.5, p[2]);
+        const front = sm(D + 3, D - 2, p[2]);
         let x = ox,
           y = oy;
         if (front > 0) {
@@ -571,14 +557,18 @@ export function circulation(
             past = Math.abs(ux * (ox - hx) + uy * (oy - hy)),
             push =
               front *
-              sm(clear * 3, clear * 0.2, past) *
-              Math.max(0, clear - side * (ux * (oy - hy) - uy * (ox - hx)));
+              sm(clear * 7, 0, past) *
+              soft(
+                clear - side * (ux * (oy - hy) - uy * (ox - hx)),
+                clear * 0.6,
+              );
           x -= uy * side * push;
           y += ux * side * push;
         }
         const fade =
           ends(z) *
-          (words ? sm(0.47, 0.5, (x - rad) / words) : 1) *
+          // beside the words it comes up over about a second, however fast it runs
+          (words ? sm(0, 1.2 * speed * along * k, x - rad - 0.47 * words) : 1) *
           Math.exp(-Math.max(0, p[2] - D - 0.5) / 6.5);
         if (fade > 0.06) seen?.(`red ${id}`, x, y, k);
         if (fade > 0.06)
