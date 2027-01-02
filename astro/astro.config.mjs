@@ -1,7 +1,20 @@
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 
 export default defineConfig({
   site: "https://cemlab-ulb-ijb.github.io",
+  // a page is fetched while the pointer rests on its link
+  prefetch: { prefetchAll: true },
+  fonts: [
+    {
+      name: "Schibsted Grotesk Variable",
+      cssVariable: "--font",
+      provider: fontProviders.npm({ remote: false }),
+      weights: ["400 900"],
+      styles: ["normal"],
+      subsets: ["latin", "latin-ext"],
+      fallbacks: ["sans-serif"],
+    },
+  ],
   // favicons and the social preview
   publicDir: "../static",
   vite: { server: { fs: { allow: [".."] } } },

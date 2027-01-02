@@ -1,6 +1,6 @@
 ---
 /** The frame of every page: head, navigation, footer and the browser scripts. */
-import "@fontsource-variable/schibsted-grotesk";
+import { Font } from "astro:assets";
 import "../styles/site.css";
 
 import icon from "../../../assets/img/favicon.svg";
@@ -58,6 +58,7 @@ const current = (href: string) =>
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#061417" />
+    <Font cssVariable="--font" />
     <link rel="icon" href={icon.src} type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

@@ -2,8 +2,6 @@
    critique: one scene, very large type, no boxes. */
 
 :root {
-  --font: "Schibsted Grotesk Variable", sans-serif;
-
   /* dark: a microscope room at night */
   --paper: #061417; /* the canvas's own ground */
   --ink: oklch(0.93 0.012 200);
@@ -405,9 +403,10 @@ html:not(.js) .stop-lab .hold {
 /* the lab's logo leads; the directions' stand 9 to its 10 */
 .lab-logo {
   width: auto;
-  height: auto;
+  /* a set height keeps the room before the picture is there: the words stay put */
+  height: calc(2.82 * var(--lab-name));
   max-width: 100%;
-  max-height: calc(2.82 * var(--lab-name));
+  object-fit: contain;
   margin-bottom: min(var(--space-l), 4.4svh);
 }
 .hold h2 {
@@ -493,12 +492,12 @@ html:not(.js) .stop-lab .hold {
 .team-logo {
   display: block;
   width: auto;
-  height: auto;
+  height: min(11.25rem, 27vw);
   max-width: 100%;
-  max-height: min(11.25rem, 27vw);
+  object-fit: contain;
 }
 .hold .team-logo {
-  max-height: calc(2.54 * var(--lab-name));
+  height: calc(2.54 * var(--lab-name));
 }
 /* a block around the picture, or the focus ring has nothing to draw on */
 :is(.hold, .band) h2 a:has(.team-logo) {
@@ -1255,7 +1254,7 @@ html:not(.js) .scene-head:not(.scene-full)::before {
     font-size: clamp(min(1.5rem, 8vw), 6.6vw, 2.75rem);
   }
   .lab-logo {
-    max-height: min(9rem, 23vw);
+    height: min(9rem, 23vw);
     margin-bottom: 1.25rem;
   }
   .hold h2 {
@@ -1274,7 +1273,7 @@ html:not(.js) .scene-head:not(.scene-full)::before {
     height: min(1.8rem, 8.8vw); /* large text must leave the menu its room */
   }
   .hold .team-logo {
-    max-height: min(8.1rem, 21vw);
+    height: min(8.1rem, 21vw);
   }
   .hub {
     width: 13rem;
