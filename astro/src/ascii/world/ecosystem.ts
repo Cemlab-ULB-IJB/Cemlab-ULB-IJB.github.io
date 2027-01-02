@@ -2,10 +2,9 @@
  * A tissue section as a multiplex stain shows it, filling its side of the window
  * and running off it: nests of packed tumour cells, stroma of fibroblasts lying
  * side by side between them, matrix fibres, immune cells, vessels cut across.
- * The coral cell is held by its neighbours, whose membranes light with its own
- * in turn, and talks to farther ones along straight links. All of it is light in
- * the samples. The map is worked out once for each size; a frame changes its
- * light and moves the few that creep or press.
+ * The coral cell is held by its neighbours in the middle of it. All of it is
+ * light in the samples. The map is worked out once for each size; in a frame
+ * its cells only drift, each at its own pace, and a few T cells creep.
  */
 import { clear, Hue as H, SX, SY, type Frame } from "../render.ts";
 import {
@@ -30,9 +29,6 @@ const TUMOUR = 0,
   MACRO = 3,
   ENDO = 4,
   CORAL = 5;
-//           tumour  fibroblast T        macrophage endothelium coral
-const HUE = [H.teal, H.slate, H.amber, H.amber, H.slate, H.coral];
-// parts of a tumour cell
 
 interface Cell {
   x: number;
@@ -40,20 +36,14 @@ interface Cell {
   type: number;
   /** Radius, about. */
   r: number;
-  near: number[];
 }
 
 // where things are, in columns and rows from the coral cell, each times z
 interface Layout {
   /** Tumour nests: middle and half axes. The first holds the coral cell. */
   nests: readonly (readonly [number, number, number, number])[];
-  /** Middle and half axes. The coral cell talks to the first. */
+  /** Middle and half axes. */
   vessels: readonly (readonly [number, number, number, number])[];
-  /**
-   * Whom the coral cell talks to: type, the way there in character cells
-   * (flat or one row a column, which strokes can draw unbroken) and how far.
-   */
-  links: readonly (readonly [number, number, number, number])[];
 }
 const WIDE: Layout = {
   nests: [
@@ -74,13 +64,6 @@ const WIDE: Layout = {
     [31, -24, 7, 4],
     [78, 31, 6, 4],
   ],
-  links: [
-    [TUMOUR, 1, -1, 19],
-    [TCELL, -1, -1, 21],
-    [MACRO, -1, 1, 20],
-    [FIBRO, 1, 1, 21],
-    [ENDO, 1, 0, 44],
-  ],
 };
 const NARROW: Layout = {
   nests: [
@@ -91,48 +74,22 @@ const NARROW: Layout = {
     [-42, 29, 19, 10],
   ],
   vessels: [[-34, 4, 7, 4]],
-  links: [
-    [TUMOUR, 1, 1, 18],
-    [TCELL, -1, -1, 18],
-    [MACRO, 1, -1, 18],
-    [FIBRO, -1, 1, 19],
-    [TCELL, 1, 0, 34],
-  ],
 };
-
-interface Link {
-  to: number;
-  /** The way: a column, and a row or none. */
-  sx: number;
-  sy: number;
-  /** The character cells from the coral membrane to the partner's. */
-  path: (readonly [number, number])[];
-  /** The straight from the coral nucleus to the partner's, for the faint thread. */
-  pts: P[];
-}
 
 interface Tissue {
   /** Radius of the coral cell in the map, and the width of a tumour cell. */
   rc: number;
   d: number;
   cells: Cell[];
-  links: Link[];
-  /** The samples that hold something: where, whose, how bright, what colour, how far out. */
+  /** The samples that hold something: where, whose, how bright, what colour. */
   at: Int32Array;
   who: Int16Array;
   ink: Float32Array;
   hue: Uint8Array;
-  dist: Float32Array;
-  /** Transcripts: places in the lists above. */
-  dots: number[];
-  /** Farthest sample from the coral cell. */
-  far: number;
-  /** Whose each sample of the picture is, -1 for none. */
-  grid: Int16Array;
-  /** The neighbours that hold the coral cell: where they touch, and who. */
-  touch: { x: number; y: number; id: number; at: number[] }[];
-  /** Where T cells creep about. */
-  creep: P[];
+  /** When each cell comes into view, 0 to 1: no order that the eye can follow. */
+  due: Float32Array;
+  /** Where T cells creep about, and the two paces of each. */
+  creep: (readonly [number, number, number, number])[];
 }
 
 /** The coral cell's outline in the map, as a share of its radius: never a circle. */
@@ -142,19 +99,6 @@ const uneven = (a: number) =>
   0.06 * Math.sin(3 * a + 1) +
   0.03 * Math.sin(5 * a);
 
-const curve = (a: P, b: P, bend: number): P[] => {
-  const mx = (a[0] + b[0]) / 2 - (b[1] - a[1]) * bend,
-    my = (a[1] + b[1]) / 2 + (b[0] - a[0]) * bend;
-  return Array.from({ length: 33 }, (_, i) => {
-    const u = i / 32,
-      v = 1 - u;
-    return [
-      v * v * a[0] + 2 * u * v * mx + u * u * b[0],
-      v * v * a[1] + 2 * u * v * my + u * u * b[1],
-    ] as const;
-  });
-};
-
 function build(
   f: Frame,
   L: Layout,
@@ -163,14 +107,14 @@ function build(
   edge: { left: number; bottom: number },
 ): Tissue {
   const q = rng(23),
-    d = 21 * z;
+    d = 18.5 * z;
   const n = f.w * f.h,
     ink = new Float32Array(n),
     hue = new Uint8Array(n),
     who = new Int16Array(n).fill(-1);
   const cells: Cell[] = [];
   const add = (x: number, y: number, type: number, r: number) =>
-    cells.push({ x, y, type, r, near: [] }) - 1;
+    cells.push({ x, y, type, r }) - 1;
   const X = (col: number) => C[0] + col * z,
     Y = (row: number) => C[1] + row * 2 * z;
 
@@ -238,7 +182,7 @@ function build(
     Math.min(...L.nests.map((_, k) => nestAt(x, y, k)));
 
   // the coral cell first, well over a tumour cell
-  const rc = 17 * z;
+  const rc = 15.5 * z;
   add(C[0], C[1], CORAL, rc);
 
   const vessels = L.vessels.map(([col, row, rx, ry]) => ({
@@ -263,15 +207,6 @@ function build(
     F_AT = Math.PI / 2;
   const docked = around(T_AT, rc + 0.25 * d),
     leaning = around(F_AT, rc + 0.25 * d);
-
-  // the cell of the coral nucleus, and where each partner lies from it
-  const c0 = Math.floor(C[0]),
-    r0 = Math.floor(C[1] / 2);
-  const spots: P[] = L.links.map(([, sx, sy, k]) => {
-    const n = Math.round(k * z);
-    return [c0 + sx * n + 0.5, (r0 + sy * n + 0.5) * 2];
-  });
-  const other = spots[L.links.findIndex(([type]) => type === TUMOUR)]!;
 
   // matrix: fine wavy strands that follow the curve round each nest
   for (let j = 0, at = 0; j < f.h; j++) {
@@ -332,7 +267,7 @@ function build(
 
   // stroma: fibroblasts side by side, wrapping the nests they lie between
   for (let j = 0, y = 0; y < tall; y += 0.3 * d, j++)
-    for (let x = left + (j % 3) * 0.4 * d; x < W; x += 1.5 * d) {
+    for (let x = left + (j % 3) * 0.4 * d; x < W; x += 1.3 * d) {
       const px = x + (q() - 0.5) * 0.4 * d,
         py = y + (q() - 0.5) * 0.14 * d,
         tone = q(),
@@ -356,7 +291,7 @@ function build(
         px,
         py,
         rx,
-        0.13 * d,
+        0.16 * d,
         c,
         sn,
         0.24 + 0.1 * tone,
@@ -368,8 +303,6 @@ function build(
   // tumour cells: a shaken grid of centres, each sample to the nearest
   const first = cells.length;
   const shape: { c: number; s: number; long: number; w: number }[] = [];
-  add(other[0], other[1], TUMOUR, 0.55 * d);
-  shape.push({ c: 1, s: 0, long: 1, w: 0.05 * d });
   /** Whether a tumour cell may have its middle here. */
   const room = (x: number, y: number, k: number) =>
     within(x, y) &&
@@ -377,7 +310,6 @@ function build(
     Math.hypot(x - C[0], y - C[1]) >= rc + 0.36 * d &&
     Math.hypot(x - docked[0], y - docked[1]) > 0.6 * d &&
     Math.hypot(x - leaning[0], y - leaning[1]) > 0.6 * d &&
-    Math.hypot(x - other[0], y - other[1]) > 0.75 * d &&
     !inVessel(x, y, 0.5 * d);
   for (let j = 0, y = -d; y < tall + d; y += 0.86 * d, j++)
     for (let x = left + (j & 1) * 0.5 * d; x < W + d; x += d) {
@@ -471,19 +403,17 @@ function build(
     if (seen[look.lit]) look.lit = seen[0]! <= seen[1]! ? 0 : 1;
     if (seen[0] && seen[1] && !seen[2]) look.lit = 2;
   });
-  // the one spoken to is not one of the quiet ones
-  looks[0]!.lit = 1;
   for (let at = 0; at < n; at++) {
     const r = d1[at]!;
     const x = ((at % f.w) + 0.5) / SX,
       y = ((Math.floor(at / f.w) + 0.5) * 2) / SY,
       // how far from the coral cell: beside it, the others close every gap
       off = Math.hypot(x - C[0], y - C[1]) - rc,
-      reach = off < 0.35 * d ? 0.95 * d : 0.6 * d;
+      reach = off < 0.5 * d ? 1.15 * d : 0.63 * d;
     if (r > reach) continue;
     const id = owner[at]!;
     if (inVessel(x, y, 1.5)) continue;
-    if (id !== first && (!within(x, y) || nearest(x, y) > 1.03)) continue;
+    if (!within(x, y) || nearest(x, y) > 1.03) continue;
     const c = cells[id]!,
       look = looks[id - first]!,
       // how far from the border with the next cell, or from the open edge
@@ -551,7 +481,7 @@ function build(
   };
 
   // vessels: a closed wall of flat cells, red cells in the lumen
-  const walls = vessels.map((v) => {
+  vessels.forEach((v) => {
     const { x, y, rx, ry } = v,
       FLAT = 9,
       thick = 4 * z;
@@ -583,24 +513,10 @@ function build(
         return e > r ? null : [e > 0.45 * r ? 0.5 : 0.3, H.red, wallId];
       });
     }
-    return wallId;
-  });
-  const wallId = walls[0] ?? 0;
-
-  // those the coral cell talks to
-  const partners = L.links.map(([type], k) => {
-    const [x, y] = spots[k]!;
-    if (type === ENDO) return wallId;
-    if (type === TUMOUR) return first;
-    if (type !== FIBRO)
-      return small(x, y, (type === MACRO ? 0.36 : 0.28) * d, type, HUE[type]!);
-    return spindle(x, y, 0.85 * d, 0.22 * d, 0.96, -0.28, 0.42, 0.9, H.slate);
   });
 
   // immune cells: strewn through the stroma, and gathered at nest borders
-  const taken: P[] = partners
-    .filter((id) => !walls.includes(id))
-    .map((id) => [cells[id]!.x, cells[id]!.y]);
+  const taken: P[] = [];
   const free = (x: number, y: number, gap: number) =>
     // deep enough inside the edge not to hang alone below or beside the tissue
     within(x, y + d) &&
@@ -642,11 +558,12 @@ function build(
       y = q() * Math.min(tall, bottom);
     if (free(x, y, 0.8 * d)) immune(x, y, TCELL, (0.19 + 0.05 * q()) * d, 0.65);
   }
-  const creep: P[] = [];
-  for (let i = 0; i < 400 && creep.length < 11; i++) {
+  const creep: [number, number, number, number][] = [];
+  for (let i = 0; i < 600 && creep.length < 16; i++) {
     const x = left + 2 * d + q() * Math.min(W - left, 110 * z),
       y = q() * Math.min(tall, bottom);
-    if (nearest(x, y) > 1.05 && free(x, y, 0.5 * d)) creep.push([x, y]);
+    if (nearest(x, y) > 1.05 && free(x, y, 0.5 * d))
+      creep.push([x, y, 0.05 + 0.09 * q(), 0.04 + 0.07 * q()]);
   }
 
   // the neighbours that hold the coral cell
@@ -742,84 +659,25 @@ function build(
       // the border it shares with whatever lies flat against it
       ink[i] = Math.min(1, ink[i]! * 1.25);
   }
-  // where they and two tumour cells touch it, in turn
-  const touch = [T_AT, 0.5, M_AT + 0.2, 2.6, F_AT].map((a) => {
-    const [x, y] = around(a, rc * uneven(a) + 1.3);
-    let id = -1;
-    const at: number[] = [];
-    // only the stretch of membrane that meets it
-    round(x, y, 0.34 * d, (dx, dy, i) => {
-      if (
-        Math.hypot(dx, dy) < 0.34 * d &&
-        skin(x + dx, y + dy) < 3.1 &&
-        ink[i]! > 0 &&
-        who[i]! > 0
-      ) {
-        at.push(i);
-        id = who[i]!;
-      }
-      return null;
-    });
-    return { x, y, id, at };
-  });
-
-  // who touches whom
-  cells.forEach((a, i) =>
-    cells.forEach((b, j) => {
-      if (i !== j && Math.hypot(a.x - b.x, a.y - b.y) < 1.4 * d) a.near.push(j);
-    }),
+  const at: number[] = [];
+  for (let i = 0; i < n; i++) if (ink[i] !== 0) at.push(i);
+  // a little from the middle outwards, mostly by chance, so no ring shows
+  const reach = Math.hypot(W - C[0], tall);
+  const due = Float32Array.from(
+    cells,
+    (c) =>
+      0.25 * Math.min(1, Math.hypot(c.x - C[0], c.y - C[1]) / reach) +
+      0.75 * q(),
   );
-
-  const links: Link[] = partners.map((to, k) => {
-    const [, sx, sy] = L.links[k]!,
-      path: [number, number][] = [];
-    for (let i = 1; i < f.cols; i++) {
-      const col = c0 + sx * i,
-        row = r0 + sy * i;
-      if (col < 1 || col >= f.cols - 2 || row < 1 || row >= f.rows - 1) break;
-      if (Math.hypot(col + 0.5 - C[0], (row + 0.5) * 2 - C[1]) < 1.06 * rc)
-        continue;
-      const a = row * SY * f.w + col * SX;
-      if (
-        [a, a + 1, a + f.w, a + f.w + 1, a + 2 * f.w, a + 2 * f.w + 1].some(
-          (j) => who[j] === to,
-        )
-      )
-        break;
-      path.push([col, row]);
-    }
-    return { to, sx, sy, path, pts: curve([C[0], C[1]], spots[k]!, 0) };
-  });
-
-  const at: number[] = [],
-    dist: number[] = [],
-    dots: number[] = [];
-  let far = 0;
-  for (let i = 0; i < n; i++) {
-    if (ink[i] === 0) continue;
-    const x = ((i % f.w) + 0.5) / SX,
-      y = ((Math.floor(i / f.w) + 0.5) * 2) / SY,
-      c = who[i]! > 0 ? cells[who[i]!]! : { x, y },
-      r = Math.hypot(c.x - C[0], c.y - C[1]);
-    far = Math.max(far, r);
-    if (q() < 0.012) dots.push(at.length);
-    at.push(i);
-    dist.push(r);
-  }
   return {
     rc,
     d,
     cells,
-    links,
     at: Int32Array.from(at),
     who: Int16Array.from(at, (i) => Math.max(0, who[i]!)),
     ink: Float32Array.from(at, (i) => ink[i]!),
     hue: Uint8Array.from(at, (i) => hue[i]!),
-    dist: Float32Array.from(dist),
-    dots,
-    far,
-    grid: who,
-    touch,
+    due,
     creep,
   };
 }
@@ -854,82 +712,15 @@ function spot(
   }
 }
 
-/**
- * A faint thread up to the share `g` of a curve: one sample at every step, in a
- * dark channel. It leaves out what `inside` claims and ends where `done` says it
- * has arrived.
- */
-function thread(
-  f: Frame,
-  pts: readonly P[],
-  g: number,
-  inside: (x: number, y: number) => boolean,
-  done: (at: number) => boolean,
-): void {
-  if (g <= 0) return;
-  const path: number[] = [];
-  for (let m = 0; m <= g * (pts.length - 1) * 16; m++) {
-    const p = m / 16,
-      i = Math.min(pts.length - 2, p | 0),
-      x = mix(pts[i]![0], pts[i + 1]![0], p - i),
-      y = mix(pts[i]![1], pts[i + 1]![1], p - i);
-    if (x < 1 || x >= f.cols - 1 || y < 0 || y >= f.rows * 2) continue;
-    if (inside(x, y)) continue;
-    const at = Math.floor((y * SY) / 2) * f.w + Math.floor(x * SX);
-    if (done(at)) break;
-    path.push(x, y, at);
-  }
-  for (let n = 0; n < path.length; n += 3)
-    spot(f, path[n]!, path[n + 1]!, 1.3, 0, H.pale, 0.9);
-  for (let n = 0; n < path.length; n += 3)
-    // never over the words
-    if (f.z[path[n + 2]!]! >= 0) put(f, path[n + 2]!, 0.3, 0.85, H.slate, 1);
-}
-
-/** Puts a character in a cell, or with none leaves the cell dark. Not on words. */
-function mark(f: Frame, col: number, row: number, ch = ""): void {
-  if (col < 0 || col >= f.cols || row < 0 || row >= f.rows) return;
-  const a = row * SY * f.w + col * SX;
-  if (f.z[a]! < 0) return;
-  for (let j = 0; j < SY; j++)
-    for (let i = 0; i < SX; i++) f.lum[a + j * f.w + i] = 0;
-  f.stamp[row * f.cols + col] = ch.charCodeAt(0) || 0;
-}
-
-/**
- * The link in use, up to the share `g` of it: a pale stroke in front of
- * everything, with a dark margin of one character on both sides, ending at the
- * partner's membrane. Flat it is drawn "=", aslant two strokes to a row.
- */
-function stroke(f: Frame, { path, sx, sy }: Link, g: number): void {
-  const n = Math.round(g * path.length),
-    wide = sy === 0 ? 1 : 2;
-  for (let i = 0; i < n; i++) {
-    const [col, row] = path[i]!;
-    if (sy === 0) for (const j of [-1, 1]) mark(f, col, row + j);
-    else for (const j of [-1, wide]) mark(f, col + j, row);
-  }
-  for (let i = 0; i < n; i++) {
-    const [col, row] = path[i]!;
-    for (let j = 0; j < wide; j++)
-      mark(f, col + j, row, sy === 0 ? "=" : sx === sy ? "\\" : "/");
-  }
-}
-
-/** Seconds one exchange takes. */
-const TURN = 3;
-/** Who is spoken to, in turn: the fibroblast first, then across the map. */
-const ORDER = [3, 2, 1, 4, 0];
-
 export function ecosystem(): Scene {
   const st = stage();
   let key = "",
     map: Tissue;
-  // light of each cell: as it is now
-  let lit = new Float32Array(0);
-  // which entry of the map lies on each sample
-  let slot = new Int32Array(0),
-    slotOf: Tissue | undefined;
+  // how much the pointer lights each cell, eased; and where each has drifted to
+  let lit = new Float32Array(0),
+    across = new Int8Array(0),
+    down = new Int32Array(0),
+    shown = new Float32Array(0);
 
   return (f, t, vw) => {
     clear(f);
@@ -956,165 +747,74 @@ export function ecosystem(): Scene {
           : { left: s.band ? 0.42 : 0.46, bottom: 1 },
       );
       lit = new Float32Array(map.cells.length);
+      across = new Int8Array(map.cells.length);
+      down = new Int32Array(map.cells.length);
+      shown = new Float32Array(map.cells.length);
     }
-    const { cells, links, rc } = map,
-      coral = cells[0]!;
+    const { cells, rc, d, at, who, ink, hue, due } = map;
 
-    // the scan runs out from the lone cell, and back into it at the very end
+    // the tissue comes in round the lone cell, and goes again at the very end
     const back = 1 - sm(0.83, 0.98, k),
-      scan = sm(0, 0.2, k) * back * (map.far + 8),
+      grow = sm(0.03, 0.6, k) * back,
       // how flat the coral cell is: a lit ball at both ends
       flat = sm(0.02, 0.2, k) * (1 - sm(0.86, 0.99, k));
 
-    // one exchange at a time: a pulse there, the partner fills, a pulse back
-    const turn = t / TURN + 0.62,
-      link = links[ORDER[Math.floor(turn) % ORDER.length]!]!,
-      u = turn % 1,
-      live = sm(0.74, 0.8, k) * back,
-      // a link grows out of the coral cell and draws back into it
-      held = sm(0, 0.1, u) * (1 - sm(0.94, 1, u)),
-      bell = (a: number, b: number) =>
-        sm(a, a + 0.04, u) * (1 - sm(b - 0.1, b, u)),
-      answer = bell(0.39, 0.8) * live,
-      ring = bell(0.42, 0.76) * live,
-      // the coral cell lights up as the answer arrives, into the next turn
-      heard = Math.max(sm(0.93, 0.97, u), 1 - sm(0, 0.14, u)) * live;
     // the cell under the pointer
     let over = -1;
     if (s.on > 0.5) {
-      let best = map.d;
+      let best = d;
       cells.forEach((c, id) => {
         const r = Math.hypot(c.x - s.mx, c.y - s.my) - (id ? 0 : rc / 2);
         if (r < best) ((best = r), (over = id));
       });
     }
 
-    lit.fill(1);
-    // the neighbours of the one spoken to glow for a moment
-    for (const id of cells[link.to]!.near) lit[id] = 1 + 0.6 * ring;
-    if (over >= 0) {
-      for (const id of cells[over]!.near) lit[id] = 1.5;
-      lit[over] = 2.2;
-    }
-    // the matrix goes by the coral cell's number: it does not light with it
-    lit[0] = 1;
-    // the scan finds transcripts first, then the cells they make up
-    const segment = sm(0.04, 0.4, k) * back * (map.far + 14);
-
-    // the contact that is lit now, and how much
-    const beat = t / 1.7,
-      now1 = map.touch[Math.floor(beat) % map.touch.length]!,
-      synapse = Math.sin(Math.PI * (beat % 1)) * live;
-
-    const { at, who, ink, dist } = map,
-      wave = ((t / 5 + 0.15) % 1) * (map.far + 2 * map.d);
-    // the tissue gives way in a slow swell that runs out from the coral cell
-    if (slotOf !== map) {
-      slotOf = map;
-      slot = new Int32Array(f.z.length).fill(-1);
-      for (let n = 0; n < at.length; n++) slot[at[n]!] = n;
-    }
-    // everything that goes by the cell is worked out once for each
-    const gain = new Float32Array(map.cells.length);
-    cells.forEach((c, id) => {
-      // a signal travels out from the coral cell through the tissue
-      const gap =
-          (Math.hypot(c.x - coral.x, c.y - coral.y) - wave) / (0.8 * map.d),
-        crest = id && gap > -1 && gap < 1 ? (1 - gap * gap) ** 2 * live : 0;
-      gain[id] =
-        (1 + 0.5 * crest) *
-        // the tumour cells breathe
-        (c.type === TUMOUR ? 1 + 0.08 * Math.sin(t * 0.9 + id * 1.7) : 1) *
-        (0.4 + 0.6 * lit[id]!) *
-        // while a link is in use the rest steps back, so that it is found at once
-        (id === link.to ? 1 : 1 - 0.12 * live);
+    // what goes by the cell is worked out once for each
+    cells.forEach((_, id) => {
+      lit[id] = lit[id]! + ((id === over ? 1 : 0) - lit[id]!) * 0.12;
+      shown[id] = clamp((grow * 1.3 - due[id]!) / 0.3);
+      // each drifts less than a character, slowly, at its own pace
+      const x = Math.round(
+          0.9 * Math.sin(t * (0.07 + 0.05 * ((id * 0.618) % 1)) + id * 2.4),
+        ),
+        y = Math.round(
+          0.7 * Math.sin(t * (0.06 + 0.05 * ((id * 0.414) % 1)) + id * 1.3),
+        );
+      across[id] = x;
+      down[id] = y * f.w;
     });
-    // the one spoken to lights up in its own colour, most as it answers; the
-    // vessel is large, so it does so softly and stays second
-    const told =
-      link.to > 0
-        ? live *
-          held *
-          (cells[link.to]!.type === ENDO
-            ? 0.15 + 0.25 * answer
-            : 0.5 + 0.4 * answer)
-        : 0;
-    for (let row = 0, cell = 0; row < f.rows; row++)
-      for (let col = 0; col < f.cols; col++, cell++) {
-        const X = col + 0.5 - A.x,
-          Y = row * 2 + 1 - A.y,
-          far = Math.sqrt(X * X + Y * Y) || 1,
-          give =
-            ((1.9 * live * Math.sin(1.257 * t - far / (1.1 * map.d))) / far) *
-            Math.max(0, 1 - far / (3.5 * map.d)),
-          across = Math.round(X * give * SX),
-          shift = Math.round((Y * give * SY) / 2) * f.w + across,
-          top = row * SY * f.w + col * SX;
-        for (let j = 0; j < SY; j++)
-          for (
-            let x = col * SX, i = top + j * f.w, end = i + SX;
-            i < end;
-            i++, x++
-          ) {
-            const from = i - shift,
-              // never round the side of the picture
-              n =
-                x >= across &&
-                x - across < f.w &&
-                from >= 0 &&
-                from < slot.length
-                  ? slot[from]!
-                  : -1;
-            if (n < 0 || f.z[i]! < 0) continue; // empty, or behind the words
-            const have = (segment - dist[n]! - 5) / 9;
-            if (have <= 0) continue;
-            const id = who[n]!;
-            let lum = ink[n]! * gain[id]!;
-            if (id === link.to) lum += (1 - lum) * told;
-            const v = have > 1 ? 1 : have;
-            put(f, i, (lum > 1 ? 1 : lum) * v, 10, map.hue[n]!, v);
-          }
-      }
-    // the two membranes of a contact light together
-    if (synapse > 0.05)
-      for (const i of now1.at)
-        if (f.z[i]! >= 0 && f.lum[i]! > 0.05) {
-          f.lum[i] = f.lum[i]! + (1 - f.lum[i]!) * synapse;
-        }
-    // T cells creeping between the others
-    if (live > 0)
-      map.creep.forEach(([x, y], i) => {
-        // each one stretches toward where it goes, then draws its tail in
-        const run = t * 0.45 + 2 * i,
-          px = x + 1.3 * map.d * Math.sin(run * 0.6),
-          py = y + 0.7 * map.d * Math.sin(run),
-          rad = 0.2 * map.d * live,
-          step = 0.5 + 0.5 * Math.sin(t * 3 + i),
-          tx = px - step * rad * 1.8 * Math.cos(run * 0.6),
-          ty = py - step * rad * 1.8 * Math.cos(run);
-        spot(f, tx, ty, 0.6 * rad, 0.45, H.amber, 5.5);
-        spot(f, px, py, rad + 1.2, 0, H.amber, 6);
-        spot(f, px, py, rad, 0.6, H.amber, 5);
-        spot(f, px, py, 0.55 * rad, 0.95, H.amber, 4);
-      });
-    // transcripts: dots that the segmentation gathers up
-    for (const n of map.dots) {
-      const i = at[n]!,
-        v =
-          clamp((scan - dist[n]!) / 4) *
-          (1 - clamp((segment - dist[n]! - 5) / 9));
-      if (v <= 0 || f.z[i]! < 0) continue;
-      for (const j of [i, i + 1, i + f.w])
-        if (j < f.z.length) put(f, j, 0.5 * v, 5, map.hue[n]!, v);
+    // the matrix goes by the coral cell's number: it neither drifts nor lights
+    across[0] = down[0] = 0;
+    lit[0] = over === 0 ? lit[0]! : 0;
+    shown[0] = clamp(grow * 2 - 0.6);
+    for (let n = 0; n < at.length; n++) {
+      const id = who[n]!,
+        v = shown[id]!;
+      if (v <= 0) continue;
+      const x = (at[n]! % f.w) + across[id]!,
+        i = at[n]! + down[id]! + across[id]!;
+      // never round the side of the picture, nor behind the words
+      if (x < 0 || x >= f.w || i < 0 || i >= f.z.length || f.z[i]! < 0)
+        continue;
+      const lum = ink[n]! * (id ? 1 + 0.6 * lit[id]! : 1);
+      put(f, i, (lum > 1 ? 1 : lum) * v, 10, hue[n]!, v);
     }
+    // T cells creeping between the others, each by its own slow path
+    map.creep.forEach(([x, y, a, b], i) => {
+      const v = clamp((grow * 1.3 - 0.3 - 0.6 * ((i * 0.618) % 1)) / 0.3);
+      if (v <= 0) return;
+      const px = x + 1.2 * d * Math.sin(t * a + 2.1 * i),
+        py = y + 0.9 * d * Math.sin(t * b + 1.3 * i),
+        rad = 0.2 * d * v;
+      spot(f, px, py, rad + 1.2, 0, H.amber, 6);
+      spot(f, px, py, rad, 0.6 * v, H.amber, 5);
+      spot(f, px, py, 0.55 * rad, 0.95 * v, H.amber, 4);
+    });
 
-    // its outline in the map: slightly uneven, and it breathes
-    const outline = (a: number) =>
-      rc * uneven(a) + 1.2 * live * Math.sin(1.257 * t - 0.6);
     // the coral cell: a lit ball that settles flat into its place in the map
     {
       const reach = Math.max(A.r, rc) + 2,
-        glow = 1 + 0.2 * heard + (over === 0 ? 0.25 : 0);
+        glow = 1 + 0.25 * lit[0]!;
       for (
         let j = Math.max(0, Math.floor(((A.y - reach) * SY) / 2));
         j <= Math.min(f.h - 1, Math.ceil(((A.y + reach) * SY) / 2));
@@ -1131,7 +831,7 @@ export function ecosystem(): Scene {
           if (f.z[at]! < 0) continue;
           const r = Math.hypot(x, y),
             a = Math.atan2(y, x),
-            R = mix(A.r, outline(a), flat);
+            R = mix(A.r, rc * uneven(a), flat);
           if (r >= R) {
             // a thin dark gap: its neighbours press right up to it
             if (r < R + 1.1) put(f, at, 0, 2, H.coral, 0);
@@ -1160,14 +860,10 @@ export function ecosystem(): Scene {
                     inner < 0.52
                     ? 0.2 + 0.3 * ball
                     : 0.3 + 0.62 * ball;
-          const lit1 =
-            synapse > 0.4 &&
-            r > R - 2.2 &&
-            Math.hypot(A.x + x - now1.x, A.y + y - now1.y) < 0.34 * map.d;
           put(
             f,
             at,
-            lit1 ? 1 : Math.min(1, mix(ball, drawn, flat) * glow),
+            Math.min(1, mix(ball, drawn, flat) * glow),
             2,
             H.coral,
             1,
@@ -1175,59 +871,6 @@ export function ecosystem(): Scene {
           );
         }
       }
-    }
-
-    // the links, one after another, membrane to membrane
-    const offCoral = (x: number, y: number) =>
-      Math.hypot(x - coral.x, y - coral.y) <
-      outline(Math.atan2(y - coral.y, x - coral.x)) + 0.5;
-    const grown = (n: number) => {
-      const a = 0.56 + n * 0.028;
-      return sm(a, a + 0.06, k) * back;
-    };
-    links.forEach((l, n) => {
-      if (l !== link || live <= 0.5)
-        thread(f, l.pts, grown(n), offCoral, (at) => map.grid[at] === l.to);
-    });
-    // the pointer's cell and what it touches
-    if (over >= 0 && live > 0 && back > 0.9) {
-      const from = cells[over]!;
-      for (const id of from.near) {
-        const to = cells[id]!;
-        thread(
-          f,
-          curve([from.x, from.y], [to.x, to.y], 0.08),
-          1,
-          offCoral,
-          (at) => map.grid[at] === id,
-        );
-      }
-    }
-    if (live <= 0.5) return;
-    stroke(f, link, grown(links.indexOf(link)) * held);
-
-    // the signal: a bright bead in its sender's colour, there and back
-    for (const [start, home] of [
-      [0, false],
-      [0.55, true],
-    ] as const) {
-      const go = (u - start) / 0.4;
-      if (go <= 0 || go >= 1) continue;
-      const hue = home ? HUE[cells[link.to]!.type]! : H.coral,
-        along = sm(0, 1, go),
-        here =
-          link.path[
-            Math.round((home ? 1 - along : along) * (link.path.length - 1))
-          ];
-      if (!here) continue;
-      const x = here[0] + (link.sy ? 1 : 0.5),
-        y = (here[1] + 0.5) * 2;
-      // the stroke gives way where the bead is
-      for (let j = -1; j <= 1; j++)
-        for (let i = -2; i <= 2; i++)
-          if (Math.hypot(i, 2 * j) < 2.5)
-            mark(f, Math.floor(x) + i, here[1] + j);
-      spot(f, x, y, 2.6, 1, hue, 0.5);
     }
   };
 }

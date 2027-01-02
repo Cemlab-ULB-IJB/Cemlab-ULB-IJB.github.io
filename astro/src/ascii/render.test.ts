@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { CHARS, match } from "./glyphs.ts";
+import { match } from "./glyphs.ts";
 import { createPainter, SCENES, stillHtml, type SceneName } from "./piece.ts";
 import { silhouette } from "./silhouette.ts";
-import { createFrame } from "./render.ts";
 import { anchor } from "./world/common.ts";
 
 test("every scene draws at time 0, wide and narrow, dark and light", () => {
@@ -90,20 +89,21 @@ test("a silhouette is a head on a neck on wider shoulders, clear of the sides", 
   }
 });
 
-test("the ecosystem stamps only characters the player can draw", () => {
-  for (const [cols, rows] of [
-    [206, 65],
-    [65, 70],
-  ] as const) {
-    const frame = createFrame(cols, rows),
-      scene = SCENES.ecosystem();
-    const seen = new Set<string>();
-    // five exchanges, three seconds each
-    for (let t = 0; t < 15; t += 0.1) {
-      scene(frame, t, { progress: 0.8, pointer: null });
-      for (const c of frame.stamp) if (c) seen.add(String.fromCharCode(c));
-    }
-    assert.ok(seen.size > 0);
-    for (const c of seen) assert.ok(CHARS.includes(c), `stamped ${c}`);
+test("the settled tissue drifts, without a pulse", () => {
+  const painter = createPainter(206, 65),
+    scene = SCENES.ecosystem();
+  const shot = (t: number) => {
+    painter.paint(false, t, { scene, view: { progress: 0.8, pointer: null } });
+    return [...painter.chars];
+  };
+  const first = shot(0),
+    ink = first.filter((c) => c !== 32).length;
+  let last = first;
+  for (let t = 0.1; t < 12; t += 0.1) {
+    const now = shot(t),
+      changed = now.filter((c, i) => c !== last[i]).length;
+    assert.ok(changed < 0.08 * ink, `${changed} of ${ink} at ${t}`);
+    last = now;
   }
+  assert.notDeepEqual(last, first);
 });
