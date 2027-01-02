@@ -43,6 +43,7 @@ type Direct = (dt: number) => {
   from: Shot;
   to?: Shot;
   mix?: number;
+  next?: Shot;
 };
 
 export function initScenes(): void {
@@ -211,7 +212,12 @@ function followScroll(stations: HTMLElement[]): Direct {
     });
 
     const key = `${early} ${late} ${mix.toFixed(3)} ${told[now]!.toFixed(3)} ${Math.round(scrollY)} ${looks.map((look) => look.opacity).join()}`;
-    if (mix === 1 || mix === 0) return { key, from: shot(mix ? late : early) };
+    if (mix === 1 || mix === 0)
+      return {
+        key,
+        from: shot(mix ? late : early),
+        next: now < last && told[now]! > REST / 2 ? shot(now + 1) : undefined,
+      };
     const k = mix * mix * (3 - 2 * mix),
       to = shot(late);
     // the building is raised from the ground; the other scenes grow out of the cell
@@ -226,7 +232,7 @@ function followScroll(stations: HTMLElement[]): Direct {
  * a swipe back from the footer, are left to the browser, whose scroll snapping
  * does the same; after a wheel notch or an arrow key it only springs back.
  */
-function stepByStep(pinned: () => boolean, stride: () => number): void {
+export function stepByStep(pinned: () => boolean, stride: () => number): void {
   let goal = 0,
     stepped = -Infinity,
     wheeled = -Infinity,
@@ -270,8 +276,10 @@ function stepByStep(pinned: () => boolean, stride: () => number): void {
         now - wheeled > 200 ||
         (now - stepped > 450 && Math.abs(push) > 1.5 * usual + 5)
       ) {
+        // a slow wheel sends small pushes far apart: they add up until one step is taken
+        if (spent || now - wheeled > 600 || push * pushed < 0) pushed = 0;
         spent = false;
-        pushed = usual = 0;
+        usual = 0;
       }
       wheeled = now;
       usual += (Math.abs(push) - usual) * 0.3;
@@ -375,7 +383,7 @@ function play(host: HTMLElement, direct: Direct): void {
   function draw(dt: number): boolean {
     const paused = isMotionPaused();
     if (!paused) time += dt;
-    const { key, from, to, mix } = direct(dt);
+    const { key, from, to, mix, next } = direct(dt);
 
     let at: Shot["view"]["pointer"] = null;
     if (!paused) {
@@ -400,6 +408,9 @@ function play(host: HTMLElement, direct: Direct): void {
     const p = painter!;
     hush(p.cols, p.rows);
     p.paint(light, time, from, to, mix, hidden);
+    // its first frame is slow (a map is drawn up), so not in the dissolve
+    if (next)
+      (globalThis.requestIdleCallback ?? setTimeout)(() => p.warm(next));
     const gw = cellWidth,
       gh = 2 * gw;
     let alpha = 0,

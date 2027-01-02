@@ -362,10 +362,14 @@ html:not(.js) .stop-lab .hold {
 .hold > * {
   max-width: min(41.5rem, 100%);
 }
+/* the lab's name; the directions' logos stand 9 to its three lines' 10 */
+.hold {
+  --lab-name: clamp(min(2.7rem, 12vw), min(5vw, 9.8svh), 4.7rem);
+}
 .hold h1 {
   max-width: 9em;
   margin-bottom: var(--space-m);
-  font-size: clamp(min(2.7rem, 12vw), min(5vw, 9.8svh), 4.7rem);
+  font-size: var(--lab-name);
 }
 .hold h2 {
   max-width: 7em;
@@ -401,6 +405,7 @@ html:not(.js) .stop-lab .hold {
   }
 }
 .caption {
+  text-wrap: balance;
   margin: var(--space-l) 0 0;
   font-size: 1.0625rem;
 }
@@ -448,7 +453,7 @@ html:not(.js) .stop-lab .hold {
   max-height: min(11.25rem, 27vw);
 }
 .hold .team-logo {
-  max-height: min(11.25rem, 20.25svh);
+  max-height: calc(2.54 * var(--lab-name));
 }
 /* a block around the picture, or the focus ring has nothing to draw on */
 :is(.hold, .band) h2 a:has(.team-logo) {
@@ -682,7 +687,7 @@ html:not(.js) :is(.band, .scene-head)::before {
 }
 /* a research page's drawing has no words on its upper part: keep it whole,
    and gone before the logo (lower on a phone, beside it on wide screens) */
-html:not(.js) .scene-head::before {
+html:not(.js) .scene-head:not(.scene-full)::before {
   background: linear-gradient(
     var(--paper),
     transparent 15%,
@@ -691,7 +696,7 @@ html:not(.js) .scene-head::before {
   );
 }
 @media (min-width: 720px) {
-  html:not(.js) .scene-head::before {
+  html:not(.js) .scene-head:not(.scene-full)::before {
     background:
       linear-gradient(
         var(--paper),
@@ -1236,6 +1241,15 @@ html:not(.js) .scene-head::before {
 }
 .scene-full h1 {
   margin-bottom: var(--space-m);
+}
+/* its words are mid-screen on a wide one: the drawing is gone before them */
+html:not(.js) .scene-full::before {
+  background: linear-gradient(
+    var(--paper),
+    transparent 15%,
+    transparent 18%,
+    var(--paper) 38%
+  );
 }
 @media (max-width: 719px), (max-aspect-ratio: 4/5) {
   .scene-full {

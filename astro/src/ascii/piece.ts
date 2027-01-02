@@ -181,11 +181,21 @@ export function createPainter(cols: number, rows: number) {
     for (let cell = 0; cell < n; cell++)
       if (next.stamp[cell]) frame.stamp[cell] = next.stamp[cell]!;
   }
+  const warmed = new WeakSet<Scene>();
+
   return {
     cols,
     rows,
     chars,
     colors,
+    /** Runs a scene once, out of sight, so that what it builds is ready. */
+    warm({ scene, view }: Shot): void {
+      if (warmed.has(scene)) return;
+      warmed.add(scene);
+      next ??= createFrame(cols, rows);
+      next.skip = undefined;
+      scene(next, 0, view);
+    },
     paint(
       light: boolean,
       time: number,
