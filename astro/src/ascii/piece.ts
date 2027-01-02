@@ -87,6 +87,8 @@ export function createPainter(cols: number, rows: number) {
   let next: Frame;
   // one mask for each frame, made when first needed
   const masks: Uint8Array[] = [];
+  // the hidden cells that each mask stands for, if nothing else is in it
+  const masked: (Uint8Array | undefined)[] = [];
   const chars = new Uint8Array(n),
     colors = new Uint8Array(n);
   const mid = anchor(W, H);
@@ -111,7 +113,10 @@ export function createPainter(cols: number, rows: number) {
     to: number,
   ): void {
     const i0 = f === frame ? 0 : 1,
-      skip = (f.skip = masks[i0] ??= new Uint8Array(f.w * f.h));
+      skip = (f.skip = masks[i0] ??= new Uint8Array(f.w * f.h)),
+      plain = from === 0 && to === Infinity ? hidden : undefined;
+    if (plain && plain === masked[i0]) return;
+    masked[i0] = plain;
     for (let j = 0, at = 0; j < f.h; j++) {
       const cell = Math.floor(j / SY) * cols,
         y = ((j + 0.5) * 2) / SY - mid.y;
