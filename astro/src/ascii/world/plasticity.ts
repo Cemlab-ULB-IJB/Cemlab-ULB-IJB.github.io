@@ -161,7 +161,7 @@ function crowd(
     size = few ? 1.15 : 1,
     most = Math.round(
       clamp(
-        ((W - left) * tall) / (A.r * A.r * (few ? 8 : 2.6)),
+        ((W - left) * tall) / (A.r * A.r * (few ? 11 : 2.6)),
         7,
         few ? 20 : 40,
       ),
@@ -170,7 +170,7 @@ function crowd(
   /** The gap from a place to the nearest cell, less than 0 where there is no room. */
   const room = (x: number, y: number, r: number, d: number): number => {
     // neighbours come close to the coral cell; only deep ones go behind it
-    if (Math.hypot(x - A.x, y - A.y) < A.r * (d === 2 ? 1.2 : 1.4) + r * 0.85)
+    if (Math.hypot(x - A.x, y - A.y) < A.r * (d === 2 ? 1.2 : 1.6) + r * 0.85)
       return -1;
     // none between the coral cell and the end of the words beside it
     if (!narrow && x < A.x && y > A.y - 2.2 * A.r && y < A.y + 1.3 * A.r)
