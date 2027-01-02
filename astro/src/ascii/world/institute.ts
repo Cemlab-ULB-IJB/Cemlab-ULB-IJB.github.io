@@ -76,7 +76,7 @@ const frac = (x: number) => x - Math.floor(x);
 
 export function institute(): Scene {
   const st = stage();
-  return (f, t, vw) => {
+  const scene: Scene = (f, t, vw) => {
     clear(f);
     const s = st(f, vw),
       n = s.narrow,
@@ -293,4 +293,6 @@ export function institute(): Scene {
     write("Jules", PX, 9.7, PZ - 0.4);
     write("Bordet", PX, 8.2, PZ - 0.4);
   };
+  scene.calm = true;
+  return scene;
 }

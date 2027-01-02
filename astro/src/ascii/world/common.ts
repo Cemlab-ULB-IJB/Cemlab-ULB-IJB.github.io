@@ -27,6 +27,8 @@ export type Scene = ((
 ) => void | false) & {
   /** Moves fast enough to want 60 frames a second at rest. */
   fast?: boolean;
+  /** Moves so little at rest that 15 frames a second show all of it. */
+  calm?: boolean;
 };
 
 export const clamp = (x: number, a = 0, b = 1): number =>

@@ -1,6 +1,7 @@
 /**
  * Plays the ASCII scenes on canvases: 30 frames a second, 60 while the page
- * scrolls or a fast scene is quick enough to draw, only while the canvas is on screen and the tab is visible, redrawing
+ * scrolls or a fast scene is quick enough to draw, 15 once a calm scene has
+ * settled and no pointer moves in it, only while the canvas is on screen and the tab is visible, redrawing
  * only the cells that changed.
  * While motion is paused the scene's clock stands still, so a frame changes only
  * when the reader scrolls.
@@ -383,8 +384,9 @@ function play(host: HTMLElement, direct: Direct): void {
     seen = false,
     woke = 0;
   let drawn: string | undefined;
-  // whether the scene on show moves fast, and what a frame of it costs to draw, ms
+  // whether the scene on show moves fast or hardly at all, and what a frame costs to draw, ms
   let fast = false,
+    calm = false,
     cost = 0,
     eager = true;
 
@@ -413,6 +415,7 @@ function play(host: HTMLElement, direct: Direct): void {
     from.view.pointer = at;
     if (to) to.view.pointer = at;
 
+    calm = !!from.scene.calm && !at && key === drawn;
     if (paused && key === drawn) return false;
     drawn = key;
     const p = painter!;
@@ -655,7 +658,7 @@ function play(host: HTMLElement, direct: Direct): void {
       cost = 0;
     } else if (cost > 13) eager = false;
     const full = lively || (fast && eager);
-    if (now - then < 1000 / (full ? 60 : 30) - 3) return;
+    if (now - then < 1000 / (full ? 60 : calm ? 15 : 30) - 3) return;
     const dt = Math.min(0.1, (now - then) / 1000);
     then = now;
     // paused and settled: no more frames until something happens

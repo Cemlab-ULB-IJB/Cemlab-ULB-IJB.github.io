@@ -730,7 +730,7 @@ export function ecosystem(): Scene {
     down = new Float32Array(0),
     shown = new Float32Array(0);
 
-  return (f, t, vw): void | false => {
+  const scene: Scene = (f, t, vw): void | false => {
     clear(f);
     const s = st(f, vw),
       at0 = anchor(s.W, s.H, s.band),
@@ -902,4 +902,6 @@ export function ecosystem(): Scene {
       }
     }
   };
+  scene.calm = true;
+  return scene;
 }
