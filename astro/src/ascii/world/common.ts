@@ -7,6 +7,7 @@ import {
   type Camera,
   type Frame,
   type Projector,
+  createFrame,
 } from "../render.ts";
 
 export interface View {
@@ -325,18 +326,36 @@ export function sheet(s: number, t: number): (x: number, y: number) => Site {
 }
 
 /** On a phone, quiet tissue under a scene, from `from` of the height down, so that it reaches the bottom. */
-export function ground(f: Frame, s: Stage, t: number, from: number): void {
+export function ground(f: Frame, s: Stage, from: number): void {
   if (!s.narrow) return;
+  // it lies still, so it is worked out once and then only copied under the scene
+  const px = Math.round(s.px * 8) / 8,
+    key = `${f.w} ${f.h} ${s.W} ${s.H} ${px} ${from}`;
+  if (key !== laid) {
+    laid = key;
+    under = createFrame(f.cols, f.rows);
+    lay(under, s, px, from);
+  }
+  const g = under!;
+  for (let at = 0; at < g.z.length; at++)
+    if (g.cov[at]! > 0.02 && f.z[at]! > g.z[at]!)
+      put(f, at, g.lum[at]!, g.z[at]!, g.hue[at]!, g.cov[at]!);
+}
+
+let under: Frame | undefined,
+  laid = "";
+
+function lay(f: Frame, s: Stage, px: number, from: number): void {
   const S = s.W * 0.22,
-    cells = sheet(S, t);
+    cells = sheet(S, 0);
   let v: ReturnType<typeof cells> | undefined;
   relief(f, (x, y, m) => {
     const shown = sm(from, from + 0.18, y / s.H + 0.03 * Math.sin(x / 7));
     if (!shown) return;
     // the nearest cell changes slowly: looked up at every second character
-    if (!v || (x | 0) % 2 === 0) v = cells(x + s.px * 4, y);
+    if (!v || (x | 0) % 2 === 0) v = cells(x + px * 4, y);
     const c = hash(v.i + 5, v.j + 1),
-      ex = x + s.px * 4 - v.x,
+      ex = x + px * 4 - v.x,
       ey = y - v.y,
       nr = Math.sqrt(ex * ex + ey * ey) / (S * 0.2),
       edge = v.d < S * 0.05;
