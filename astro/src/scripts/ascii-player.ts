@@ -195,7 +195,15 @@ function followScroll(stations: HTMLElement[]): Direct {
       told[now] = now < shown ? 1 : paused ? REST : 0;
     }
     if (early !== late) {
-      const on = now === early ? -1 : 1,
+      // past both on a quick scroll: to the nearer one, and straight on from there
+      const on =
+          now < early || now > late
+            ? mix < 0.5
+              ? -1
+              : 1
+            : now === early
+              ? -1
+              : 1,
         // a stop that is only passed is passed quickly
         pace = now === early || now === late ? 1 : 2.5;
       mix = clamp(mix + (on * pace * dt) / DISSOLVE);

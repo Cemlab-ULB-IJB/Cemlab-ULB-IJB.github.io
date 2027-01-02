@@ -349,13 +349,15 @@ html:not(.js) .hold {
   min-height: 0;
   padding-block: var(--space-l);
 }
-/* without scripting the name comes before its drawing */
-html:not(.js) .stop-lab {
+/* without scripting the words of every stop come before its drawing */
+html:not(.js) .stop {
   display: flex;
   flex-direction: column-reverse;
 }
-html:not(.js) .stop-lab .hold {
+html:not(.js) .stop .hold {
   width: min(100% - 2 * var(--gutter), max(80rem, 76vw));
+}
+html:not(.js) .stop-lab .hold {
   padding-top: calc(var(--nav) + var(--space-l));
 }
 .hold > * {
