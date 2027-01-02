@@ -160,7 +160,7 @@ const curve = (a: P, b: P, bend: number): P[] => {
 
 function build(f: Frame, L: Layout, C: P, z: number): Tissue {
   const q = rng(23),
-    d = 12 * z;
+    d = 14.25 * z;
   const n = f.w * f.h,
     ink = new Float32Array(n),
     hue = new Uint8Array(n),
@@ -228,8 +228,8 @@ function build(f: Frame, L: Layout, C: P, z: number): Tissue {
   const nearest = (x: number, y: number) =>
     Math.min(...L.nests.map((_, k) => nestAt(x, y, k)));
 
-  // the coral cell first, about twice as wide as a tumour cell
-  const rc = 0.92 * d;
+  // the coral cell first, half as wide again as a tumour cell
+  const rc = 11 * z;
   add(C[0], C[1], CORAL, rc);
 
   const vessel = L.vessel && {
@@ -312,6 +312,29 @@ function build(f: Frame, L: Layout, C: P, z: number): Tissue {
         w: 0.5 * d * (size - 1),
       });
     }
+  // the nests are packed: wherever the shaken grid left room, one more to fit it
+  for (let y = top; y < bottom; y += d / 8)
+    for (let x = left; x < right; x += d / 8) {
+      if (
+        !within(x, y) ||
+        nearest(x, y) > 0.9 ||
+        Math.hypot(x - C[0], y - C[1]) < rc + 0.3 * d ||
+        inVessel(x, y, 0.5 * d)
+      )
+        continue;
+      let room = d;
+      for (let id = first; id < cells.length; id++)
+        room = Math.min(room, Math.hypot(cells[id]!.x - x, cells[id]!.y - y));
+      if (room < 0.6 * d) continue;
+      const a = q() * 3.14;
+      add(x, y, TUMOUR, 0.4 * d);
+      shape.push({
+        c: Math.cos(a),
+        s: Math.sin(a),
+        long: 1 + 0.3 * q(),
+        w: 0.5 * d * (-0.25 + 0.15 * q()),
+      });
+    }
   const last = cells.length;
   const d1 = new Float32Array(n).fill(1e9),
     d2 = new Float32Array(n).fill(1e9),
@@ -357,8 +380,6 @@ function build(f: Frame, L: Layout, C: P, z: number): Tissue {
       s: Math.sin(a * 3),
       r: (0.18 + 0.07 * q()) * d,
       dense: 0.8 + 0.4 * q(),
-      // from a value already drawn, so that who glows stays as it is
-      tone: 0.5 + 1.3 * ((a * 97) % 1),
     };
   });
   // the one spoken to is not one of the quiet ones
@@ -387,11 +408,10 @@ function build(f: Frame, L: Layout, C: P, z: number): Tissue {
       p = edge < 3 ? MEMBRANE : nucleus ? NUCLEUS : CYTOPLASM;
     ink[at] =
       [
-        [0.13, 0.5, 0.6],
-        [0.16, 0.6, 0.72],
-        [0.3, 0.95, 0.8],
-      ][look.lit]![p]! *
-      (p === NUCLEUS ? look.dense : p === CYTOPLASM ? look.tone : 1);
+        [0.09, 0.5, 0.85],
+        [0.11, 0.6, 0.9],
+        [0.22, 0.95, 0.95],
+      ][look.lit]![p]! * (p === NUCLEUS ? 0.85 + 0.15 * look.dense : 1);
     hue[at] = look.lit ? H.teal : p === NUCLEUS ? H.slate : H.deep;
     who[at] = id;
   }
