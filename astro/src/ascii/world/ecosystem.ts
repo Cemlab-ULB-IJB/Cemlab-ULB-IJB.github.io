@@ -809,6 +809,7 @@ export function ecosystem(): Scene {
     across[0] = down[0] = 0;
     lit[0] = over === 0 ? lit[0]! : 0;
     shown[0] = clamp(grow * 2 - 0.6);
+    const part = (v: number) => 0.5 * clamp(v / (0.5 * d), -1, 1);
     for (let n = 0; n < at.length; n++) {
       const id = who[n]!,
         v = shown[id]!;
@@ -817,7 +818,6 @@ export function ecosystem(): Scene {
       const c = cells[id]!,
         col = at[n]! % f.w,
         row = (at[n]! - col) / f.w,
-        part = (v: number) => 0.5 * clamp(v / (0.5 * d), -1, 1),
         dx = id ? Math.round(across[id]! + part((row * 2) / SY - c.y)) : 0,
         dy = id ? Math.round(down[id]! + part(col / SX - c.x)) : 0,
         x = col + dx,
