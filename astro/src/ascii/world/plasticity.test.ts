@@ -5,25 +5,32 @@ import { createPainter, SCENES } from "../piece.ts";
 import { Hue, LEVELS } from "../render.ts";
 import { anchor } from "./common.ts";
 
-test("the cell stays on the anchor and changes shape without a jump", () => {
-  const painter = createPainter(206, 65),
-    scene = SCENES.plasticity(),
-    A = anchor(206, 130),
-    middle = Math.round(A.y / 2) * 206 + Math.round(A.x);
-  const draw = (t: number, progress: number) => {
+function inks(cols: number, rows: number) {
+  const painter = createPainter(cols, rows),
+    scene = SCENES.plasticity();
+  /** The ink of every drawn cell, -1 where nothing is. */
+  return (t: number, progress: number) => {
     painter.paint(false, t, { scene, view: { progress, pointer: null } });
-    return Array.from(
-      painter.colors,
-      (c, i) => painter.chars[i] !== 32 && Math.floor(c / LEVELS) === Hue.coral,
+    return Array.from(painter.colors, (c, i) =>
+      painter.chars[i] === 32 ? -1 : Math.floor(c / LEVELS),
     );
   };
-  for (const progress of [0, 1]) assert.ok(draw(0, progress)[middle]);
-  // two turns of the loop, at the player's 30 frames a second
-  let before = draw(0, 0.8);
-  const first = before;
-  let most = 0;
-  for (let n = 1; n < 30 * 50; n++) {
-    const now = draw(n / 30, 0.8);
+}
+
+test("the coral cell stays on the anchor and changes shape without a jump", () => {
+  const draw = inks(206, 65),
+    A = anchor(206, 130),
+    middle = Math.round(A.y / 2) * 206 + Math.round(A.x);
+  const coral = (t: number) => draw(t, 0.6).map((ink) => ink === Hue.coral);
+  for (const progress of [0, 1])
+    assert.equal(draw(0, progress)[middle], Hue.coral);
+  // one loop of four states, at the player's 30 frames a second
+  const first = coral(0);
+  let before = first,
+    most = 0;
+  for (let n = 1; n < 30 * 16; n++) {
+    const now = coral(n / 30);
+    assert.ok(now[middle], `off the anchor at ${n / 30} s`);
     const changed = now.filter((on, i) => on !== before[i]).length;
     assert.ok(
       changed < now.filter(Boolean).length * 0.2,
@@ -35,38 +42,32 @@ test("the cell stays on the anchor and changes shape without a jump", () => {
   assert.ok(most > first.filter(Boolean).length * 0.4, "one shape only");
 });
 
-for (const [cols, rows, apart] of [
-  [206, 65, 36],
-  [58, 70, 4],
+test("the coral cell is as large in every state", () => {
+  const draw = inks(206, 65),
+    // spindle, branched, spread and round, each while it is held
+    sizes = [1, 5.5, 10, 12.9].map(
+      (t) => draw(t, 0.6).filter((ink) => ink === Hue.coral).length,
+    );
+  assert.ok(Math.max(...sizes) < 1.1 * Math.min(...sizes), sizes.join());
+});
+
+for (const [cols, rows] of [
+  [206, 65],
+  [78, 85],
 ] as const)
-  test(`four neighbours come, keep apart and leave, ${cols} wide`, () => {
-    const painter = createPainter(cols, rows),
-      scene = SCENES.plasticity();
-    /** Places of the solid characters of each ink; thin marks are matrix fibres. */
-    const inks = (t: number, progress: number) => {
-      painter.paint(false, t, { scene, view: { progress, pointer: null } });
-      const by = new Map<number, [number, number][]>();
-      painter.colors.forEach((colour, i) => {
-        const ink = Math.floor(colour / LEVELS),
-          char = String.fromCharCode(painter.chars[i]!);
-        if (ink === Hue.dim || " ._-'`\":,".includes(char)) return;
-        const at: [number, number] = [i % cols, Math.floor(i / cols) * 2];
-        by.set(ink, [...(by.get(ink) ?? []), at]);
+  test(`the crowd comes, leaves and keeps off the words, ${cols} wide`, () => {
+    const draw = inks(cols, rows),
+      phone = cols < rows * 2;
+    assert.ok(draw(0, 0).every((ink) => ink === -1 || ink === Hue.coral));
+    for (let t = 0; t < 16; t += 0.5) {
+      let others = 0;
+      draw(t, 0.6).forEach((ink, i) => {
+        if (ink === -1) return;
+        if (ink !== Hue.coral) others++;
+        const x = (i % cols) / cols,
+          y = Math.floor(i / cols) / rows;
+        assert.ok(phone ? y < 0.56 : x > 0.44, `on the words at ${t} s`);
       });
-      return [...by.values()];
-    };
-    for (const progress of [0, 1]) assert.equal(inks(0, progress).length, 1);
-    for (let t = 0; t < 24; t += 0.5) {
-      const cells = inks(t, 0.8);
-      assert.equal(cells.length, 5, `${cells.length} cells at ${t} s`);
-      cells.forEach((a, i) => {
-        for (const b of cells.slice(i + 1))
-          assert.ok(
-            a.every(([x, y]) =>
-              b.every(([u, v]) => (x - u) ** 2 + (y - v) ** 2 > apart),
-            ),
-            `cells touch at ${t} s`,
-          );
-      });
+      assert.ok(others > cols * rows * 0.05, `empty at ${t} s`);
     }
   });

@@ -962,7 +962,7 @@ export function ecosystem(): Scene {
 
     // the scan runs out from the lone cell, and back into it at the very end
     const back = 1 - sm(0.83, 0.98, k),
-      scan = sm(0.03, 0.32, k) * back * (map.far + 8),
+      scan = sm(0, 0.2, k) * back * (map.far + 8),
       // how flat the coral cell is: a lit ball at both ends
       flat = sm(0.02, 0.2, k) * (1 - sm(0.86, 0.99, k));
 
@@ -999,7 +999,7 @@ export function ecosystem(): Scene {
     // the matrix goes by the coral cell's number: it does not light with it
     lit[0] = 1;
     // the scan finds transcripts first, then the cells they make up
-    const segment = sm(0.24, 0.56, k) * back * (map.far + 14);
+    const segment = sm(0.04, 0.4, k) * back * (map.far + 14);
 
     // the contact that is lit now, and how much
     const beat = t / 1.7,
