@@ -9,9 +9,13 @@ import { anchor, clamp, part, rng, sm, stage, type Scene } from "./common.ts";
 import { between, draw, N, type Outline } from "./morph.ts";
 
 const TAU = 2 * Math.PI;
-/** Seconds per state (round is passed through quickly) and per change. */
-const SPAN = [1.8, 4.6, 4.6, 4.6],
-  MORPH = 1.2,
+/**
+ * Seconds from each state to the next, and how fast the shape is still moving
+ * (states per second) as it passes each: it slows into a state and never stops.
+ * Round is passed through quickly.
+ */
+const SPAN = [3.4, 4.6, 4.6, 3.4],
+  PACE = [0.28, 0.05, 0.05, 0.05],
   LOOP = SPAN.reduce((a, b) => a + b);
 /** Seconds the wave takes to travel one coral cell radius. */
 const LAG = 0.3;
@@ -92,33 +96,25 @@ function genes(q: () => number) {
 }
 type Genes = ReturnType<typeof genes>;
 
-/** Back a little before it goes, past the mark before it settles. */
-function swing(v: number): number {
-  const c = 1.5,
-    u = 2 * v;
-  return v < 0.5
-    ? (u * u * ((c + 1) * u - c)) / 2
-    : ((u - 2) ** 2 * ((c + 1) * (u - 2) + c) + 2) / 2;
-}
-
 /**
  * Writes the outline of a cell `sec` seconds into its loop into `out`; returns
- * how far its processes bend and how much it is changing.
+ * how far its processes bend.
  */
-function pose(out: Outline, g: Genes, sec: number): [number, number] {
+function pose(out: Outline, g: Genes, sec: number): number {
   let u = ((sec % LOOP) + LOOP) % LOOP,
     from = 0;
   while (u >= SPAN[from]!) u -= SPAN[from++]!;
-  const v = clamp((u - SPAN[from]! + MORPH) / MORPH),
-    flow = swing(v),
+  const T = SPAN[from]!,
     to = (from + 1) % SPAN.length,
+    v = u / T,
+    // a cubic from 0 to 1 that leaves and arrives at the states' pace
+    flow =
+      v * v * (3 - 2 * v) +
+      T * v * (1 - v) * (PACE[from]! * (1 - v) - PACE[to]! * v),
     share = (state: number) =>
       (from === state ? 1 - flow : 0) + (to === state ? flow : 0);
   between(out, g.shapes[from]!, g.shapes[to]!, flow);
-  return [
-    g.curve * 0.12 * (share(SPINDLE) + share(BRANCHED)),
-    Math.sin(Math.PI * v),
-  ];
+  return g.curve * 0.12 * (share(SPINDLE) + share(BRANCHED));
 }
 
 interface Place {
@@ -155,12 +151,12 @@ function crowd(
       clamp(
         ((W - left) * tall) / (A.r * A.r * (few ? 8 : 2)),
         7,
-        few ? 20 : 48,
+        few ? 20 : 62,
       ),
     ),
     P: Place[] = [];
   for (let n = 0; n < 12000 && P.length < most; n++) {
-    const d = n < 1500 && P.length < 15 ? 0 : n < 4000 && P.length < 25 ? 1 : 2,
+    const d = n < 1500 && P.length < 20 ? 0 : n < 4000 && P.length < 33 ? 1 : 2,
       r = A.r * size * [1, 0.84, 0.74][d]! * (0.88 + 0.24 * q()),
       x = left + (1.02 * W - left) * q() ** (narrow ? 1 : 0.8),
       y = top + tall * q();
@@ -233,9 +229,9 @@ export function plasticity(): Scene {
     last = t;
     if (gap > 0.3 && k > 0.95) held = 0;
     else held = gap > 0 ? Math.min(full, held + gap * 0.6) : full;
-    // in seconds; time 0 is a held spindle
-    const now = t - t0 + SPAN[0]! + 1.2;
-    const [bend, changing] = pose(lead, coral, now);
+    // in seconds; time 0 is a spindle
+    const now = t - t0 + SPAN[0]!;
+    const bend = pose(lead, coral, now);
     between(lead, ROUND, lead, grow);
     if (s.on > 0.01) {
       // the coral cell reaches for the pointer
@@ -243,7 +239,7 @@ export function plasticity(): Scene {
       for (let i = 0; i < N; i++)
         lead[i]! += s.on * arm((i / N) * TAU - Math.PI, to, 0.9, 0.24);
     }
-    const R = A.r * (1 + 0.22 * grow) * (1 + 0.08 * changing * grow),
+    const R = A.r * (1 + 0.22 * grow),
       turn = -0.35 * grow;
     draw(
       f,
@@ -256,7 +252,7 @@ export function plasticity(): Scene {
         bend: bend * grow,
         shape: lead,
         hue: H.coral,
-        gain: 1 + 0.08 * changing,
+        gain: 1,
         id: 1,
         seed: 2,
       },
@@ -269,14 +265,10 @@ export function plasticity(): Scene {
         // they come in by size, nearest first
         shown = s.band ? 1 : sm(0, 0.12 + dist * 0.014, k);
       if (shown < 0.2) return;
-      const [curve, pulse] = pose(
-        shape,
-        p.g,
-        now - dist * LAG - (p.a - 0.5) * 0.2,
-      );
+      const curve = pose(shape, p.g, now - dist * LAG - (p.a - 0.5) * 0.2);
       // the far ones change less, and stay calm behind the rest
       if (p.d === 2) between(shape, ROUND, shape, 0.5);
-      const r = p.r * shown * (0.7 + 0.3 * held) * (1 + 0.08 * pulse);
+      const r = p.r * shown * (0.7 + 0.3 * held);
       // the coral cell's outline pushes those around it, and lets them back
       if (p.d < 2) {
         const at = (near(Math.atan2(dy, dx), turn) + Math.PI) / TAU,
@@ -316,7 +308,7 @@ export function plasticity(): Scene {
           gain:
             [1.2, 1.02, 0.62][p.d]! *
             (hue === H.teal ? 0.9 : hue === H.pale ? 0.8 : 1) *
-            (1 + 0.5 * pulse + 0.35 * lit) *
+            (1 + 0.35 * lit) *
             (0.3 + 0.7 * held),
           id: i + 2,
           // on paper coverage is weight: the crowd lighter than the leader

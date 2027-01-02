@@ -43,9 +43,10 @@ test("the coral cell stays on the anchor and changes shape without a jump", () =
 });
 
 test("the coral cell is as large in every state", () => {
-  const draw = inks(206, 65),
-    // spindle, branched, spread and round, each while it is held
-    sizes = [1, 5.5, 10, 12.9].map(
+  // twice the grid: on a coarse one the count is mostly rim, longer in a spindle
+  const draw = inks(412, 130),
+    // spindle, branched, spread and round
+    sizes = [0, 4.6, 9.2, 12.6].map(
       (t) => draw(t, 0.6).filter((ink) => ink === Hue.coral).length,
     );
   assert.ok(Math.max(...sizes) < 1.1 * Math.min(...sizes), sizes.join());
