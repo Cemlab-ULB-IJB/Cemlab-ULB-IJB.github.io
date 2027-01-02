@@ -353,7 +353,7 @@ export const anchor = (
   band = false,
 ): { x: number; y: number; r: number } =>
   W < H
-    ? { x: 0.52 * W, y: 0.27 * H, r: Math.min(0.17 * W, 0.095 * H) }
+    ? { x: 0.52 * W, y: 0.27 * H, r: Math.min(0.12 * W, 0.067 * H) }
     : band && W > 2.1 * H // a wide band: its title lies lower left
-      ? { x: 0.7 * W, y: 0.42 * H, r: 0.14 * H }
-      : { x: 0.63 * W, y: 0.57 * H, r: 0.115 * H };
+      ? { x: 0.7 * W, y: 0.42 * H, r: 0.1 * H }
+      : { x: 0.63 * W, y: 0.57 * H, r: 0.08 * H };

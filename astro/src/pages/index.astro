@@ -1,6 +1,8 @@
 ---
 import { getCollection, getEntry } from "astro:content";
 
+import logoDark from "../../../assets/img/logo-dark.svg";
+import logoLight from "../../../assets/img/logo-light.svg";
 import hub from "../../../assets/images/H-U-B_logo.svg";
 import Ascii from "../components/Ascii.astro";
 import DirectionTitle from "../components/DirectionTitle.astro";
@@ -13,6 +15,11 @@ const affiliations = await getCollection("affiliations");
 const directions = await getDirections();
 // the one research question each section shows, by its place in the file
 const SHOWN = { plasticity: 0, ecosystem: 0, circulation: 1 };
+const logo = ({ src, width, height }: ImageMetadata) => ({
+  src,
+  width,
+  height,
+});
 const stops = [
   { id: "lab", name: "The lab" },
   ...directions.map(({ id, data }) => ({ id, name: data.title })),
@@ -36,6 +43,8 @@ const stops = [
       <Ascii scene="tumour" />
     </div>
     <div class="hold wrap" data-words>
+      <img class="lab-logo on-dark" {...logo(logoDark)} alt="CEMLab" />
+      <img class="lab-logo on-light" {...logo(logoLight)} alt="CEMLab" />
       <h1>{home.title}</h1>
       <p class="lead">{home.heroLead}</p>
       <p class="actions">

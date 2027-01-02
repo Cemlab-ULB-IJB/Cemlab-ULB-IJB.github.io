@@ -1,6 +1,6 @@
 ---
 title: "Contact"
-description: "Email and addresses of the Cancer Ecosystems and Metastasis Lab at the Institut Jules Bordet and the Université libre de Bruxelles."
+description: "Email and addresses of the Cancer Ecosystems and Metastasis Laboratory at the Institut Jules Bordet and the Université libre de Bruxelles."
 ---
 
 ## Patients

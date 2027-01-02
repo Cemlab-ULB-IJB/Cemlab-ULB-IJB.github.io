@@ -367,9 +367,18 @@ html:not(.js) .stop-lab .hold {
   --lab-name: clamp(min(2.7rem, 12vw), min(5vw, 9.8svh), 4.7rem);
 }
 .hold h1 {
-  max-width: 9em;
+  max-width: 15em;
   margin-bottom: var(--space-m);
-  font-size: var(--lab-name);
+  font-size: clamp(1.625rem, min(2.9vw, 4.8svh), 2.75rem);
+  line-height: 1.05;
+}
+/* the lab's logo leads; the directions' stand 9 to its 10 */
+.lab-logo {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(2.82 * var(--lab-name));
+  margin-bottom: var(--space-m);
 }
 .hold h2 {
   max-width: 7em;
@@ -1194,7 +1203,11 @@ html:not(.js) .scene-head:not(.scene-full)::before {
   }
   .hold h1 {
     margin-bottom: var(--space-s);
-    font-size: clamp(min(2.25rem, 11vw), 9.8vw, 5.4rem);
+    font-size: clamp(min(1.5rem, 8vw), 6.6vw, 2.75rem);
+  }
+  .lab-logo {
+    max-height: min(9rem, 23vw);
+    margin-bottom: var(--space-s);
   }
   .hold h2 {
     margin-bottom: var(--space-s);

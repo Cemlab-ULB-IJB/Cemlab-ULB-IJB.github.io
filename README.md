@@ -1,4 +1,4 @@
-# Cancer Ecosystems and Metastasis Lab (CEMLab)
+# Cancer Ecosystems and Metastasis Laboratory (CEMLab)
 
 **Institut Jules Bordet & Université libre de Bruxelles**
 
