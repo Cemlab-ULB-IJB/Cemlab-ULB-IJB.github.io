@@ -329,11 +329,13 @@ export function ground(f: Frame, s: Stage, t: number, from: number): void {
   if (!s.narrow) return;
   const S = s.W * 0.22,
     cells = sheet(S, t);
+  let v: ReturnType<typeof cells> | undefined;
   relief(f, (x, y, m) => {
     const shown = sm(from, from + 0.18, y / s.H + 0.03 * Math.sin(x / 7));
     if (!shown) return;
-    const v = cells(x + s.px * 4, y),
-      c = hash(v.i + 5, v.j + 1),
+    // the nearest cell changes slowly: looked up at every second character
+    if (!v || (x | 0) % 2 === 0) v = cells(x + s.px * 4, y);
+    const c = hash(v.i + 5, v.j + 1),
       ex = x + s.px * 4 - v.x,
       ey = y - v.y,
       nr = Math.sqrt(ex * ex + ey * ey) / (S * 0.2),
