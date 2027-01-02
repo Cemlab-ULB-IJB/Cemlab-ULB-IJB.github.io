@@ -18,7 +18,7 @@ const SPAN = [3.4, 4.6, 4.6, 3.4],
   PACE = [0.28, 0.05, 0.05, 0.05],
   LOOP = SPAN.reduce((a, b) => a + b);
 /** Seconds the wave takes to travel one coral cell radius. */
-const LAG = 0.3;
+const LAG = 0.45;
 const SPINDLE = 1,
   BRANCHED = 2,
   SPREAD = 3;
@@ -96,24 +96,36 @@ function genes(q: () => number) {
 }
 type Genes = ReturnType<typeof genes>;
 
+/** Back to the area of a circle of radius 1, after outlines have been mixed. */
+function level(out: Outline): void {
+  const size = Math.sqrt(out.reduce((s, v) => s + v * v, 0) / N);
+  for (let i = 0; i < N; i++) out[i]! /= size;
+}
+
 /**
  * Writes the outline of a cell `sec` seconds into its loop into `out`; returns
  * how far its processes bend.
  */
-function pose(out: Outline, g: Genes, sec: number): number {
+function pose(out: Outline, g: Genes, sec: number, much = 1): number {
   let u = ((sec % LOOP) + LOOP) % LOOP,
     from = 0;
   while (u >= SPAN[from]!) u -= SPAN[from++]!;
   const T = SPAN[from]!,
     to = (from + 1) % SPAN.length,
     v = u / T,
-    // a cubic from 0 to 1 that leaves and arrives at the states' pace
+    w = 1 - v,
+    // from 0 to 1, leaving and arriving at the states' pace without a jerk, so
+    // that it stays near a state longer than a cubic does
     flow =
-      v * v * (3 - 2 * v) +
-      T * v * (1 - v) * (PACE[from]! * (1 - v) - PACE[to]! * v),
+      v ** 3 * (10 - 15 * v + 6 * v * v) +
+      T * PACE[from]! * v * w ** 3 * (1 + 3 * v) -
+      T * PACE[to]! * w * v ** 3 * (1 + 3 * w),
     share = (state: number) =>
       (from === state ? 1 - flow : 0) + (to === state ? flow : 0);
   between(out, g.shapes[from]!, g.shapes[to]!, flow);
+  if (much < 1) between(out, ROUND, out, much);
+  // halfway between two outlines of one area is a smaller one: no shrinking
+  level(out);
   return g.curve * 0.12 * (share(SPINDLE) + share(BRANCHED));
 }
 
@@ -142,42 +154,64 @@ function crowd(
     left = narrow ? -0.02 * W : 0.47 * W,
     top = narrow ? 0.09 * H_ : 0.02 * H_,
     // a squarish band has its title beside the lower cells
-    tall = narrow ? 0.355 * H_ : (band && W < 1.7 * H_ ? 0.7 : 0.96) * H_,
+    tall = narrow ? 0.4 * H_ : (band && W < 1.7 * H_ ? 0.7 : 0.96) * H_,
     // few enough to be read one by one; on a phone or a band fewer and larger
     // (the still drawn without JavaScript has a coarse grid)
     few = narrow || band || W <= 150,
     size = few ? 1.15 : 1,
     most = Math.round(
       clamp(
-        ((W - left) * tall) / (A.r * A.r * (few ? 8 : 2)),
+        ((W - left) * tall) / (A.r * A.r * (few ? 8 : 2.6)),
         7,
-        few ? 20 : 62,
+        few ? 20 : 40,
       ),
     ),
     P: Place[] = [];
-  for (let n = 0; n < 12000 && P.length < most; n++) {
-    const d = n < 1500 && P.length < 20 ? 0 : n < 4000 && P.length < 33 ? 1 : 2,
-      r = A.r * size * [1, 0.84, 0.74][d]! * (0.88 + 0.24 * q()),
-      x = left + (1.02 * W - left) * q() ** (narrow ? 1 : 0.8),
-      y = top + tall * q();
-    // neighbours touch the coral cell; only deep ones go behind it
-    if (Math.hypot(x - A.x, y - A.y) < A.r * (d === 2 ? 1.2 : 1.25) + r * 0.85)
-      continue;
+  /** The gap from a place to the nearest cell, less than 0 where there is no room. */
+  const room = (x: number, y: number, r: number, d: number): number => {
+    // neighbours come close to the coral cell; only deep ones go behind it
+    if (Math.hypot(x - A.x, y - A.y) < A.r * (d === 2 ? 1.2 : 1.4) + r * 0.85)
+      return -1;
     // none between the coral cell and the end of the words beside it
     if (!narrow && x < A.x && y > A.y - 2.2 * A.r && y < A.y + 1.3 * A.r)
-      continue;
-    // clear of the words, and the bright ones of the dots at the right edge
+      return -1;
+    // clear of the words, and the bright ones of the dots at the right edge;
     // the far ones stay further off the words
-    if (!narrow && x - r * 1.75 < (d === 2 ? 0.5 * W : left)) continue;
-    if (!narrow && d < 2 && x + r * 1.3 > 0.98 * W) continue;
-    if (
-      P.some(
-        (o) =>
-          Math.hypot(o.x - x, o.y - y) <
-          (o.r + r) * (o.d === d ? 1.04 : d === 2 || o.d === 2 ? 0.66 : 1.0),
-      )
-    )
+    if (!narrow && x - r * 1.75 < (d === 2 ? 0.5 * W : left)) return -1;
+    if (!narrow && d < 2 && x + r * 1.3 > 0.98 * W) return -1;
+    let gap = 1e9;
+    for (const o of P) {
+      const apart = o.d === d ? 1.18 : d === 2 || o.d === 2 ? 0.95 : 1.02;
+      gap = Math.min(gap, Math.hypot(o.x - x, o.y - y) - (o.r + r) * apart);
+    }
+    return gap;
+  };
+  // front first, then the middle, then the back; a layer with no room left
+  // hands over to the next
+  for (let full = 0; P.length < most && full < 3;) {
+    const d = Math.max(
+        full,
+        few || P.length < most * 0.4 ? 0 : P.length < most * 0.72 ? 1 : 2,
+      ),
+      r = A.r * size * [1, 0.84, 0.74][d]! * (0.88 + 0.24 * q());
+    // few far ones: half seen behind the others, they read as camouflage
+    if (d === 2 && P.filter((p) => p.d === 2).length >= most / 4) break;
+    // the emptiest of a few random places: no large hole, and no grid
+    let x = 0,
+      y = 0,
+      best = -1;
+    for (let n = 0, found = 0; n < 2000 && found < 8; n++) {
+      const u = left + (1.02 * W - left) * q(),
+        v = top + tall * q(),
+        gap = room(u, v, r, d);
+      if (gap < 0) continue;
+      found++;
+      if (gap > best) [x, y, best] = [u, v, gap];
+    }
+    if (best < 0) {
+      full = d + 1;
       continue;
+    }
     // never the ink of the two nearest
     const close = [...P]
       .sort(
@@ -233,6 +267,7 @@ export function plasticity(): Scene {
     const now = t - t0 + SPAN[0]!;
     const bend = pose(lead, coral, now);
     between(lead, ROUND, lead, grow);
+    level(lead);
     if (s.on > 0.01) {
       // the coral cell reaches for the pointer
       const to = Math.atan2(s.my - A.y, s.mx - A.x) + 0.35 * grow;
@@ -265,9 +300,13 @@ export function plasticity(): Scene {
         // they come in by size, nearest first
         shown = s.band ? 1 : sm(0, 0.12 + dist * 0.014, k);
       if (shown < 0.2) return;
-      const curve = pose(shape, p.g, now - dist * LAG - (p.a - 0.5) * 0.2);
-      // the far ones change less, and stay calm behind the rest
-      if (p.d === 2) between(shape, ROUND, shape, 0.5);
+      const curve = pose(
+        shape,
+        p.g,
+        now - dist * LAG - (p.a - 0.5) * 0.2,
+        // the far ones change less, and stay calm behind the rest
+        p.d === 2 ? 0.5 : 1,
+      );
       const r = p.r * shown * (0.7 + 0.3 * held);
       // the coral cell's outline pushes those around it, and lets them back
       if (p.d < 2) {

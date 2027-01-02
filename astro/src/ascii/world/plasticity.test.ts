@@ -45,8 +45,8 @@ test("the coral cell stays on the anchor and changes shape without a jump", () =
 test("the coral cell is as large in every state", () => {
   // twice the grid: on a coarse one the count is mostly rim, longer in a spindle
   const draw = inks(412, 130),
-    // spindle, branched, spread and round
-    sizes = [0, 4.6, 9.2, 12.6].map(
+    // the whole loop, not only the four states
+    sizes = Array.from({ length: 16 }, (_, t) => t).map(
       (t) => draw(t, 0.6).filter((ink) => ink === Hue.coral).length,
     );
   assert.ok(Math.max(...sizes) < 1.1 * Math.min(...sizes), sizes.join());
